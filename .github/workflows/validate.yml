@@ -30,8 +30,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npx tsc --noEmit
+
       - name: Build
         run: npm run build
 
       - name: Run tests
+        # Fails the job on any failing test (test script is `vitest run`)
         run: npm test
