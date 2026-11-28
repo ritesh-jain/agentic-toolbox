@@ -13,6 +13,8 @@ function makeConfig(): LoadedConfig {
   return {
     targets: ['agents'],
     resolvedTargets: ['agents'],
+    agents: ['project-agent', 'dry-run-agent', 'sample-agent', 'conflict-agent'],
+    skills: [],
     paths: { agents: 'agents', skills: 'skills' },
   };
 }

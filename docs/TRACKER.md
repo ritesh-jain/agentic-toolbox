@@ -56,6 +56,7 @@ Work through items **one at a time**, in order. For each item:
 | S2 | Extend `--incremental` | Cover non-transform `agents` target + skills (currently transform-target agents only). | TODO | Manifest already exists; broaden coverage. |
 | S3 | `--check` alias for `doctor` | Add an alias so `agentic-toolbox --check` maps to `doctor`. | TODO | Needs command-alias support in `types/cli.ts` + `cli/args/parser.ts`. |
 | S4 | Watch mode (`--watch`) | Re-sync on file changes. | TODO | ROADMAP F6. |
+| PK6 | Avoid duplicating agents/skills content in dist | Currently `copyAssets` copies `agents/`+`skills/` into BOTH `dist/esm` and `dist/cjs` (Markdown duplicated). Copy once to `dist/agents` + `dist/skills` and have `getToolkitDir()` resolve one level up (`..`) from the build dir. Safe for npm-dep usage (relative to module dir). | TODO | Build-output optimization; reduces published size. |
 
 ## 3. Documentation (discovered during the sprint)
 

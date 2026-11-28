@@ -18,6 +18,8 @@ function makeTransformConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
   return {
     targets: ['opencode'],
     resolvedTargets: ['opencode'],
+    agents: ['project-agent', 'inc-agent', 'conflict-agent', 'custom-agent'],
+    skills: [],
     paths: { agents: 'agents', skills: 'skills' },
     ...overrides,
   };

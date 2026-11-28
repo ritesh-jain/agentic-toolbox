@@ -2,6 +2,14 @@
   "targets": [
     "opencode"
   ],
+  "agents": [
+    "agentic-tools-creator"
+  ],
+  "skills": [
+    "agent-creator",
+    "agentic-resource-gatherer",
+    "skill-creator"
+  ],
   "sync": {
     "incremental": false,
     "backup": true

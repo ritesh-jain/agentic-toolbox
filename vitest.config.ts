@@ -3,9 +3,11 @@ import { fileURLToPath } from 'url';
 
 export default defineConfig({
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
+    alias: [
+      { find: '@agents', replacement: fileURLToPath(new URL('./agents/index.ts', import.meta.url)) },
+      { find: '@skills', replacement: fileURLToPath(new URL('./skills/index.ts', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
   },
   test: {
     include: ['src/**/*.test.ts'],

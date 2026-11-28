@@ -7,6 +7,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
 import { TARGET_OPTIONS } from '@/types/index.js';
+import { AGENT_OPTIONS } from '@agents';
+import { SKILL_OPTIONS } from '@skills';
+
+type Option = { name: string; value: string; description: string };
 
 async function promptForTargets(): Promise<Target[]> {
   const { checkbox } = await import('@inquirer/prompts');
@@ -20,6 +24,18 @@ async function promptForTargets(): Promise<Target[]> {
     },
   });
   return answers as Target[];
+}
+
+// Optional multi-select (empty selection = sync none). Returns the chosen values.
+async function promptOptional(label: string, options: Option[]): Promise<string[]> {
+  if (options.length === 0) return [];
+  const { checkbox } = await import('@inquirer/prompts');
+  const answers = await checkbox({
+    message: label,
+    choices: options,
+    required: false,
+  });
+  return answers as string[];
 }
 
 export async function initCommand(args: CliArgs): Promise<CommandResult> {
@@ -51,8 +67,14 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
       targets = await promptForTargets();
     }
 
+    // Select which agents and skills to sync (optional; empty = none).
+    const agents = args.targets ? [] : await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS);
+    const skills = args.targets ? [] : await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS);
+
     const config = createDefaultConfig();
     config.targets = targets.length > 0 ? targets : ['agents'];
+    config.agents = agents;
+    config.skills = skills;
     const configContent = JSON.stringify(config, null, 2);
 
     fs.writeFileSync(configPath, configContent, 'utf8');

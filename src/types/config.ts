@@ -1,6 +1,10 @@
 // Configuration types
 export interface Config {
   targets?: Target[];
+  /** Agent names to sync (empty/omitted = sync none). */
+  agents?: string[];
+  /** Skill names to sync (empty/omitted = sync none). */
+  skills?: string[];
   sync?: SyncConfig;
   transform?: TransformConfig;
   paths?: PathsConfig;

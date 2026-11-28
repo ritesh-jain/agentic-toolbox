@@ -103,8 +103,22 @@ export function validateConfig(config: Config): ValidationResult {
     }
   }
 
+  // Validate agents/skills selection (arrays of strings)
+  for (const field of ['agents', 'skills'] as const) {
+    const value = config[field];
+    if (value !== undefined) {
+      if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) {
+        errors.push({
+          field,
+          message: `${field} must be an array of strings`,
+          value,
+        });
+      }
+    }
+  }
+
   // Check for unknown fields
-  const knownFields = ['targets', 'sync', 'transform', 'paths'];
+  const knownFields = ['targets', 'agents', 'skills', 'sync', 'transform', 'paths'];
   for (const key of Object.keys(config)) {
     if (!knownFields.includes(key)) {
       errors.push({
@@ -124,6 +138,8 @@ export function validateConfig(config: Config): ValidationResult {
 export function createDefaultConfig(): Config {
   return {
     targets: ['agents'],
+    agents: [],
+    skills: [],
     sync: {
       incremental: false,
       backup: true,

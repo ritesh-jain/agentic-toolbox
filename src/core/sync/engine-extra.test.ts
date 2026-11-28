@@ -22,6 +22,8 @@ function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
   return {
     targets: ['agents'],
     resolvedTargets: ['agents'],
+    agents: ['inc-agent', 'override-agent', 'dry-agent'],
+    skills: [],
     paths: { agents: 'agents', skills: 'skills' },
     ...overrides,
   };
