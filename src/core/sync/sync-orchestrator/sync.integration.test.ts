@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
-import { syncToTargets } from '@/core/sync/engine.js';
+import { syncToTargets } from '@/core/sync/index.js';
 import { getToolkitDir } from '@/utils/fs/paths.js';
 
 /** Minimal config that targets only the standard `.agents` output. */

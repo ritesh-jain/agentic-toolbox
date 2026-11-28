@@ -1,18 +1,15 @@
-// Sync engine - main orchestration
-import { SyncOptions, SyncResult, TargetConfig, LoadedConfig } from '@/types/index.js';
-import { getTargetConfig, getAllTargetConfigs } from './targets/index.js';
-import { syncToTargetImpl } from './engine-internal.js';
+// Sync orchestrator: iterate targets and delegate to the per-target executor.
+import { SyncOptions, SyncResult, TargetConfig } from '@/types/index.js';
+import { getTargetConfig } from '../targets/target-configs.js';
+import { syncTarget } from '../sync-target/sync-target.js';
 
 export async function syncToTargets(options: SyncOptions): Promise<SyncResult[]> {
   const targets = options.targets || options.config.resolvedTargets;
   const results: SyncResult[] = [];
-
   for (const target of targets) {
     const targetConfig = getTargetConfig(target);
-    const result = await syncToTargetImpl(target, targetConfig, options);
-    results.push(result);
+    results.push(await syncTarget(target, targetConfig, options));
   }
-
   return results;
 }
 
@@ -21,5 +18,5 @@ export async function syncToTarget(
   options: SyncOptions
 ): Promise<SyncResult> {
   const targetConfig = getTargetConfig(target);
-  return syncToTargetImpl(target, targetConfig, options);
+  return syncTarget(target, targetConfig, options);
 }

@@ -2,16 +2,16 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { getTargetConfig, getTargetNames } from '@/core/sync/targets/index.js';
+import { getTargetConfig, getTargetNames } from '@/core/sync/index.js';
 import { getStripFields } from '@/types/index.js';
-import { mergeAgents, mergeSkills } from '@/core/sync/merger.js';
+import { mergeAgents, mergeSkills } from '@/core/sync/index.js';
 import {
   createManifest,
   createFileEntry,
   computeFileHash,
   hasFileChanged,
   updateManifestForSync,
-} from '@/core/sync/manifest.js';
+} from '@/core/sync/index.js';
 import type { LoadedConfig, Target } from '@/types/index.js';
 
 // Track temp directories so every test can clean up deterministically.

@@ -26,8 +26,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/engine.js';
-import { getManifestPath } from '@/core/sync/manifest.js';
+import { syncToTarget } from '@/core/sync/index.js';
+import { getManifestPath } from '@/core/sync/index.js';
 
 // Mutable holder read by the mocked getToolkitDir(). Declared via vi.hoisted so
 // it exists before the hoisted vi.mock factory runs.

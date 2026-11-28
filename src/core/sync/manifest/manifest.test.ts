@@ -12,7 +12,7 @@ import {
   createFileEntry,
   hasFileChanged,
   updateManifestForSync,
-} from '@/core/sync/manifest.js';
+} from '@/core/sync/index.js';
 import type { SyncManifest } from '@/types/index.js';
 
 let targetDir: string;

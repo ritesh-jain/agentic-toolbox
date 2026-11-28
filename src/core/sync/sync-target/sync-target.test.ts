@@ -9,9 +9,9 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/engine.js';
+import { syncToTarget } from '@/core/sync/index.js';
 import { getToolkitDir } from '@/utils/fs/paths.js';
-import { getManifestPath } from '@/core/sync/manifest.js';
+import { getManifestPath } from '@/core/sync/index.js';
 
 /** Minimal config targeting opencode (a transform target). */
 function makeTransformConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {

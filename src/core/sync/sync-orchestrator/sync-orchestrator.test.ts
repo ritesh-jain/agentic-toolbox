@@ -9,13 +9,13 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/engine.js';
+import { syncToTarget } from '@/core/sync/index.js';
 import {
   getManifestPath,
   hasFileChanged,
   updateManifestForSync,
   createManifest,
-} from '@/core/sync/manifest.js';
+} from '@/core/sync/index.js';
 
 /** Minimal config that targets only the standard `.agents` output. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {

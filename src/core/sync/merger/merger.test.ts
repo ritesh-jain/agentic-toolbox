@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { mergeAgents, mergeSkills } from '@/core/sync/merger.js';
+import { mergeAgents, mergeSkills } from '@/core/sync/index.js';
 import type { LoadedConfig } from '@/types/index.js';
 
 const tempDirs: string[] = [];
