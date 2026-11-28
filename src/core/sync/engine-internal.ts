@@ -22,6 +22,11 @@ export async function syncToTargetImpl(
 
   try {
     if (!options.dryRun) {
+      if (options.config.sync?.backup && fs.existsSync(targetDir)) {
+        const backupDir = `${targetDir}.bak-${formatTimestamp(new Date())}`;
+        fs.cpSync(targetDir, backupDir, { recursive: true });
+        log(`[OK]   Backup created at ${backupDir}`, true);
+      }
       await cleanupTargetDirectory(targetDir);
       await createTargetDirectories(targetDir);
     }
@@ -32,6 +37,44 @@ export async function syncToTargetImpl(
     const projectSkillsDir = sanitizePath(options.config.paths?.skills || 'skills', parentProjectRoot);
 
     const filesSynced: string[] = [];
+
+    // Dry run: preview what would be synced without writing or deleting anything
+    if (options.dryRun) {
+      logger.info(`Dry run: would sync to ${targetConfig.directory}`);
+      if (fs.existsSync(toolkitAgentsDir)) {
+        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'));
+        for (const file of agentFiles) {
+          filesSynced.push(`agents/${file}`);
+        }
+      }
+      if (fs.existsSync(projectAgentsDir)) {
+        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'));
+        for (const file of agentFiles) {
+          filesSynced.push(`agents/${file}`);
+        }
+      }
+      if (fs.existsSync(toolkitSkillsDir)) {
+        const skillDirs = fs.readdirSync(toolkitSkillsDir).filter(f => fs.statSync(path.join(toolkitSkillsDir, f)).isDirectory());
+        for (const skillDir of skillDirs) {
+          filesSynced.push(`skills/${skillDir}/`);
+        }
+      }
+      if (fs.existsSync(projectSkillsDir)) {
+        const skillDirs = fs.readdirSync(projectSkillsDir).filter(f => fs.statSync(path.join(projectSkillsDir, f)).isDirectory());
+        for (const skillDir of skillDirs) {
+          filesSynced.push(`skills/${skillDir}/`);
+        }
+      }
+      for (const entry of filesSynced) {
+        logger.info(`  ${entry}`);
+      }
+      return {
+        success: true,
+        message: `Dry run complete for ${targetConfig.directory}`,
+        target: targetName,
+        filesSynced,
+      };
+    }
 
     // Sync agents with transformation
     if (!options.dryRun) {
@@ -44,7 +87,7 @@ export async function syncToTargetImpl(
           const destPath = path.join(targetDir, 'agents', file);
           const content = fs.readFileSync(srcPath, 'utf8');
           const transformed = targetConfig.transformAgents
-            ? transformAgentContent(content, targetName)
+            ? transformAgentContent(content, targetName, undefined, options.config.transform?.preserveComments ?? false)
             : content;
           fs.writeFileSync(destPath, transformed);
           toolkitAgentNames.add(file);
@@ -67,7 +110,7 @@ export async function syncToTargetImpl(
           const destPath = path.join(targetDir, 'agents', file);
           const content = fs.readFileSync(srcPath, 'utf8');
           const transformed = targetConfig.transformAgents
-            ? transformAgentContent(content, targetName)
+            ? transformAgentContent(content, targetName, undefined, options.config.transform?.preserveComments ?? false)
             : content;
           fs.writeFileSync(destPath, transformed);
           const agentName = file.replace(/\.md$/, '');
@@ -146,4 +189,12 @@ async function createTargetDirectories(targetDir: string): Promise<void> {
 
 async function copyDirectoryRecursive(src: string, dest: string): Promise<void> {
   fs.cpSync(src, dest, { recursive: true });
+}
+
+function formatTimestamp(date: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+    `-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
+  );
 }

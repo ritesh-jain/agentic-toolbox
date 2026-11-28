@@ -1,17 +1,27 @@
 // Main transform function - composes the transform pipeline stages
 import { Target, TransformOptions, ParsedContent, TransformPipeline, getStripFields } from '@/types/index.js';
 import { defaultTransformPipeline } from './pipeline.js';
+import {
+  parseFrontmatterDocument,
+  stringifyDocument,
+  extractFrontmatterDelimiters,
+} from './parser.js';
 
 export function transformAgentContent(
   content: string,
   target: Target,
-  pipeline: TransformPipeline = defaultTransformPipeline
+  pipeline: TransformPipeline = defaultTransformPipeline,
+  preserveComments = false
 ): string {
   const options: TransformOptions = {
     target,
     stripFields: getStripFields(target),
-    preserveComments: false,
+    preserveComments,
   };
+
+  if (preserveComments) {
+    return transformWithComments(content, options.stripFields);
+  }
 
   const parsed = pipeline.parse(content);
 
@@ -26,4 +36,26 @@ export function transformAgentContent(
   };
 
   return pipeline.reassemble(transformed, content);
+}
+
+// Comment-preserving transform path. Operates on a `yaml` Document so that
+// comments and formatting survive the strip operation.
+function transformWithComments(content: string, stripFields: string[]): string {
+  const parsed = parseFrontmatterDocument(content);
+
+  if (!parsed.hasFrontmatter || stripFields.length === 0) {
+    return content;
+  }
+
+  const delimiters = extractFrontmatterDelimiters(content);
+  if (!delimiters) {
+    return content;
+  }
+
+  for (const field of stripFields) {
+    parsed.doc.delete(field);
+  }
+
+  const frontmatterYaml = stringifyDocument(parsed.doc);
+  return `${delimiters.opening}${frontmatterYaml}${delimiters.closing}${parsed.body}`;
 }
