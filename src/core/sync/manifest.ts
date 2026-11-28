@@ -3,20 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
 import { getParentProjectRoot } from '@/utils/fs/paths.js';
-import type { Target } from '@/types/index.js';
-
-// Manifest types - module-specific
-interface SyncManifest {
-  version: number;
-  files: Record<string, FileManifestEntry>;
-}
-
-interface FileManifestEntry {
-  hash: string;
-  size: number;
-  mtime: number;
-  target: Target;
-}
+import type { SyncManifest, FileManifestEntry, Target } from '@/types/index.js';
 
 const MANIFEST_FILENAME = '.agentic-toolbox-manifest.json';
 
