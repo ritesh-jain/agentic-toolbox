@@ -15,7 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Config `version`**: optional `version` field (default `1`) with validation (rejects newer-than-supported) + a `migrateConfig` hook for future migrations.
+- **Performance benchmarks**: `npm run bench` (`vitest bench`) over representative sync workloads.
 - (v0.9.0 sprint — Production Hardening & Release Readiness; see `docs/TRACKER.md`.)
+
+### Changed
+- **Security posture**: `npm audit` clean (0 vulnerabilities); `docs/dev/SECURITY.md` refreshed.
 
 ## [0.8.0] - 2026-11-29
 
