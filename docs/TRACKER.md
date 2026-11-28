@@ -153,7 +153,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | TST2 | Unit tests — transform + logging | Test parser, stripper, reassembler with various YAML inputs; `ConsoleLogger` with a `MemoryStream`. | DONE | **Completed 2026-11-28:** `transform.test.ts` (10) + `console.test.ts` (4) — all green. Added `@` alias to vitest.config. |
 | TST3 | Unit tests — config | Test loader, schema validation, discovery. | DONE | **Completed 2026-11-28:** `config.test.ts` (15) — schema/discovery/loader/sanitizeConfigPath; temp dirs + cwd restore; green. |
 | TST4 | Unit tests — sync | Test engine, merger, manifest, targets. | TODO | Use temp dirs (destructive sync). |
-| TST5 | Unit tests — CLI args | Test parser, flag handling, subcommands, `string[]`, unknown-flag errors. | IN PROGRESS | |
+| TST5 | Unit tests — CLI args | Test parser, flag handling, subcommands, `string[]`, unknown-flag errors. | DONE | **Completed 2026-11-28:** `args.test.ts` (20) — parseArgs/strategies/subcommands; green. |
 | TST6 | Integration tests | Full sync cycle with temp directories, multi-target, manifest, project-override precedence. | TODO | |
 | TST7 | Coverage thresholds | Configure 80%+ coverage in `vitest.config.ts`. | TODO | |
 | TST8 | CI must fail on red | `validate.yml:37` runs `npm test` (currently always green). After TST1, ensure CI fails on test failure and add a typecheck step. | TODO | Turns CI green into signal. |
