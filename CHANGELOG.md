@@ -10,20 +10,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Package rename** `agentic-toolkit` → `agentic-toolbox` (binary + `agentic-toolbox.json`).
 - **ESM-only** — no `require()`; use `import`; Node ≥ 20.
 - **Modular `src/`** (`types → utils → core → cli`) — internal; fix deep imports if you vendor source.
-- **Config additions** (optional): `sync.backup`, `transform.preserveComments`, `sync.incremental`.
+- **Config additions** (optional): `sync.backup`, `sync.conflict`, `transform.preserveComments`.
 
-## [Unreleased]
-
-### Added
-- **Conflict Policy**: `sync.conflict` enum (`overwrite` | `warn` (default) | `backup`) + `--conflict <mode>` flag + an `init` radio prompt; applied per agent/skill when the destination exists.
-- **Backup Location**: backups now live inside the target (`<dir>/.bak-<timestamp>`) and are preserved across cleanup.
-
-## [0.8.0] - 2026-11-28
+## [0.8.0] - 2026-11-29
 
 ### Added
+- **Conflict Policy**: `sync.conflict` enum (`overwrite` | `warn` (default) | `backup`) + `--conflict <mode>` flag + an `init` radio prompt; applied per agent/skill when the destination exists. `warn` preserves existing files (no destructive wipe) and skips them with a warning.
 - **Selective Sync**: `agents`/`skills` config selections + interactive `init` prompts; sync only selected (empty = none)
+- **Non-Interactive Init**: `init` now prompts only for missing *required* info (targets); passing `--targets` / `--agents` / `--skills` / `--conflict` makes it fully non-interactive
+- **OOP Target System**: abstract `BaseTarget` with `OpenCode` / `Claude` / `Agents` subclasses; per-target `includeFields` whitelist (unknown frontmatter fields dropped)
+- **Per-Feature Layout**: `core/config`, `core/transform`, and `core/sync` decomposed into per-file folders with barrel `index.ts` re-exports
+- **Per-File Coverage Gate**: per-file threshold floor (60%, to ratchet up) on top of the global 80%; type-only modules and barrel `index.ts` files excluded
+- **End-to-End Tests**: `init` and `sync` e2e suites covering CLI-arg permutations (prompt shown vs. skipped) and on-disk config/file inspection
 - **`doctor` `--check` alias**; **CODE-STANDARDS.md**, **SECURITY.md**, sync-engine & transform specs (co-located)
 - **Vitest 5** (0 vulnerabilities); `overrides` for the TS7 peer; clean `npm install`
+
+### Changed
+- **Backup Location**: backups now live inside the target (`<dir>/.bak-<timestamp>`) and are preserved across cleanup
+
+### Removed
+- **Incremental Sync**: removed `--incremental` / `sync.incremental` (superseded by the conflict policy); the manifest module remains as unused scaffolding
 
 ## [0.7.0] - 2026-11-28
 
