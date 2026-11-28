@@ -208,13 +208,25 @@ npm run agent:sync
 
 ## Engine Reference
 
-The `dist/index.js` engine (published as `agentic-toolbox` binary) supports these CLI flags:
+The `dist/index.js` engine (published as `agentic-toolbox` binary) supports these subcommands:
+
+| Subcommand | Description |
+|------------|-------------|
+| `sync` | Sync agents and skills to target directories (default when no subcommand is given) |
+| `init` | Create a new `agentic-toolbox.json` config file (supports `--force` to overwrite an existing config) |
+| `validate` | Validate the config file and agent/skill definitions |
+| `diff` | Show a unified diff of what would change |
+
+It also supports these CLI flags:
 
 | Flag | Description |
 |------|-------------|
 | `--config <path>` | Use a custom config file (default: `agentic-toolbox.json`) |
 | `--dry-run` | Preview what would be synced without making changes |
 | `--verbose` | Enable verbose output |
+| `--quiet` | Suppress non-error output |
+| `--targets <list>` | Comma-separated list of targets to sync |
+| `--version` | Show version |
 | `--help` | Show help message |
 
 ### Configuration File (`agentic-toolbox.json`)

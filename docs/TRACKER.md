@@ -173,9 +173,10 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | D9 | Add config reference table | Document `targets`/`sync`/`transform`/`paths`; mark `sync.backup`, `sync.incremental`, `transform.preserveComments` as wired vs reserved. | TODO | Pairs with S6–S8. |
 | D10 | Correct ARCHITECTURE module table | `docs/ARCHITECTURE.md` lists `merger.ts`/`manifest.ts` as active and a Vitest strategy. Mark scaffolding as planned; mark testing as "no tests yet." | TODO | Pairs with S9/S4/TST1. |
 | D11 | Correct PROJECT.md dry-run claim | `docs/PROJECT.md` success criterion #5 over-promises `--dry-run`. Reword to "use `diff` to preview" until S6 lands. | TODO | |
-| D12 | Update AGENTS.md engine reference | Add `init`, `validate`, `diff`, `--version`, `--quiet`, `--targets` (currently only `--config/--dry-run/--verbose/--help`). | IN PROGRESS | |
+| D12 | Update AGENTS.md engine reference | Add `init`, `validate`, `diff`, `--version`, `--quiet`, `--targets` (currently only `--config/--dry-run/--verbose/--help`). | DONE | **Completed 2026-11-28:** Engine Reference now has a Subcommands table (sync/init/validate/diff) + `--quiet`/`--targets`/`--version`. |
 | D13 | CONTRIBUTING reality check | `CONTRIBUTING.md` references `npm run lint` and a test step that don't exist. Drop or add the scripts. | TODO | |
 | D14 | Add "add a target" recipe | Step-by-step: edit `types/targets.ts`, verify barrels, test. | TODO | |
+| D15 | Fix README manual-creation `cp` paths | README "Creating New Agents/Skills → Option B" reference `node_modules/agentic-toolbox/agents/...` and `.../skills/...`, but assets ship inside `dist/` (postbuild). Update to `node_modules/agentic-toolbox/dist/agents/...` / `.../dist/skills/...`. | TODO | Flagged during D5; out of scope there. |
 
 ---
 ## 9. Technical Debt & Code Quality
