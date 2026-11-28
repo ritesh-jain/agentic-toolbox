@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Migration Notes (pre-1.0)
+
+> Pre-1.0: no backward-compatibility guarantees. Key breaking changes:
+- **Package rename** `agentic-toolkit` → `agentic-toolbox` (binary + `agentic-toolbox.json`).
+- **ESM-only** — no `require()`; use `import`; Node ≥ 20.
+- **Modular `src/`** (`types → utils → core → cli`) — internal; fix deep imports if you vendor source.
+- **Config additions** (optional): `sync.backup`, `transform.preserveComments`, `sync.incremental`.
+
+## [0.8.0] - 2026-11-28
+
+### Added
+- **Selective Sync**: `agents`/`skills` config selections + interactive `init` prompts; sync only selected (empty = none)
+- **`doctor` `--check` alias**; **CODE-STANDARDS.md**, **SECURITY.md**, sync-engine & transform specs (co-located)
+- **Vitest 5** (0 vulnerabilities); `overrides` for the TS7 peer; clean `npm install`
+
 ## [0.7.0] - 2026-11-28
 
 ### Added

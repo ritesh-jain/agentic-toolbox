@@ -13,7 +13,7 @@
 **Must (release-blocking toward 1.0):**
 - [ ] Raise test coverage toward 80% + CI coverage gate
 - [ ] Remediate `npm audit` dependency vulnerabilities
-- [ ] Finish docs: `CODE-STANDARDS.md`, `sync-engine-spec.md`
+- [x] Finish docs: `CODE-STANDARDS.md`, sync-engine & transform specs (co-located in `src/`)
 - [ ] Config schema `version` field + migration path
 
 **Should (DX):**
@@ -44,7 +44,7 @@ All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and 
 - [ ] Raise test coverage toward 80%+ (thresholds configured; more tests needed)
 - [ ] Performance benchmarks
 - [ ] Security audit (`npm audit` currently reports dependency vulns)
-- [ ] Finish remaining docs (`CODE-STANDARDS.md`, `sync-engine-spec.md`)
+- [x] Finish remaining docs (`CODE-STANDARDS.md`, sync-engine/transform specs co-located)
 - [ ] `v1.0.0` tag + GitHub release
 
 ## Post v1.0.x — Major Goals (backlog)

@@ -1,10 +1,10 @@
 // Subcommand definitions
 import { SubcommandDefinition } from '@/types/index.js';
-import { syncCommand } from '../commands/sync.js';
-import { validateCommand } from '../commands/validate.js';
-import { diffCommand } from '../commands/diff.js';
-import { initCommand } from '../commands/init.js';
-import { doctorCommand } from '../commands/doctor.js';
+import { syncCommand } from '../../commands/sync/sync.js';
+import { validateCommand } from '../../commands/validate/validate.js';
+import { diffCommand } from '../../commands/diff/diff.js';
+import { initCommand } from '../../commands/init/init.js';
+import { doctorCommand } from '../../commands/doctor/doctor.js';
 
 export const subcommands: SubcommandDefinition[] = [
   {

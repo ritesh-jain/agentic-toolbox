@@ -11,7 +11,6 @@ This document is the master index of Agentic Toolbox documentation — what exis
 - [Architecture Decision Records](#architecture-decision-records)
 - [Developer Guides](#developer-guides)
 - [Module Reference](#module-reference)
-- [Architecture & Quality Reference](#architecture--quality-reference)
 
 ---
 
@@ -59,6 +58,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **development.md** | `docs/dev/development.md` | Local setup: prerequisites, install, build, dev loop, structure, running the CLI. | The "I just cloned the repo, now what?" guide. | completed |
 | **testing.md** | `docs/dev/testing.md` | Vitest usage, `npm test`/`test:watch`/`test:coverage`, where tests live, how to add one. | How to actually test the toolkit. | completed |
 | **release.md** | `docs/dev/release.md` | Manual release flow: version bump, CHANGELOG, CI, OIDC staging, promote. | The release checklist. | completed |
+| **SECURITY.md** | `docs/dev/SECURITY.md` | Dependency/security audit status and remediation plan. | Current audit snapshot and follow-up. | completed |
 
 ---
 
@@ -72,17 +72,10 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **core-transform.md** | `src/core/transform/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
 | **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
 | **cli.md** | `src/cli/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
+| **sync-engine.md** | `src/core/sync/sync-engine.md` | Detailed sync engine spec: data flow, steps, manifest, merge precedence. | The reference spec, co-located with the engine. | completed |
+| **transform-pipeline.md** | `src/core/transform/transform-pipeline.md` | Transform pipeline spec: standard vs preserveComments paths. | The reference spec, co-located with the transform. | completed |
 
 > Module docs are **co-located with the code** (e.g. `src/cli/cli.md`), not in a separate `docs/` folder.
-
----
-
-## Architecture & Quality Reference
-
-| File | Location | Purpose | Developer's Perspective | Status |
-|------|----------|---------|------------------------|--------|
-| **MIGRATION.md** | `docs/MIGRATION.md` | Migration guide: regex→YAML, flat→modular, rename, shared→types, ESM-only, config additions. | What changed across versions and what to do. | completed |
-| **sync-engine-spec.md** | `docs/sync-engine-spec.md` | Detailed specification of sync engine: syncToTarget, project merge, transform logic, error handling. | The reference implementation spec. When modifying sync behavior, read this first. | planned |
 
 ---
 

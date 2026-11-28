@@ -1,8 +1,8 @@
 // Argument parsing implementation
 import { CliArgs, FlagDefinition, SubcommandDefinition } from '@/types/index.js';
-import { flags } from './flags.js';
-import { subcommands } from './subcommands.js';
-import { getFlagStrategy } from './strategies.js';
+import { flags } from '../flags/flags.js';
+import { subcommands } from '../subcommands/subcommands.js';
+import { getFlagStrategy } from '../strategies/strategies.js';
 import { CliError, CliErrorCode } from '@/utils/errors/classes.js';
 import { MESSAGES } from '@/utils/errors/messages.js';
 

@@ -1,5 +1,5 @@
-// Argument parsing barrel
-export * from './parser.js';
-export * from './strategies.js';
-export { flags } from './flags.js';
-export { subcommands } from './subcommands.js';
+// Args barrel
+export * from './parser/parser.js';
+export * from './flags/flags.js';
+export * from './strategies/strategies.js';
+export * from './subcommands/subcommands.js';
