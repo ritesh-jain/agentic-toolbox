@@ -152,11 +152,11 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | TST1 | Vitest setup | Install Vitest, configure `vitest.config.ts`, add test scripts. | DONE | **Completed 2026-11-28:** Vitest + @vitest/coverage-v8 devDeps; `test`/`test:watch`/`test:coverage` scripts; `vitest.config.ts` (node env, v8 coverage 80% under test:coverage only); smoke test. Build verified. |
 | TST2 | Unit tests — transform + logging | Test parser, stripper, reassembler with various YAML inputs; `ConsoleLogger` with a `MemoryStream`. | DONE | **Completed 2026-11-28:** `transform.test.ts` (10) + `console.test.ts` (4) — all green. Added `@` alias to vitest.config. |
 | TST3 | Unit tests — config | Test loader, schema validation, discovery. | DONE | **Completed 2026-11-28:** `config.test.ts` (15) — schema/discovery/loader/sanitizeConfigPath; temp dirs + cwd restore; green. |
-| TST4 | Unit tests — sync | Test engine, merger, manifest, targets. | TODO | Use temp dirs (destructive sync). |
+| TST4 | Unit tests — sync | Test engine, merger, manifest, targets. | DONE | **Completed 2026-11-28:** `sync.test.ts` (18) — targets/merger/manifest; green. |
 | TST5 | Unit tests — CLI args | Test parser, flag handling, subcommands, `string[]`, unknown-flag errors. | DONE | **Completed 2026-11-28:** `args.test.ts` (20) — parseArgs/strategies/subcommands; green. |
-| TST6 | Integration tests | Full sync cycle with temp directories, multi-target, manifest, project-override precedence. | TODO | |
-| TST7 | Coverage thresholds | Configure 80%+ coverage in `vitest.config.ts`. | TODO | |
-| TST8 | CI must fail on red | `validate.yml:37` runs `npm test` (currently always green). After TST1, ensure CI fails on test failure and add a typecheck step. | TODO | Turns CI green into signal. |
+| TST6 | Integration tests | Full sync cycle with temp directories, multi-target, manifest, project-override precedence. | DONE | **Completed 2026-11-28:** `sync.integration.test.ts` (3) — temp-cwd real cycle, override precedence, dry-run no-write; green. |
+| TST7 | Coverage thresholds | Configure 80%+ coverage in `vitest.config.ts`. | DONE | **Completed 2026-11-28:** `vitest.config.ts` sets v8 coverage with 80% thresholds (enforced under `test:coverage`); `@vitest/coverage-v8` added. |
+| TST8 | CI must fail on red | `validate.yml:37` runs `npm test` (currently always green). After TST1, ensure CI fails on test failure and add a typecheck step. | DONE | **Completed 2026-11-28:** added `Typecheck` (`npx tsc --noEmit`) step; `npm test` (vitest run) fails job on red. |
 
 ---
 ## 8. Documentation & Developer Experience
