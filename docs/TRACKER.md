@@ -166,14 +166,14 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | D2 | ADR Collection | Architecture Decision Records for key choices (path aliases, YAML parser, error classes, etc.). | TODO | |
 | D3 | Migration Guide | From regex parser to YAML, from flat to modular structure. | TODO | |
 | D4 | Developer Guides | `development.md`, `testing.md`, `release.md`. | TODO | |
-| D5 | README sync | Ensure README reflects the real CLI and layout: replace non-existent `npm run at`/`agent:sync` with `npx agentic-toolbox`/`agentic-toolbox init`; fix the "Repository Structure" diagram to show assets inside `dist/`; bump `@0.5.0` references. | TODO | High — the documented entry command doesn't exist. |
+| D5 | README sync | Ensure README reflects the real CLI and layout: replace non-existent `npm run at`/`agent:sync` with `npx agentic-toolbox`/`agentic-toolbox init`; fix the "Repository Structure" diagram to show assets inside `dist/`; bump `@0.5.0` references. | IN PROGRESS | High — the documented entry command doesn't exist. |
 | D6 | CHANGELOG sync | Reconcile `CHANGELOG.md` (top 0.5.1) with `package.json` (0.5.3); add 0.5.2/0.5.3 or an `Unreleased` section; adopt "Unreleased" discipline going forward. | TODO | Version drift. |
 | D7 | Fix `docs/index.md` dead links | Point to `ROADMAP.md`/`ARCHITECTURE.md` (uppercase); replace flat `src/sync.ts`/`src/transform.ts` with `src/core/sync/`, `src/core/transform/`. | TODO | Multiple dead links. |
 | D8 | Fix strip-field count in docs | `README.md` "How It Works" and `docs/PROJECT.md` §3.2 list 11 OpenCode strips; code has 12 (missing `disallowedTools`). | DONE | **Completed 2026-11-28:** added `disallowedTools` to both lists (now 12, matches `types/targets.ts`). |
 | D9 | Add config reference table | Document `targets`/`sync`/`transform`/`paths`; mark `sync.backup`, `sync.incremental`, `transform.preserveComments` as wired vs reserved. | TODO | Pairs with S6–S8. |
 | D10 | Correct ARCHITECTURE module table | `docs/ARCHITECTURE.md` lists `merger.ts`/`manifest.ts` as active and a Vitest strategy. Mark scaffolding as planned; mark testing as "no tests yet." | TODO | Pairs with S9/S4/TST1. |
 | D11 | Correct PROJECT.md dry-run claim | `docs/PROJECT.md` success criterion #5 over-promises `--dry-run`. Reword to "use `diff` to preview" until S6 lands. | TODO | |
-| D12 | Update AGENTS.md engine reference | Add `init`, `validate`, `diff`, `--version`, `--quiet`, `--targets` (currently only `--config/--dry-run/--verbose/--help`). | TODO | |
+| D12 | Update AGENTS.md engine reference | Add `init`, `validate`, `diff`, `--version`, `--quiet`, `--targets` (currently only `--config/--dry-run/--verbose/--help`). | IN PROGRESS | |
 | D13 | CONTRIBUTING reality check | `CONTRIBUTING.md` references `npm run lint` and a test step that don't exist. Drop or add the scripts. | TODO | |
 | D14 | Add "add a target" recipe | Step-by-step: edit `types/targets.ts`, verify barrels, test. | TODO | |
 
@@ -194,7 +194,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | # | Item | Description | Status | Notes |
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | PK1 | Add a real CJS build ⚑ | `package.json` `exports["."].require → ./dist/index.js`, but the package is ESM (`type: module`) → `require()` throws `ERR_REQUIRE_ESM`. Produce a CJS bundle and point `require` at it. | TODO | High. Choose tooling first (dual tsconfig emit vs. bundler) — see ARCHITECTURE open question B-3. |
-| PK2 | Add top-level `main`/`module`/`types` | `package.json` only has `exports`. Add `main`, `module`, `types` for older resolvers. | TODO | |
+| PK2 | Add top-level `main`/`module`/`types` | `package.json` only has `exports`. Add `main`, `module`, `types` for older resolvers. | DONE | **Completed 2026-11-28:** added `main`/`module` → `./dist/index.js`, `types` → `./dist/index.d.ts`. package.json validates; build verified. |
 | PK3 | Add `sideEffects: false` | Improves tree-shaking for consumers. | TODO | |
 | PK4 | Ship `CHANGELOG.md` (optional) | `files` is `["dist/","AGENTS.md","README.md"]`. Add `CHANGELOG.md` if desired (LICENSE auto-included). | TODO | |
 | PK5 | Align `engines`/CI with reality | `engines.node >=18`, but CI uses Node 26 (`validate.yml:27`, `publish.yml:22`) and publish needs npm ≥10.8. Document requirements; align `engines`. | TODO | |
