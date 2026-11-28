@@ -74,7 +74,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **utils.md** | `src/utils/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
 | **core-config.md** | `src/core/config/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
 | **core-transform.md** | `src/core/transform/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
-| **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
+| **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — orchestrator, per-target executor, OOP targets, selection; conflict/backup/dry-run. | The sync engine internals. | completed |
 | **cli.md** | `src/cli/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
 | **sync-engine.md** | `src/core/sync/sync-engine.md` | Detailed sync engine spec: data flow, steps, manifest, merge precedence. | The reference spec, co-located with the engine. | completed |
 | **transform-pipeline.md** | `src/core/transform/transform-pipeline.md` | Transform pipeline spec: standard vs preserveComments paths. | The reference spec, co-located with the transform. | completed |

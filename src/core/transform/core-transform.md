@@ -50,6 +50,6 @@ plain re-stringify or a comment-preserving `yaml` Document path.
 
 - Imports `@/types` (`Target`, `ParsedContent`, `TransformPipeline`, `getStripFields`)
   and `@/utils/errors` (`ParseError`).
-- Consumed by **`core/sync/engine-internal`** (transforms each agent before writing
+- Consumed by **`core/sync/sync-target`** (transforms each agent before writing
   for transform-targets) and **`cli/commands/diff`** (computes the transformed
   content to compare against what's on disk).

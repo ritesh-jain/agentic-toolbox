@@ -19,7 +19,7 @@ src/
 │   └── errors/                   # classes, codes, messages
 ├── core/                         # Domain logic
 │   ├── config/                   # loader, schema, discovery
-│   ├── sync/                     # engine, engine-internal, merger*, manifest*, targets/
+│   ├── sync/                     # sync-orchestrator, sync-target, selection, targets/ (OOP); merger*, manifest* (scaffolding)
 │   └── transform/                # parser, stripper, reassembler, pipeline, transform-agent
 └── cli/
     ├── run-cli.ts                # arg parse, help, route
@@ -65,12 +65,12 @@ types ──► utils ──► core ──► cli
 
 ```
 Load Config → for each target (.opencode/.claude/.agents):
-  1. backup (if sync.backup or conflict=backup) → 2. cleanup (unless incremental) → 3. mkdir
+  1. backup (if sync.backup or conflict=backup → <dir>/.bak-<ts>) → 2. cleanup (unless conflict=warn) → 3. mkdir
   4. sync agents (transform targets: transform+write; else copy) → 5. sync skills (copy)
-  6. persist manifest (if incremental) → SyncResult
+  6. SyncResult (per-target; failures captured, loop continues)
 ```
 
-Selection: `config.agents`/`config.skills` (empty = sync none). Dry-run lists the plan and writes nothing.
+Selection: `config.agents`/`config.skills` (empty = sync none). Conflict policy (`sync.conflict`, default `warn`): `warn` preserves existing files (no wipe) and skips them; `overwrite`/`backup` wipe first. Dry-run lists the plan and writes nothing.
 
 ---
 
@@ -82,7 +82,7 @@ Selection: `config.agents`/`config.skills` (empty = sync none). Dry-run lists th
 | `cli/args/*` | arg parsing (parser/flags/strategies/subcommands) |
 | `cli/commands/{sync,init,validate,diff,doctor}` | command handlers |
 | `core/config/*` | config load / schema validation / discovery |
-| `core/sync/*` | sync engine, merger, manifest, targets |
+| `core/sync/*` | sync orchestrator + per-target executor, OOP targets, selection |
 | `core/transform/*` | frontmatter parse/strip/reassemble/pipeline |
 | `utils/*` | fs, logging, errors |
 
@@ -108,7 +108,7 @@ New target → `TARGET_DEFINITIONS` (`types/targets.ts`) + `Target` union (`type
 6. **Verify** — `npm run build` (the `Record<Target, TargetDefinition>` fails to compile if incomplete) + `npm test`.
 
 ## 🧪 Testing Strategy
-Vitest; `npm test` = `vitest run`; `test:coverage` (v8, 80% thresholds). CI runs typecheck + tests. Unit (transform/logging/config/sync/CLI) + integration (temp-dir sync). Per-file coverage target: ≥50% each (overall ≥80%).
+Vitest; `npm test` = `vitest run`; `test:coverage` (v8, global 80% thresholds + per-file floor 60%). CI runs typecheck + tests. Unit (transform/logging/config/sync/CLI) + e2e (init/sync in a temp cwd) + integration (temp-dir sync). Type-only modules and barrel `index.ts` files are excluded from coverage.
 
 ## 🚀 Deployment & Distribution
 - Build: `npm run build` → `dist/` (esm + cjs). Consume: `npm install agentic-toolbox@0.6.0`. Run: `npx agentic-toolbox`.

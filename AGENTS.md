@@ -192,7 +192,7 @@ After modifying any files in this repository, build and run a sync to verify:
 
 ```bash
 npm run build
-node dist/index.js sync --verbose
+node dist/esm/index.js sync --verbose
 ```
 
 This syncs the toolkit contents to the target directories configured in `agentic-toolbox.json`.
@@ -208,7 +208,7 @@ agentic-toolbox
 
 ## Engine Reference
 
-The `dist/index.js` engine (published as `agentic-toolbox` binary) supports these subcommands:
+The `dist/esm/index.js` engine (published as `agentic-toolbox` binary) supports these subcommands:
 
 | Subcommand | Description |
 |------------|-------------|
@@ -248,6 +248,6 @@ It also supports these CLI flags:
 
 ## Backlog
 
-When asked to optimize the synchronization engine (`dist/index.js`):
+When asked to optimize the synchronization engine (`dist/esm/index.js`):
 
 - [ ] Async execution for large asset blocks

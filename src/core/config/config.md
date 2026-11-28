@@ -24,7 +24,7 @@ trusted config object.
      `ConfigError` `CONFIG_UNKNOWN_TARGET`).
   7. Returns `{ ...config, resolvedTargets }`.
 - `schema.ts` — dependency-free validator (no Zod): `validateConfig(config)` checks
-  `targets`, `sync.incremental/backup/conflict`, `transform.preserveComments`, `paths.agents/
+  `targets`, `sync.backup/conflict`, `transform.preserveComments`, `paths.agents/
   skills`, and rejects unknown top-level fields, returning `ValidationResult`
   (`{ valid, errors: ValidationErrorDetail[] }`). Also `createDefaultConfig()` used
   by `init`.

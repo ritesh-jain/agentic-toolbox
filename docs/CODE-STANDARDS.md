@@ -16,7 +16,7 @@ and existing source layout. New code must conform.
 | **ESM** | `package.json` is `"type": "module"`. Source is ESM (`import`/`export`). |
 | **Module resolution** | `module`/`moduleResolution` = `NodeNext`; `target`/`lib` = `ES2022`. |
 | **ESM import extensions** | Relative imports MUST end in `.js` (e.g. `import { runCli } from './run-cli.js'`). The bundler emits `.js`/`.cjs`; the `.js` specifier is required by NodeNext even though sources are `.ts`. |
-| **Path aliases** | Prefer `@/…` (and `@agents`, `@skills`) over deep relative chains. Resolved by `tsc-alias` and mirrored in Vite/Vitest. |
+| **Path aliases** | Prefer `@/…` (and `@agents`, `@skills`) over deep relative chains. Resolved by Vite at build time and mirrored in `vitest.config.ts`. |
 
 ### Path aliases (`tsconfig.json`)
 
@@ -56,7 +56,7 @@ Violations are import cycles or upward imports and must be rejected in review.
 | Variables / functions | `camelCase` | `syncToTargets`, `targetConfig` |
 | Types / interfaces / classes | `PascalCase` | `SyncOptions`, `AgenticToolboxError` |
 | Constants (module-level) | `UPPER_SNAKE_CASE` | `ERROR_CODES`, `FILE_EXTENSION` |
-| Files | `kebab-case.ts` | `run-cli.ts`, `engine-internal.ts` |
+| Files | `kebab-case.ts` | `run-cli.ts`, `sync-target.ts` |
 | Barrels | `index.ts` | `src/core/index.ts` |
 | Tests | `<subject>.test.ts` | `sync.test.ts` |
 
@@ -113,8 +113,8 @@ throw new SyncError({
 | Framework | **Vitest** (`vitest run`). |
 | Location | Co-located: `src/**/*.test.ts`. |
 | Imports | Use `@` / `@/…` aliases (configured in `vitest.config.ts`). |
-| Build exclusion | Tests are excluded from the `tsc` build (`exclude: ["**/*.test.ts"]`). |
-| Coverage gate | 80% lines / functions / branches / statements (`vitest.config.ts`). |
+| Build exclusion | Tests are excluded from the build (`tsconfig.json` `exclude: ["**/*.test.ts"]`); Vitest runs them. |
+| Coverage gate | Global 80% lines / functions / branches / statements + per-file floor 60% (`vitest.config.ts`). |
 | Isolation | Use temp dirs + `afterEach` cleanup; no shared mutable state. |
 
 ```bash
