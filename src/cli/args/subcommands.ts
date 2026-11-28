@@ -1,5 +1,5 @@
 // Subcommand definitions
-import { SubcommandDefinition, CliArgs, CommandResult } from '@/types/index.js';
+import { SubcommandDefinition } from '@/types/index.js';
 import { syncCommand } from '../commands/sync.js';
 import { validateCommand } from '../commands/validate.js';
 import { diffCommand } from '../commands/diff.js';
@@ -55,9 +55,3 @@ export const subcommands: SubcommandDefinition[] = [
     handler: doctorCommand,
   },
 ];
-
-// Default command (when no subcommand specified)
-export async function defaultCommand(args: CliArgs): Promise<CommandResult> {
-  // Default to sync command for backward compatibility
-  return syncCommand(args);
-}

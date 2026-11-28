@@ -336,14 +336,14 @@ Tests are in place with [Vitest](https://vitest.dev). `npm test` runs `vitest ru
 ## 🚀 Deployment Pipeline
 
 1. **Local**: `npm run build` → `dist/`
-2. **Consume**: `npm install agentic-toolbox@0.5.3` (from npm registry)
+2. **Consume**: `npm install agentic-toolbox@0.6.0` (from npm registry)
 3. **Run**: `npx agentic-toolbox`
 
 ---
 
 ## 📦 Distribution
 
-- **npm registry**: `agentic-toolbox@0.5.3` (published)
+- **npm registry**: `agentic-toolbox@0.6.0` (published)
 - **GitHub**: `ritesh-jain/agentic-toolbox` (source)
 - **Binary**: `agentic-toolbox` (via `package.json:bin` → `dist/index.js`)
 

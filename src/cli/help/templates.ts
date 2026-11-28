@@ -29,8 +29,8 @@ Global Options:
 
   help += `
 Examples:
-  agentic-toolbox                    # Sync to all configured targets
-  agentic-toolbox sync               # Explicit sync command
+  agentic-toolbox                    # No command: show help + available commands
+  agentic-toolbox sync               # Sync to all configured targets
   agentic-toolbox sync --dry-run --verbose
   agentic-toolbox validate           # Validate config and definitions
   agentic-toolbox diff               # Show what would change
