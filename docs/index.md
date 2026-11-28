@@ -19,11 +19,11 @@ This document is a living scratchpad that captures the planned documentation str
 |------|----------|-------------------|------------------------|--------|
 | **README.md** | Project root | Project overview, features, tech stack, quick start commands, installation (npm), usage, and links to other docs. | The entry point for anyone landing on the repo. Should make them immediately understand what the toolkit is, why they should care, and how to get started in 5 minutes. | completed |
 | **AGENTS.md** | Project root | AI agent guidelines: CLI flags, sync engine architecture, agent/skill creation process, frontmatter field reference, backlog. | This is the system prompt for AI assistants. When an AI starts working on this codebase, this file teleports it into the project context. | completed |
-| **ROADMAP.md** | `docs/roadmap.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
-| **ARCHITECTURE.md** | `docs/architecture.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
+| **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
+| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
-| **TRACKER.md** | `docs/tracker.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
-| **PROJECT.md** | `docs/project.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
+| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
+| **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
 
 ---
 
@@ -70,10 +70,10 @@ This document is a living scratchpad that captures the planned documentation str
 | Task | Start Here |
 |------|------------|
 | New AI session | `AGENTS.md` → `docs/index.md` |
-| Sync engine work | `docs/architecture.md` → `src/sync.ts` |
-| Transform logic | `docs/architecture.md` → `src/transform.ts` |
+| Sync engine work | `docs/ARCHITECTURE.md` → `src/core/sync/` |
+| Transform logic | `docs/ARCHITECTURE.md` → `src/core/transform/` |
 | New agent/skill | `agents/Agent.md.sample` / `skills/SKILL.md.sample` |
-| Sprint planning | `docs/tracker.md` → `docs/roadmap.md` |
+| Sprint planning | `docs/TRACKER.md` → `docs/ROADMAP.md` |
 | Release prep | `CHANGELOG.md` |
 
 ---
