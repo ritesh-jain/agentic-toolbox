@@ -1,4 +1,4 @@
-import { SyncArgs, CommandResult, validateTargets } from '@/types/index.js';
+import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@/types/index.js';
 import { loadConfig } from '@/core/config/index.js';
 import { syncToTargets } from '@/core/sync/index.js';
 import { logger } from '@/utils/logging/index.js';
@@ -22,6 +22,10 @@ export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
     // dedicated field, and the types are read-only here).
     if (args.incremental) {
       config.sync = { ...config.sync, incremental: true };
+    }
+    // Route --conflict into config.sync.conflict.
+    if (args.conflict) {
+      config.sync = { ...config.sync, conflict: args.conflict as SyncConfig['conflict'] };
     }
 
     const targets = args.targets ? validateTargets(args.targets) : undefined;

@@ -2,11 +2,13 @@
 // agents and skills (transform-aware for agents), honoring backup/incremental.
 import fs from 'fs';
 import path from 'path';
-import { SyncOptions, SyncResult, TargetConfig, FILE_EXTENSION } from '@/types/index.js';
+import { SyncOptions, SyncResult, TargetConfig, FILE_EXTENSION, type ConflictMode } from '@/types/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import { sanitizePath } from '@/utils/fs/sanitization.js';
 import { transformAgentContent } from '@/core/transform/index.js';
 import { createSelector, type Selector } from '../selection/selection.js';
+import { getTarget } from '../targets/index.js';
+import type { BaseTarget } from '../targets/base-target.js';
 import {
   loadManifest,
   saveManifest,
@@ -29,7 +31,9 @@ interface SyncContext {
   filesSynced: string[];
   targetName: TargetConfig['name'];
   targetConfig: TargetConfig;
+  target: BaseTarget;
   options: SyncOptions;
+  conflict: ConflictMode;
 }
 
 export async function syncTarget(
@@ -61,7 +65,9 @@ export async function syncTarget(
       filesSynced: [],
       targetName,
       targetConfig,
+      target: getTarget(targetName),
       options,
+      conflict: options.config.sync?.incremental ? 'overwrite' : (options.config.sync?.conflict ?? 'warn'),
     };
 
     if (options.dryRun) {
@@ -95,10 +101,16 @@ export async function syncTarget(
 }
 
 // Backup (if enabled) → cleanup (unless incremental) → ensure agents/ + skills/.
+// The backup is written INSIDE the target dir (<dir>/.bak-<ts>) and preserved
+// across cleanup, so it never shows up as a sibling in the parent project.
 function prepareTarget(targetDir: string, options: SyncOptions): void {
-  if (options.config.sync?.backup && fs.existsSync(targetDir)) {
-    const backupDir = `${targetDir}.bak-${formatTimestamp(new Date())}`;
-    fs.cpSync(targetDir, backupDir, { recursive: true });
+  if ((options.config.sync?.backup || options.config.sync?.conflict === 'backup') && fs.existsSync(targetDir)) {
+    const backupDir = path.join(targetDir, `.bak-${formatTimestamp(new Date())}`);
+    fs.mkdirSync(backupDir, { recursive: true });
+    for (const entry of fs.readdirSync(targetDir)) {
+      if (entry.startsWith('.bak-')) continue;
+      fs.cpSync(path.join(targetDir, entry), path.join(backupDir, entry), { recursive: true });
+    }
     log(`[OK]   Backup created at ${backupDir}`, true);
   }
   if (!options.config.sync?.incremental) {
@@ -128,7 +140,7 @@ function planDryRun(ctx: SyncContext): void {
 }
 
 function syncAgents(ctx: SyncContext): void {
-  if (ctx.targetConfig.transformAgents) {
+  if (ctx.target.transforms) {
     const toolkitNames = new Set<string>();
     for (const file of listAgentFiles(ctx.toolkitAgentsDir)) {
       if (!ctx.selector.agent(file)) continue;
@@ -162,11 +174,15 @@ function syncAgents(ctx: SyncContext): void {
 
 // Transform + write one agent (incremental skips unchanged).
 function writeAgent(ctx: SyncContext, srcDir: string, file: string, transform: boolean): void {
-  const srcPath = path.join(srcDir, file);
   const destPath = path.join(ctx.targetDir, 'agents', file);
+  if (ctx.conflict === 'warn' && fs.existsSync(destPath)) {
+    logger.warn(`Conflict: '${file}' already exists — skipped (conflict=warn)`);
+    return;
+  }
+  const srcPath = path.join(srcDir, file);
   const content = fs.readFileSync(srcPath, 'utf8');
   const out = transform
-    ? transformAgentContent(content, ctx.targetName, undefined, ctx.options.config.transform?.preserveComments ?? false)
+    ? ctx.target.transform(content, ctx.options.config.transform?.preserveComments ?? false)
     : content;
   const name = file.replace(/\.md$/, '');
   if (ctx.incremental && fs.existsSync(destPath) && fs.readFileSync(destPath, 'utf8') === out) {
@@ -180,7 +196,12 @@ function writeAgent(ctx: SyncContext, srcDir: string, file: string, transform: b
 }
 
 function copyAgent(ctx: SyncContext, srcDir: string, file: string): void {
-  fs.copyFileSync(path.join(srcDir, file), path.join(ctx.targetDir, 'agents', file));
+  const destPath = path.join(ctx.targetDir, 'agents', file);
+  if (ctx.conflict === 'warn' && fs.existsSync(destPath)) {
+    logger.warn(`Conflict: '${file}' already exists — skipped (conflict=warn)`);
+    return;
+  }
+  fs.copyFileSync(path.join(srcDir, file), destPath);
   const name = file.replace(/\.md$/, '');
   ctx.filesSynced.push(`agents/${file}`);
   ctx.manifestFiles.push(`agents/${file}`);
@@ -205,7 +226,12 @@ function syncSkills(ctx: SyncContext): void {
 }
 
 function copySkill(ctx: SyncContext, srcDir: string, dir: string): void {
-  fs.cpSync(path.join(srcDir, dir), path.join(ctx.targetDir, 'skills', dir), { recursive: true });
+  const destPath = path.join(ctx.targetDir, 'skills', dir);
+  if (ctx.conflict === 'warn' && fs.existsSync(destPath)) {
+    logger.warn(`Conflict: skill '${dir}' already exists — skipped (conflict=warn)`);
+    return;
+  }
+  fs.cpSync(path.join(srcDir, dir), destPath, { recursive: true });
   ctx.filesSynced.push(`skills/${dir}/`);
   ctx.manifestFiles.push(`skills/${dir}/`);
   log(`[OK]   '${dir}' Skill Synced to ${ctx.targetConfig.directory}`, true);
@@ -226,8 +252,13 @@ function listSkillDirs(dir: string): string[] {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => fs.statSync(path.join(dir, f)).isDirectory()) : [];
 }
 
+// Remove everything in the target dir except tool backups (`.bak-*`).
 function cleanupTargetDirectory(targetDir: string): void {
-  if (fs.existsSync(targetDir)) fs.rmSync(targetDir, { recursive: true, force: true });
+  if (!fs.existsSync(targetDir)) return;
+  for (const entry of fs.readdirSync(targetDir)) {
+    if (entry.startsWith('.bak-')) continue;
+    fs.rmSync(path.join(targetDir, entry), { recursive: true, force: true });
+  }
 }
 
 function createTargetDirectories(targetDir: string): void {

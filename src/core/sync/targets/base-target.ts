@@ -1,0 +1,35 @@
+// Base class for platform targets. Subclasses declare metadata + a whitelist of
+// fields the platform supports; the base implements the transform (keep only
+// includeFields, drop everything else). Empty includeFields = passthrough.
+import type { Target } from '@/types/index.js';
+import {
+  parseFrontmatterDocument,
+  stringifyDocument,
+  extractFrontmatterDelimiters,
+} from '@/core/transform/parser/parser.js';
+
+export abstract class BaseTarget {
+  abstract readonly name: Target;
+  abstract readonly directory: string;
+  /** Whitelist of frontmatter fields this platform supports. Empty = keep all. */
+  abstract readonly includeFields: readonly string[];
+
+  /** True when this target transforms agent frontmatter (non-empty whitelist). */
+  get transforms(): boolean {
+    return this.includeFields.length > 0;
+  }
+
+  /** Keep only includeFields; drop all other frontmatter fields. */
+  transform(content: string, preserveComments = false): string {
+    if (!this.transforms) return content;
+    const parsed = parseFrontmatterDocument(content);
+    if (!parsed.hasFrontmatter) return content;
+    const delimiters = extractFrontmatterDelimiters(content);
+    if (!delimiters) return content;
+    const keep = new Set<string>(this.includeFields);
+    for (const key of Object.keys(parsed.doc.toJS() as Record<string, unknown>)) {
+      if (!keep.has(key)) parsed.doc.delete(key);
+    }
+    return `${delimiters.opening}${stringifyDocument(parsed.doc)}${delimiters.closing}${parsed.body}`;
+  }
+}

@@ -114,7 +114,7 @@ describe('createDefaultConfig (schema.ts)', () => {
     expect(config.targets).toEqual(['agents']);
     expect(config.agents).toEqual([]);
     expect(config.skills).toEqual([]);
-    expect(config.sync).toEqual({ incremental: false, backup: true });
+    expect(config.sync).toEqual({ incremental: false, backup: true, conflict: 'warn' });
     expect(config.transform).toEqual({ preserveComments: false });
     expect(config.paths).toEqual({ agents: 'agents', skills: 'skills' });
   });

@@ -16,6 +16,7 @@ export interface SyncArgs extends BaseCommandArgs {
   dryRun?: boolean;
   incremental?: boolean;
   targets?: string[];
+  conflict?: string;
 }
 
 /** Arguments for 'agentic-toolbox init' */

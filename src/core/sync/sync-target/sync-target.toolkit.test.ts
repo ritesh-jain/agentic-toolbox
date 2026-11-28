@@ -210,10 +210,10 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
 
     expect(result.success).toBe(true);
     const backupDir = fs
-      .readdirSync(tempDir)
-      .find((entry) => entry.startsWith('.opencode.bak-'));
+      .readdirSync(targetDir)
+      .find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(tempDir, backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk-agent.md'))).toBe(true);
   });
 

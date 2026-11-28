@@ -39,6 +39,11 @@ export const flags: FlagDefinition[] = [
     type: 'string[]',
   },
   {
+    name: 'conflict',
+    description: 'Conflict mode: overwrite | warn | backup',
+    type: 'string',
+  },
+  {
     name: 'quiet',
     alias: 'q',
     description: 'Suppress non-error output',

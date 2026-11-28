@@ -7,7 +7,7 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/target-configs.js';
+} from '@/core/sync/targets/config/target-configs.js';
 import {
   getStripFields,
   isValidTarget,

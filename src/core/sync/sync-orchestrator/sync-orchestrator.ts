@@ -1,6 +1,6 @@
 // Sync orchestrator: iterate targets and delegate to the per-target executor.
 import { SyncOptions, SyncResult, TargetConfig } from '@/types/index.js';
-import { getTargetConfig } from '../targets/target-configs.js';
+import { getTargetConfig } from '../targets/config/target-configs.js';
 import { syncTarget } from '../sync-target/sync-target.js';
 
 export async function syncToTargets(options: SyncOptions): Promise<SyncResult[]> {

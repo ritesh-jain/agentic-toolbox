@@ -1,5 +1,5 @@
 // Init command implementation
-import { CliArgs, CommandResult, Target } from '@/types/index.js';
+import { CliArgs, CommandResult, Target, ConflictMode } from '@/types/index.js';
 import { createDefaultConfig } from '@/core/config/schema/schema.js';
 import { logger } from '@/utils/logging/index.js';
 import { getPackageVersion } from '@/utils/fs/paths.js';
@@ -38,6 +38,20 @@ async function promptOptional(label: string, options: Option[]): Promise<string[
   return answers as string[];
 }
 
+// Single-select (radio) for the conflict mode.
+async function promptConflict(): Promise<ConflictMode> {
+  const { select } = await import('@inquirer/prompts');
+  return (await select({
+    message: 'When a file already exists, what should sync do?',
+    choices: [
+      { name: 'Overwrite', value: 'overwrite' },
+      { name: 'Warn & skip', value: 'warn' },
+      { name: 'Backup & overwrite', value: 'backup' },
+    ],
+    default: 'warn',
+  })) as ConflictMode;
+}
+
 export async function initCommand(args: CliArgs): Promise<CommandResult> {
   if (args.verbose) {
     logger.setLevel('debug');
@@ -70,11 +84,14 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
     // Select which agents and skills to sync (optional; empty = none).
     const agents = args.targets ? [] : await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS);
     const skills = args.targets ? [] : await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS);
+    // Conflict mode (radio, single-select) — only when interactive.
+    const conflict = args.targets ? 'warn' : await promptConflict();
 
     const config = createDefaultConfig();
     config.targets = targets.length > 0 ? targets : ['agents'];
     config.agents = agents;
     config.skills = skills;
+    config.sync = { ...config.sync, conflict };
     const configContent = JSON.stringify(config, null, 2);
 
     fs.writeFileSync(configPath, configContent, 'utf8');

@@ -109,10 +109,10 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
 
     const backupDir = fs
-      .readdirSync(process.cwd())
-      .find((entry) => entry.startsWith('.opencode.bak-'));
+      .readdirSync(targetDir)
+      .find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(process.cwd(), backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk3-agent.md'))).toBe(true);
   });
 
@@ -131,10 +131,10 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    // No .bak-<ts> directory should exist.
+    // No .bak-<ts> directory should exist inside the target.
     const backupDir = fs
-      .readdirSync(process.cwd())
-      .find((entry) => entry.startsWith('.opencode.bak-'));
+      .readdirSync(targetDir)
+      .find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeUndefined();
 
     // Full (non-incremental) mode wiped the stale file and wrote the selected one.

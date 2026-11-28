@@ -5,7 +5,7 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/target-configs.js';
+} from '@/core/sync/targets/config/target-configs.js';
 import { getTargetDefinition, TARGET_DEFINITIONS } from '@/types/index.js';
 
 describe('target-configs.ts', () => {

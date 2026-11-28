@@ -7,17 +7,10 @@ describe('flags', () => {
     const names = flags.map(f => f.name);
     expect(names).toEqual(
       expect.arrayContaining([
-        'config',
-        'dryRun',
-        'verbose',
-        'help',
-        'version',
-        'targets',
-        'quiet',
-        'json',
+        'config','dryRun','verbose','help','version','targets','quiet','json','conflict',
       ]),
     );
-    expect(names).toHaveLength(8);
+    expect(names).toHaveLength(9);
   });
 
   it('every flag has a name, description and valid type', () => {

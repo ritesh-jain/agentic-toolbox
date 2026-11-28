@@ -74,11 +74,10 @@ describe('sync engine extra (temp cwd)', () => {
 
     expect(result.success).toBe(true);
 
-    const entries = fs.readdirSync(process.cwd());
-    const backupDir = entries.find((e) => e.startsWith('.agents.bak-'));
+    const backupDir = fs.readdirSync(targetDir).find((e) => e.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     // The backup preserves the pre-existing file.
-    expect(fs.existsSync(path.join(process.cwd(), backupDir as string, 'pre-existing.txt'))).toBe(
+    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(
       true
     );
   });

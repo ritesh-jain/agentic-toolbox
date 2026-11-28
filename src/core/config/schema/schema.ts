@@ -48,6 +48,13 @@ export function validateConfig(config: Config): ValidationResult {
           value: config.sync.incremental,
         });
       }
+      if (config.sync.conflict !== undefined && !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)) {
+        errors.push({
+          field: 'sync.conflict',
+          message: 'sync.conflict must be one of: overwrite, warn, backup',
+          value: config.sync.conflict,
+        });
+      }
       if (config.sync.backup !== undefined && typeof config.sync.backup !== 'boolean') {
         errors.push({
           field: 'sync.backup',
@@ -143,6 +150,7 @@ export function createDefaultConfig(): Config {
     sync: {
       incremental: false,
       backup: true,
+      conflict: 'warn',
     },
     transform: {
       preserveComments: false,

@@ -94,10 +94,10 @@ describe('sync engine internals branch coverage round 2 (temp cwd)', () => {
     expect(result.success).toBe(true);
 
     const backupDir = fs
-      .readdirSync(process.cwd())
-      .find((entry) => entry.startsWith('.opencode.bak-'));
+      .readdirSync(targetDir)
+      .find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(process.cwd(), backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
 
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk2-agent.md'))).toBe(true);
   });

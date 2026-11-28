@@ -18,6 +18,7 @@ vi.mock('@inquirer/prompts', () => ({
     if (opts.message.includes('skills')) return ['skill-creator'];
     return ['opencode'];
   },
+  select: async () => 'warn',
 }));
 
 let originalCwd: string;
