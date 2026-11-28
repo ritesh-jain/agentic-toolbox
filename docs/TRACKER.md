@@ -57,7 +57,13 @@ Work through items **one at a time**, in order. For each item:
 | S3 | `--check` alias for `doctor` | Add an alias so `agentic-toolbox --check` maps to `doctor`. | TODO | Needs command-alias support in `types/cli.ts` + `cli/args/parser.ts`. |
 | S4 | Watch mode (`--watch`) | Re-sync on file changes. | TODO | ROADMAP F6. |
 
-## 3. Deferred (post-1.0 backlog — not this sprint)
+## 3. Documentation (discovered during the sprint)
+
+| # | Item | Description | Status | Notes |
+| --- | --- | --- | --- | --- |
+| D17 | Document `npm run toolbox -- <cmd>` flag caveat | The `toolbox` npm script needs a `--` separator before flags (e.g. `npm run toolbox -- init --force --targets opencode`); without it npm consumes `--force`/mangles `--targets`. Add a note to README (Commands/Installation). | TODO | Found while dog-feeding `init` end-to-end. |
+
+## 4. Deferred (post-1.0 backlog — not this sprint)
 
 | # | Item | Notes |
 | --- | --- | --- |
