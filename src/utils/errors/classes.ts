@@ -1,5 +1,5 @@
 // Structured error classes
-import { ErrorCode, ErrorContext } from '@/types/index.js';
+import { ERROR_CODES, ErrorCode, ErrorContext } from '@/types/index.js';
 
 export class AgenticToolboxError extends Error {
   public readonly code: ErrorCode;
@@ -83,48 +83,55 @@ export class ValidationError extends AgenticToolboxError {
   }
 }
 
-// Error code enums
-export enum ConfigErrorCode {
-  CONFIG_NOT_FOUND = 'CONFIG_NOT_FOUND',
-  CONFIG_INVALID_JSON = 'CONFIG_INVALID_JSON',
-  CONFIG_VALIDATION_FAILED = 'CONFIG_VALIDATION_FAILED',
-  CONFIG_UNKNOWN_TARGET = 'CONFIG_UNKNOWN_TARGET',
-  CONFIG_UNKNOWN_FIELD = 'CONFIG_UNKNOWN_FIELD',
-}
+// Error code groups - values sourced from the canonical ERROR_CODES
+export const ConfigErrorCode = {
+  CONFIG_NOT_FOUND: ERROR_CODES.CONFIG_NOT_FOUND,
+  CONFIG_INVALID_JSON: ERROR_CODES.CONFIG_INVALID_JSON,
+  CONFIG_VALIDATION_FAILED: ERROR_CODES.CONFIG_VALIDATION_FAILED,
+  CONFIG_UNKNOWN_TARGET: ERROR_CODES.CONFIG_UNKNOWN_TARGET,
+  CONFIG_UNKNOWN_FIELD: ERROR_CODES.CONFIG_UNKNOWN_FIELD,
+} as const;
+export type ConfigErrorCode = (typeof ConfigErrorCode)[keyof typeof ConfigErrorCode];
 
-export enum SyncErrorCode {
-  SYNC_TARGET_FAILED = 'SYNC_TARGET_FAILED',
-  SYNC_DIRECTORY_CLEANUP_FAILED = 'SYNC_DIRECTORY_CLEANUP_FAILED',
-  SYNC_FILE_READ_FAILED = 'SYNC_FILE_READ_FAILED',
-  SYNC_FILE_WRITE_FAILED = 'SYNC_FILE_WRITE_FAILED',
-  SYNC_FILE_COPY_FAILED = 'SYNC_FILE_COPY_FAILED',
-  SYNC_MERGE_FAILED = 'SYNC_MERGE_FAILED',
-}
+export const SyncErrorCode = {
+  SYNC_TARGET_FAILED: ERROR_CODES.SYNC_TARGET_FAILED,
+  SYNC_DIRECTORY_CLEANUP_FAILED: ERROR_CODES.SYNC_DIRECTORY_CLEANUP_FAILED,
+  SYNC_FILE_READ_FAILED: ERROR_CODES.SYNC_FILE_READ_FAILED,
+  SYNC_FILE_WRITE_FAILED: ERROR_CODES.SYNC_FILE_WRITE_FAILED,
+  SYNC_FILE_COPY_FAILED: ERROR_CODES.SYNC_FILE_COPY_FAILED,
+  SYNC_MERGE_FAILED: ERROR_CODES.SYNC_MERGE_FAILED,
+} as const;
+export type SyncErrorCode = (typeof SyncErrorCode)[keyof typeof SyncErrorCode];
 
-export enum TransformErrorCode {
-  TRANSFORM_PARSE_FAILED = 'TRANSFORM_PARSE_FAILED',
-  TRANSFORM_STRIP_FAILED = 'TRANSFORM_STRIP_FAILED',
-  TRANSFORM_REASSEMBLE_FAILED = 'TRANSFORM_REASSEMBLE_FAILED',
-}
+export const TransformErrorCode = {
+  TRANSFORM_PARSE_FAILED: ERROR_CODES.TRANSFORM_PARSE_FAILED,
+  TRANSFORM_STRIP_FAILED: ERROR_CODES.TRANSFORM_STRIP_FAILED,
+  TRANSFORM_REASSEMBLE_FAILED: ERROR_CODES.TRANSFORM_REASSEMBLE_FAILED,
+} as const;
+export type TransformErrorCode = (typeof TransformErrorCode)[keyof typeof TransformErrorCode];
 
-export enum ParseErrorCode {
-  YAML_PARSE_FAILED = 'YAML_PARSE_FAILED',
-  YAML_STRINGIFY_FAILED = 'YAML_STRINGIFY_FAILED',
-}
+export const ParseErrorCode = {
+  YAML_PARSE_FAILED: ERROR_CODES.YAML_PARSE_FAILED,
+  YAML_STRINGIFY_FAILED: ERROR_CODES.YAML_STRINGIFY_FAILED,
+} as const;
+export type ParseErrorCode = (typeof ParseErrorCode)[keyof typeof ParseErrorCode];
 
-export enum FsErrorCode {
-  FS_READ_FAILED = 'FS_READ_FAILED',
-  FS_WRITE_FAILED = 'FS_WRITE_FAILED',
-  FS_COPY_FAILED = 'FS_COPY_FAILED',
-  FS_REMOVE_FAILED = 'FS_REMOVE_FAILED',
-  FS_PATH_RESOLUTION_FAILED = 'FS_PATH_RESOLUTION_FAILED',
-}
+export const FsErrorCode = {
+  FS_READ_FAILED: ERROR_CODES.FS_READ_FAILED,
+  FS_WRITE_FAILED: ERROR_CODES.FS_WRITE_FAILED,
+  FS_COPY_FAILED: ERROR_CODES.FS_COPY_FAILED,
+  FS_REMOVE_FAILED: ERROR_CODES.FS_REMOVE_FAILED,
+  FS_PATH_RESOLUTION_FAILED: ERROR_CODES.FS_PATH_RESOLUTION_FAILED,
+} as const;
+export type FsErrorCode = (typeof FsErrorCode)[keyof typeof FsErrorCode];
 
-export enum CliErrorCode {
-  CLI_INVALID_ARGS = 'CLI_INVALID_ARGS',
-  CLI_UNKNOWN_COMMAND = 'CLI_UNKNOWN_COMMAND',
-}
+export const CliErrorCode = {
+  CLI_INVALID_ARGS: ERROR_CODES.CLI_INVALID_ARGS,
+  CLI_UNKNOWN_COMMAND: ERROR_CODES.CLI_UNKNOWN_COMMAND,
+} as const;
+export type CliErrorCode = (typeof CliErrorCode)[keyof typeof CliErrorCode];
 
-export enum ValidationErrorCode {
-  VALIDATION_FAILED = 'VALIDATION_FAILED',
-}
+export const ValidationErrorCode = {
+  VALIDATION_FAILED: ERROR_CODES.VALIDATION_FAILED,
+} as const;
+export type ValidationErrorCode = (typeof ValidationErrorCode)[keyof typeof ValidationErrorCode];

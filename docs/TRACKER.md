@@ -139,7 +139,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 ## 6. Error Classes & Logging
 | # | Item | Description | Status | Notes |
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| ER1 | Error codes enum consolidation | Single `ERROR_CODES` source (currently duplicated across `utils/errors/codes.ts`, `utils/errors/classes.ts` enums, and `types/errors.ts` union). | TODO | Overlaps T8. Part of C2. |
+| ER1 | Error codes enum consolidation | Single `ERROR_CODES` source (currently duplicated across `utils/errors/codes.ts`, `utils/errors/classes.ts` enums, and `types/errors.ts` union). | DONE | **Completed 2026-11-28:** per-domain error groups in `classes.ts` are now `const … as const` objects sourced from `ERROR_CODES` (with companion types); call sites unchanged. Build verified. |
 | ER2 | Logger stream injection | `ConsoleLogger` constructor accepts `WritableStream` (default `process.stdout`). | DONE | Implemented in `utils/logging/console.ts` (see CLI4). |
 | ER3 | Structured JSON logging | Add `--json` flag for machine-readable output. | TODO | For CI/CD integration (see F9). |
 | ER4 | Error context serialization | `toJSON()` on all error classes includes code, context, path, target, stack. | DONE | Implemented in `utils/errors/classes.ts`. |
@@ -169,7 +169,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | D5 | README sync | Ensure README reflects the real CLI and layout: replace non-existent `npm run at`/`agent:sync` with `npx agentic-toolbox`/`agentic-toolbox init`; fix the "Repository Structure" diagram to show assets inside `dist/`; bump `@0.5.0` references. | TODO | High — the documented entry command doesn't exist. |
 | D6 | CHANGELOG sync | Reconcile `CHANGELOG.md` (top 0.5.1) with `package.json` (0.5.3); add 0.5.2/0.5.3 or an `Unreleased` section; adopt "Unreleased" discipline going forward. | TODO | Version drift. |
 | D7 | Fix `docs/index.md` dead links | Point to `ROADMAP.md`/`ARCHITECTURE.md` (uppercase); replace flat `src/sync.ts`/`src/transform.ts` with `src/core/sync/`, `src/core/transform/`. | TODO | Multiple dead links. |
-| D8 | Fix strip-field count in docs | `README.md` "How It Works" and `docs/PROJECT.md` §3.2 list 11 OpenCode strips; code has 12 (missing `disallowedTools`). | TODO | Make 12. |
+| D8 | Fix strip-field count in docs | `README.md` "How It Works" and `docs/PROJECT.md` §3.2 list 11 OpenCode strips; code has 12 (missing `disallowedTools`). | IN PROGRESS | Make 12. |
 | D9 | Add config reference table | Document `targets`/`sync`/`transform`/`paths`; mark `sync.backup`, `sync.incremental`, `transform.preserveComments` as wired vs reserved. | TODO | Pairs with S6–S8. |
 | D10 | Correct ARCHITECTURE module table | `docs/ARCHITECTURE.md` lists `merger.ts`/`manifest.ts` as active and a Vitest strategy. Mark scaffolding as planned; mark testing as "no tests yet." | TODO | Pairs with S9/S4/TST1. |
 | D11 | Correct PROJECT.md dry-run claim | `docs/PROJECT.md` success criterion #5 over-promises `--dry-run`. Reword to "use `diff` to preview" until S6 lands. | TODO | |
@@ -182,7 +182,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | # | Item | Description | Status | Notes |
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | TD1 | Remove `require()` calls | Replace `require()` with `import` across `src/`. | DONE | **Verified 2026-11-28:** `grep 'require('` over `src/` returns no matches — codebase is ESM-clean. |
-| TD2 | Hardcoded `.md` filter | Extract `FILE_EXTENSION = '.md'` to a shared constant. | TODO | Used in 4+ files (`engine-internal.ts`, `diff.ts`, `validate.ts`, `merger.ts`). |
+| TD2 | Hardcoded `.md` filter | Extract `FILE_EXTENSION = '.md'` to a shared constant. | IN PROGRESS | Used in 4+ files (`engine-internal.ts`, `diff.ts`, `validate.ts`, `merger.ts`). |
 | TD3 | Path traversal protection ⚑ | Add `resolveSafePath(base, userPath)` / apply `sanitizePath` to `config.paths.agents`/`config.paths.skills` before any `path.join`/`rmSync`. | DONE | **Completed 2026-11-28:** `engine-internal.ts` now runs `sanitizePath` on `targetDir` and `config.paths.agents/skills`; violations throw `ValidationError` → failed `SyncResult` for that target (no partial delete). Build verified. Regression test deferred to TST1/TST4. |
 | TD4 | Input validation | Validate `configPath`, `target` values before filesystem ops. | TODO | Currently minimal (targets validated; paths not). |
 | TD5 | Remove `require()` in utils | `utils/fs/*` ESM consistency. | DONE | No `require()` present (see TD1). |
