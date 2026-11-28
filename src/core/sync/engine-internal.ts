@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SyncOptions, SyncResult, TargetConfig, LoadedConfig } from '@/types/index.js';
+import { SyncOptions, SyncResult, TargetConfig, LoadedConfig, FILE_EXTENSION } from '@/types/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import { sanitizePath } from '@/utils/fs/sanitization.js';
 import { transformAgentContent } from '@/core/transform/index.js';
@@ -42,13 +42,13 @@ export async function syncToTargetImpl(
     if (options.dryRun) {
       logger.info(`Dry run: would sync to ${targetConfig.directory}`);
       if (fs.existsSync(toolkitAgentsDir)) {
-        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'));
+        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           filesSynced.push(`agents/${file}`);
         }
       }
       if (fs.existsSync(projectAgentsDir)) {
-        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'));
+        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           filesSynced.push(`agents/${file}`);
         }
@@ -81,7 +81,7 @@ export async function syncToTargetImpl(
       const toolkitAgentNames = new Set<string>();
       // First sync toolkit agents
       if (fs.existsSync(toolkitAgentsDir)) {
-        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'));
+        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           const srcPath = path.join(toolkitAgentsDir, file);
           const destPath = path.join(targetDir, 'agents', file);
@@ -101,7 +101,7 @@ export async function syncToTargetImpl(
 
       // Then merge project agents (overwrites toolkit agents with same name)
       if (fs.existsSync(projectAgentsDir)) {
-        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'));
+        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           if (toolkitAgentNames.has(file)) {
             logger.warn(`Conflict: project agent '${file}' overrides toolkit template`);

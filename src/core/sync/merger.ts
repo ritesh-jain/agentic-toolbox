@@ -1,5 +1,5 @@
 // Project merge logic
-import { LoadedConfig } from '@/types/index.js';
+import { LoadedConfig, FILE_EXTENSION } from '@/types/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -26,10 +26,10 @@ export async function mergeAgents(
   }
 
   const toolkitFiles = new Set(fs.existsSync(toolkitAgentsDir)
-    ? fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'))
+    ? fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION))
     : []);
   const projectFiles = new Set(fs.existsSync(projectAgentsDir)
-    ? fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'))
+    ? fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION))
     : []);
 
   const allFiles = new Set([...toolkitFiles, ...projectFiles]);

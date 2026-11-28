@@ -1,4 +1,4 @@
-import { ValidateArgs, CommandResult } from '@/types/index.js';
+import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@/types/index.js';
 import { loadConfig, validateConfig } from '@/core/config/index.js';
 import { logger } from '@/utils/logging/index.js';
 import { getPackageVersion } from '@/utils/fs/paths.js';
@@ -22,7 +22,7 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     const toolkitDir = getToolkitDir();
     const toolkitAgentsDir = path.join(toolkitDir, 'agents');
     if (fs.existsSync(toolkitAgentsDir)) {
-      const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'));
+      const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
       logger.info(`Toolkit agents: ${agentFiles.length} file(s)`);
       for (const file of agentFiles) {
         logger.debug(`  ${file}`);
@@ -45,7 +45,7 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     // Validate project agents
     const projectAgentsDir = path.join(getParentProjectRoot(), config.paths?.agents || 'agents');
     if (fs.existsSync(projectAgentsDir)) {
-      const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'));
+      const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
       logger.info(`Project agents: ${agentFiles.length} file(s)`);
     }
 
