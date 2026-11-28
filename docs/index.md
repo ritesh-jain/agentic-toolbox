@@ -1,6 +1,6 @@
 # Documentation Index for Agentic Toolbox
 
-This document is a living scratchpad that captures the planned documentation structure for the Agentic Toolbox project.
+This document is the master index of Agentic Toolbox documentation — what exists, where it lives, and its status.
 
 ---
 
@@ -10,6 +10,7 @@ This document is a living scratchpad that captures the planned documentation str
 - [Guidelines & Standards](#guidelines--standards)
 - [Architecture Decision Records](#architecture-decision-records)
 - [Developer Guides](#developer-guides)
+- [Architecture & Quality Reference](#architecture--quality-reference)
 
 ---
 
@@ -40,10 +41,13 @@ This document is a living scratchpad that captures the planned documentation str
 
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
-| **ADR/001-modular-sync-engine.md** | `docs/adr/` | Decision to split sync engine into 7 modules (cli, config, constants, transform, sync, types, index). Alternatives: single file, fewer modules. | Why 7 modules? This ADR captures the trade-off between granularity and complexity. Prevents future consolidation that loses separation of concerns. | planned |
-| **ADR/002-project-level-merge.md** | `docs/adr/` | Decision to merge project-level agents/skills on sync. Alternatives: package-only, separate directories. | The merge strategy is a key differentiator. This ADR explains why project files override package templates, enabling customization without forking. | planned |
-| **ADR/003-yaml-frontmatter-parser.md** | `docs/adr/` | Decision to replace regex parser with `yaml` package. Alternatives: improve regex, use js-yaml. | Regex parsing is fragile. This ADR documents the migration path to a proper YAML parser for robustness. | planned |
-| **ADR/004-cli-flag-design.md** | `docs/adr/` | Decision on CLI flags (`--config`, `--dry-run`, `--verbose`, `--help`). Alternatives: subcommands, env vars. | CLI design affects UX. This ADR captures why flags over subcommands for a simple sync tool. | planned |
+| **0001-modular-architecture.md** | `docs/adr/` | `types → utils → core → cli` one-directional layering. | Why the strict layering, and why it must not be collapsed. | completed |
+| **0002-yaml-frontmatter-parser.md** | `docs/adr/` | Use the `yaml` package (`parse`/`parseDocument`) over regex. | Why regex parsing was abandoned for robustness. | completed |
+| **0003-structured-errors.md** | `docs/adr/` | `AgenticToolboxError` hierarchy, `ERROR_CODES` single source, `ValidationErrorDetail`. | How errors/codes are organized and why. | completed |
+| **0004-superset-master-files.md** | `docs/adr/` | Superset frontmatter + per-target strip via `TARGET_DEFINITIONS`. | The core "author once, strip per target" model. | completed |
+| **0005-project-level-merge.md** | `docs/adr/` | Project `./agents` `./skills` override package templates (`merger.ts`). | The customization-without-forking strategy. | completed |
+| **0006-esm-only-publish.md** | `docs/adr/` | ESM-only package; dropped the CJS `require` condition (TS7 has no CJS-compatible `moduleResolution`). | Why there is no CJS build. | completed |
+| **0007-vitest-testing.md** | `docs/adr/` | Vitest; tests excluded from `tsc` build; `@` alias in `vitest.config.ts`. | How testing is wired. | completed |
 
 ---
 
@@ -51,9 +55,9 @@ This document is a living scratchpad that captures the planned documentation str
 
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
-| **development.md** | `docs/dev/development.md` | Local environment setup: prerequisites, npm install, npm run build, npm run dev, test commands, common dev workflows. | The "I just cloned the repo, now what?" guide. Linear, copy-paste-friendly sequence to get a dev environment running in under 5 minutes. | planned |
-| **testing.md** | `docs/dev/testing.md` | Testing strategy: unit test patterns (Vitest), integration test approach for sync engine, CLI testing. | How to actually test the sync engine. Since it deletes directories, tests must be careful. | planned |
-| **release.md** | `docs/dev/release.md` | Release process: version bump, changelog update, git tag, GitHub release. | The release checklist. Step-by-step so releases are consistent. | planned |
+| **development.md** | `docs/dev/development.md` | Local setup: prerequisites, install, build, dev loop, structure, running the CLI. | The "I just cloned the repo, now what?" guide. | completed |
+| **testing.md** | `docs/dev/testing.md` | Vitest usage, `npm test`/`test:watch`/`test:coverage`, where tests live, how to add one. | How to actually test the toolkit. | completed |
+| **release.md** | `docs/dev/release.md` | Manual release flow: version bump, CHANGELOG, CI, OIDC staging, promote. | The release checklist. | completed |
 
 ---
 
@@ -72,9 +76,11 @@ This document is a living scratchpad that captures the planned documentation str
 | New AI session | `AGENTS.md` → `docs/index.md` |
 | Sync engine work | `docs/ARCHITECTURE.md` → `src/core/sync/` |
 | Transform logic | `docs/ARCHITECTURE.md` → `src/core/transform/` |
+| Why a decision was made | `docs/adr/` |
+| Dev setup / testing / release | `docs/dev/` |
 | New agent/skill | `agents/Agent.md.sample` / `skills/SKILL.md.sample` |
 | Sprint planning | `docs/TRACKER.md` → `docs/ROADMAP.md` |
-| Release prep | `CHANGELOG.md` |
+| Release prep | `CHANGELOG.md` → `docs/dev/release.md` |
 
 ---
 
