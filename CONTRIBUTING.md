@@ -80,10 +80,10 @@ When you are ready to submit your changes, open a Pull Request (PR) against the 
 Before submitting your PR, please ensure you have completed the following:
 
 - [ ] **Follow Standards**: Your code adheres to the project's TypeScript conventions (strict mode, ESM, proper types).
-- [ ] **Linting**: You have run `npm run lint` (if available) and resolved all errors.
+- [ ] **Linting**: Linting is not yet configured in this project; ensure your code follows the project's TypeScript conventions and formatting.
 - [ ] **Build Check**: You have run `npm run build` and confirmed there are no TypeScript errors.
 - [ ] **No Secrets**: You have verified that no API keys or secrets are committed.
-- [ ] **Tests**: You have added tests for new functionality (when test infrastructure exists).
+- [ ] **Tests**: You have run `npm test` (Vitest) and added tests for new functionality.
 - [ ] **Non-Destructive**: If you moved or refactored files, you have ensured no critical historical information was lost.
 
 ---
