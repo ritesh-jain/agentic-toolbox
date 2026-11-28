@@ -1,8 +1,9 @@
 ## Summary
 
-{{#each commits}}
-- {{this.commit.message}}
-{{/each}}
+<!-- pr-summary:start -->
+<!-- pr-summary:end -->
+<!-- The list of commits is inserted here automatically by the
+     "Enrich PR Description" workflow. Add any extra context below. -->
 
 ## Type of Change
 
