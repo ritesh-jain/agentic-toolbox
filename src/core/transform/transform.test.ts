@@ -125,4 +125,13 @@ describe('transformAgentContent', () => {
 
     expect(result).toBe(content);
   });
+
+  it('preserveComments=true keeps comments while stripping fields', () => {
+    const src = ['---', '# keep: this', 'name: my-agent', 'tools: Read, Write', '---', 'Agent body'].join('\n');
+    const result = transformAgentContent(src, 'opencode', undefined, true);
+    expect(result).toContain('# keep: this');
+    expect(result).toContain('name: my-agent');
+    expect(result).not.toContain('tools');
+    expect(result).toContain('Agent body');
+  });
 });

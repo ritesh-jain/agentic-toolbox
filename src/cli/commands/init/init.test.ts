@@ -1,10 +1,24 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { initCommand } from './init.js';
 import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
 import type { InitArgs } from '@/types/index.js';
+
+const promptState = vi.hoisted(() => ({ mode: 'targets' as 'targets' | 'agents' | 'cancel' }));
+vi.mock('@inquirer/prompts', () => ({
+  checkbox: async (opts: { message: string }) => {
+    if (promptState.mode === 'cancel') {
+      const e = new Error('cancelled');
+      e.name = 'ExitPromptError';
+      throw e;
+    }
+    if (opts.message.includes('agents')) return ['agent-creator'];
+    if (opts.message.includes('skills')) return ['skill-creator'];
+    return ['opencode'];
+  },
+}));
 
 let originalCwd: string;
 let tempDir: string;
@@ -55,5 +69,22 @@ describe('initCommand', () => {
 
   it('applies verbose and noColor flags', async () => {
     expect((await initCommand({ targets: ['opencode'], verbose: true, noColor: true } satisfies InitArgs)).success).toBe(true);
+  });
+
+  it('interactive: prompts for targets, agents, skills (no args.targets)', async () => {
+    promptState.mode = 'targets';
+    const r = await initCommand({} satisfies InitArgs);
+    expect(r.success).toBe(true);
+    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as { targets: string[]; agents: string[]; skills: string[] };
+    expect(w.targets).toEqual(['opencode']);
+    expect(w.agents).toEqual(['agent-creator']);
+    expect(w.skills).toEqual(['skill-creator']);
+  });
+
+  it('interactive cancel (ExitPromptError) returns success:false exit 0', async () => {
+    promptState.mode = 'cancel';
+    const r = await initCommand({} satisfies InitArgs);
+    expect(r.success).toBe(false);
+    expect(r.exitCode).toBe(0);
   });
 });
