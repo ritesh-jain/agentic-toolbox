@@ -4,6 +4,7 @@ import { syncCommand } from '../commands/sync.js';
 import { validateCommand } from '../commands/validate.js';
 import { diffCommand } from '../commands/diff.js';
 import { initCommand } from '../commands/init.js';
+import { doctorCommand } from '../commands/doctor.js';
 
 export const subcommands: SubcommandDefinition[] = [
   {
@@ -43,6 +44,15 @@ export const subcommands: SubcommandDefinition[] = [
       { name: 'force', alias: 'f', description: 'Overwrite existing config', type: 'boolean' },
     ],
     handler: initCommand,
+  },
+  {
+    name: 'doctor',
+    description: 'Report target directory contents vs tool-managed files (read-only)',
+    flags: [
+      { name: 'config', alias: 'c', description: 'Custom config file', type: 'string' },
+      { name: 'verbose', alias: 'v', description: 'Enable verbose output', type: 'boolean' },
+    ],
+    handler: doctorCommand,
   },
 ];
 

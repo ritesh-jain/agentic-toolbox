@@ -106,6 +106,6 @@ describe('subcommands', () => {
   });
 
   it('exposes exactly the expected subcommand names', () => {
-    expect(names).toEqual(['sync', 'validate', 'diff', 'init']);
+    expect(names).toEqual(['sync', 'validate', 'diff', 'init', 'doctor']);
   });
 });
