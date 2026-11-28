@@ -16,6 +16,14 @@ export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
     logger.info(`Agentic Toolbox v${getPackageVersion()} - Syncing agents and skills`);
 
     const config = loadConfig(args.configPath);
+
+    // Route the --incremental CLI flag into the config so the sync engine can
+    // read it uniformly via config.sync.incremental (SyncOptions has no
+    // dedicated field, and the types are read-only here).
+    if (args.incremental) {
+      config.sync = { ...config.sync, incremental: true };
+    }
+
     const targets = args.targets ? validateTargets(args.targets) : undefined;
 
     const results = await syncToTargets({ config, dryRun: args.dryRun, verbose: args.verbose, targets });

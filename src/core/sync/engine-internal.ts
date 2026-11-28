@@ -7,6 +7,12 @@ import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import { sanitizePath } from '@/utils/fs/sanitization.js';
 import { transformAgentContent } from '@/core/transform/index.js';
 import { mergeAgents, mergeSkills } from '@/core/sync/merger.js';
+import {
+  loadManifest,
+  saveManifest,
+  createManifest,
+  updateManifestForSync,
+} from '@/core/sync/manifest.js';
 import { log, logger } from '@/utils/logging/index.js';
 import { SyncError, SyncErrorCode } from '@/utils/errors/classes.js';
 
@@ -19,6 +25,11 @@ export async function syncToTargetImpl(
   const toolkitDir = getToolkitDir();
   const targetDir = sanitizePath(targetConfig.directory, parentProjectRoot);
 
+  // Incremental mode skips the destructive wipe and only rewrites files whose
+  // transformed content differs from what is already on disk. The flag can come
+  // from the CLI (routed into config.sync.incremental) or the config file.
+  const incremental = options.config.sync?.incremental === true;
+
   log(`  Syncing to ${targetConfig.directory}...`, options.verbose);
 
   try {
@@ -28,7 +39,11 @@ export async function syncToTargetImpl(
         fs.cpSync(targetDir, backupDir, { recursive: true });
         log(`[OK]   Backup created at ${backupDir}`, true);
       }
-      await cleanupTargetDirectory(targetDir);
+      if (!incremental) {
+        await cleanupTargetDirectory(targetDir);
+      }
+      // mkdir with recursive:true is a no-op when the dirs already exist, so it
+      // is safe to run in both incremental and full modes.
       await createTargetDirectories(targetDir);
     }
 
@@ -38,6 +53,14 @@ export async function syncToTargetImpl(
     const projectSkillsDir = sanitizePath(options.config.paths?.skills || 'skills', parentProjectRoot);
 
     const filesSynced: string[] = [];
+
+    // Incremental bookkeeping: load (or create) the manifest and collect the
+    // real file paths (relative to targetDir) that were written so they can be
+    // recorded after the sync. Only used when incremental is enabled.
+    const manifest = incremental && !options.dryRun
+      ? (loadManifest(targetDir) ?? createManifest())
+      : null;
+    const manifestFiles: string[] = [];
 
     // Dry run: preview what would be synced without writing or deleting anything
     if (options.dryRun) {
@@ -92,10 +115,15 @@ export async function syncToTargetImpl(
             const destPath = path.join(targetDir, 'agents', file);
             const content = fs.readFileSync(srcPath, 'utf8');
             const transformed = transformAgentContent(content, targetName, undefined, options.config.transform?.preserveComments ?? false);
-            fs.writeFileSync(destPath, transformed);
-            toolkitAgentNames.add(file);
             const agentName = file.replace(/\.md$/, '');
+            if (incremental && fs.existsSync(destPath) && fs.readFileSync(destPath, 'utf8') === transformed) {
+              log(`    '${agentName}' unchanged (skipped)`, options.verbose);
+            } else {
+              fs.writeFileSync(destPath, transformed);
+            }
+            toolkitAgentNames.add(file);
             filesSynced.push(`agents/${file}`);
+            manifestFiles.push(`agents/${file}`);
             log(`[OK]   '${agentName}' Agent Synced to ${targetConfig.directory}`, true);
           }
         } else {
@@ -113,9 +141,14 @@ export async function syncToTargetImpl(
             const destPath = path.join(targetDir, 'agents', file);
             const content = fs.readFileSync(srcPath, 'utf8');
             const transformed = transformAgentContent(content, targetName, undefined, options.config.transform?.preserveComments ?? false);
-            fs.writeFileSync(destPath, transformed);
             const agentName = file.replace(/\.md$/, '');
+            if (incremental && fs.existsSync(destPath) && fs.readFileSync(destPath, 'utf8') === transformed) {
+              log(`    '${agentName}' unchanged (skipped)`, options.verbose);
+            } else {
+              fs.writeFileSync(destPath, transformed);
+            }
             filesSynced.push(`agents/${file}`);
+            manifestFiles.push(`agents/${file}`);
             log(`[OK]   '${agentName}' Agent Synced to ${targetConfig.directory}`, true);
           }
         } else {
@@ -192,6 +225,15 @@ export async function syncToTargetImpl(
         filesSynced.push(`skills/${skillDir}/`);
         log(`[OK]   '${skillDir}' Skill Synced to ${targetConfig.directory}`, true);
       }
+    }
+
+    // Persist the manifest for incremental runs so subsequent syncs can detect
+    // unchanged files. Skipped (unchanged) files are still recorded because they
+    // exist on disk and match the source.
+    if (incremental && manifest) {
+      const updated = updateManifestForSync(manifest, targetDir, targetName, manifestFiles);
+      saveManifest(targetDir, updated);
+      log(`    Manifest updated (${manifestFiles.length} file(s) tracked)`, options.verbose);
     }
 
     return {
