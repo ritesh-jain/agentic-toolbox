@@ -289,6 +289,36 @@ return { targets: ['agents'] }
 
 ---
 
+## ➕ Adding a New Target Platform
+
+Targets are driven by a single source of truth. Adding one is a small, localized change — most barrels and re-exports update automatically. Follow these steps in order:
+
+1. **Extend the `Target` union** — `src/types/config.ts`. Add the new literal to the `Target` type (e.g. `export type Target = 'opencode' | 'claude' | 'agents' | 'cursor';`). This type is *not* derived from `TARGET_DEFINITIONS`, so it must be edited by hand.
+
+2. **Add a `TARGET_DEFINITIONS` entry** — `src/types/targets.ts`. Add a new key to the `TARGET_DEFINITIONS` record with all required fields:
+   ```typescript
+   cursor: {
+     name: 'cursor',
+     value: 'cursor',
+     description: 'Sync to .cursor/ directory',
+     directory: '.cursor',
+     stripFields: ['tools', 'permissionMode'], // fields to strip for this platform
+     transformAgents: true,                     // run agent frontmatter transform?
+     transformSkills: false,                    // run skill transform?
+   },
+   ```
+   `TARGET_OPTIONS`, `getTargetNames()`, `getAllTargetConfigs()`, `getStripFields()`, and validation helpers are all **auto-derived** from this record — no edits needed.
+
+3. **Confirm the re-exports (no change needed)** — `src/types/index.ts` already does `export * from './targets.js'`, and `src/core/sync/targets/target-configs.ts` re-exports `TARGET_DEFINITIONS`, `getTargetConfig`, `getTargetNames`, and `getAllTargetConfigs` from `@/types`. Likewise `src/utils/errors` and the other barrels re-export automatically. You should not need to touch these files.
+
+4. **Update target-list assertions in tests** — `src/core/sync/sync.test.ts`. The "lists all known target names" test asserts the exact array `['opencode', 'claude', 'agents']`; add your new target name there (and add a `getTargetConfig('<name>')` case if you want coverage of its fields).
+
+5. **Update docs that enumerate targets** — e.g. `README.md`, `docs/ARCHITECTURE.md` (the Data Flow / Distribution sections), and `AGENTS.md` config tables. `TARGET_OPTIONS` itself needs no manual edit.
+
+6. **Verify** — run `npm run build` then `npm test`. The build typechecks the new union member against `TARGET_DEFINITIONS` (the `Record<Target, TargetDefinition>` will fail to compile if a target is missing), and the `getTargetNames`/`getTargetConfig` tests confirm the runtime wiring.
+
+---
+
 ## 🧪 Testing Strategy
 
 Tests are in place with [Vitest](https://vitest.dev). `npm test` runs `vitest run`, and CI (`.github/workflows/validate.yml`) runs a typecheck (`npx tsc --noEmit`) plus the full test suite, failing the job on any failing test. Current coverage: unit tests (transform, logging, config, sync, CLI arg parsing) and an integration test that runs a real sync cycle into a throwaway temp directory.
