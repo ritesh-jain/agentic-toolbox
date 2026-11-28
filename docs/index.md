@@ -1,6 +1,6 @@
 # Documentation Index for Agentic Toolbox
 
-This document is a living scratchpad that captures the planned documentation structure for the Agentic Toolbox project.
+This document is the master index of Agentic Toolbox documentation — what exists, where it lives, and its status.
 
 ---
 
@@ -10,6 +10,8 @@ This document is a living scratchpad that captures the planned documentation str
 - [Guidelines & Standards](#guidelines--standards)
 - [Architecture Decision Records](#architecture-decision-records)
 - [Developer Guides](#developer-guides)
+- [Module Reference](#module-reference)
+- [Architecture & Quality Reference](#architecture--quality-reference)
 
 ---
 
@@ -19,11 +21,11 @@ This document is a living scratchpad that captures the planned documentation str
 |------|----------|-------------------|------------------------|--------|
 | **README.md** | Project root | Project overview, features, tech stack, quick start commands, installation (npm), usage, and links to other docs. | The entry point for anyone landing on the repo. Should make them immediately understand what the toolkit is, why they should care, and how to get started in 5 minutes. | completed |
 | **AGENTS.md** | Project root | AI agent guidelines: CLI flags, sync engine architecture, agent/skill creation process, frontmatter field reference, backlog. | This is the system prompt for AI assistants. When an AI starts working on this codebase, this file teleports it into the project context. | completed |
-| **ROADMAP.md** | `docs/roadmap.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
-| **ARCHITECTURE.md** | `docs/architecture.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
+| **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
+| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
-| **TRACKER.md** | `docs/tracker.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
-| **PROJECT.md** | `docs/project.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
+| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
+| **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
 
 ---
 
@@ -40,10 +42,13 @@ This document is a living scratchpad that captures the planned documentation str
 
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
-| **ADR/001-modular-sync-engine.md** | `docs/adr/` | Decision to split sync engine into 7 modules (cli, config, constants, transform, sync, types, index). Alternatives: single file, fewer modules. | Why 7 modules? This ADR captures the trade-off between granularity and complexity. Prevents future consolidation that loses separation of concerns. | planned |
-| **ADR/002-project-level-merge.md** | `docs/adr/` | Decision to merge project-level agents/skills on sync. Alternatives: package-only, separate directories. | The merge strategy is a key differentiator. This ADR explains why project files override package templates, enabling customization without forking. | planned |
-| **ADR/003-yaml-frontmatter-parser.md** | `docs/adr/` | Decision to replace regex parser with `yaml` package. Alternatives: improve regex, use js-yaml. | Regex parsing is fragile. This ADR documents the migration path to a proper YAML parser for robustness. | planned |
-| **ADR/004-cli-flag-design.md** | `docs/adr/` | Decision on CLI flags (`--config`, `--dry-run`, `--verbose`, `--help`). Alternatives: subcommands, env vars. | CLI design affects UX. This ADR captures why flags over subcommands for a simple sync tool. | planned |
+| **0001-modular-architecture.md** | `docs/adr/` | `types → utils → core → cli` one-directional layering. | Why the strict layering, and why it must not be collapsed. | completed |
+| **0002-yaml-frontmatter-parser.md** | `docs/adr/` | Use the `yaml` package (`parse`/`parseDocument`) over regex. | Why regex parsing was abandoned for robustness. | completed |
+| **0003-structured-errors.md** | `docs/adr/` | `AgenticToolboxError` hierarchy, `ERROR_CODES` single source, `ValidationErrorDetail`. | How errors/codes are organized and why. | completed |
+| **0004-superset-master-files.md** | `docs/adr/` | Superset frontmatter + per-target strip via `TARGET_DEFINITIONS`. | The core "author once, strip per target" model. | completed |
+| **0005-project-level-merge.md** | `docs/adr/` | Project `./agents` `./skills` override package templates (`merger.ts`). | The customization-without-forking strategy. | completed |
+| **0006-esm-only-publish.md** | `docs/adr/` | ESM-only package; dropped the CJS `require` condition (TS7 has no CJS-compatible `moduleResolution`). | Why there is no CJS build. | completed |
+| **0007-vitest-testing.md** | `docs/adr/` | Vitest; tests excluded from `tsc` build; `@` alias in `vitest.config.ts`. | How testing is wired. | completed |
 
 ---
 
@@ -51,9 +56,22 @@ This document is a living scratchpad that captures the planned documentation str
 
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
-| **development.md** | `docs/dev/development.md` | Local environment setup: prerequisites, npm install, npm run build, npm run dev, test commands, common dev workflows. | The "I just cloned the repo, now what?" guide. Linear, copy-paste-friendly sequence to get a dev environment running in under 5 minutes. | planned |
-| **testing.md** | `docs/dev/testing.md` | Testing strategy: unit test patterns (Vitest), integration test approach for sync engine, CLI testing. | How to actually test the sync engine. Since it deletes directories, tests must be careful. | planned |
-| **release.md** | `docs/dev/release.md` | Release process: version bump, changelog update, git tag, GitHub release. | The release checklist. Step-by-step so releases are consistent. | planned |
+| **development.md** | `docs/dev/development.md` | Local setup: prerequisites, install, build, dev loop, structure, running the CLI. | The "I just cloned the repo, now what?" guide. | completed |
+| **testing.md** | `docs/dev/testing.md` | Vitest usage, `npm test`/`test:watch`/`test:coverage`, where tests live, how to add one. | How to actually test the toolkit. | completed |
+| **release.md** | `docs/dev/release.md` | Manual release flow: version bump, CHANGELOG, CI, OIDC staging, promote. | The release checklist. | completed |
+
+---
+
+## Module Reference
+
+| File | Location | Purpose (Technical) | Developer's Perspective | Status |
+|------|----------|-------------------|------------------------|--------|
+| **types.md** | `docs/modules/types.md` | `src/types` — single source of truth (config, targets, sync, transform, cli, errors, constants). | Start here to understand the data model. | completed |
+| **utils.md** | `docs/modules/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
+| **core-config.md** | `docs/modules/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
+| **core-transform.md** | `docs/modules/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
+| **core-sync.md** | `docs/modules/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
+| **cli.md** | `docs/modules/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
 
 ---
 
@@ -61,6 +79,7 @@ This document is a living scratchpad that captures the planned documentation str
 
 | File | Location | Purpose | Developer's Perspective | Status |
 |------|----------|---------|------------------------|--------|
+| **MIGRATION.md** | `docs/MIGRATION.md` | Migration guide: regex→YAML, flat→modular, rename, shared→types, ESM-only, config additions. | What changed across versions and what to do. | completed |
 | **sync-engine-spec.md** | `docs/sync-engine-spec.md` | Detailed specification of sync engine: syncToTarget, project merge, transform logic, error handling. | The reference implementation spec. When modifying sync behavior, read this first. | planned |
 
 ---
@@ -70,11 +89,13 @@ This document is a living scratchpad that captures the planned documentation str
 | Task | Start Here |
 |------|------------|
 | New AI session | `AGENTS.md` → `docs/index.md` |
-| Sync engine work | `docs/architecture.md` → `src/sync.ts` |
-| Transform logic | `docs/architecture.md` → `src/transform.ts` |
+| Sync engine work | `docs/ARCHITECTURE.md` → `src/core/sync/` |
+| Transform logic | `docs/ARCHITECTURE.md` → `src/core/transform/` |
+| Why a decision was made | `docs/adr/` |
+| Dev setup / testing / release | `docs/dev/` |
 | New agent/skill | `agents/Agent.md.sample` / `skills/SKILL.md.sample` |
-| Sprint planning | `docs/tracker.md` → `docs/roadmap.md` |
-| Release prep | `CHANGELOG.md` |
+| Sprint planning | `docs/TRACKER.md` → `docs/ROADMAP.md` |
+| Release prep | `CHANGELOG.md` → `docs/dev/release.md` |
 
 ---
 

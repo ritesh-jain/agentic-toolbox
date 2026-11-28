@@ -1,77 +1,51 @@
 # Roadmap
 
 > [!IMPORTANT]
-> **AI Agents**: If you are an AI, please read the **AI Execution Workflow** section in [AGENTS.md](../AGENTS.md) to understand how this roadmap is structured and how to proceed with your tasks.
+> **AI Agents**: If you are an AI, read the **AI Execution Workflow** in [AGENTS.md](../AGENTS.md).
+> **Active work is tracked in [TRACKER.md](TRACKER.md)** — this file is the higher-level plan.
 
 ---
 
-## 🎯 Current Sprint: CLI Architecture & Core Hardening (v0.6.x)
+## ✅ Shipped — v0.6.0 (CLI Architecture & Core Hardening)
 
-*Target: CLI strategy pattern, input sanitization, error architecture, incremental sync, and test coverage*
+All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and [CHANGELOG.md](../CHANGELOG.md)):
 
-### Core Functionality
-- [ ] Argument parsing strategy pattern (`FlagStrategy`)
-- [ ] Input sanitization utilities (`sanitizePath`, `validateTarget`)
-- [ ] Logger stream dependency injection
-- [ ] Verbose logging levels (`--verbose`, `--quiet`)
-- [ ] `--diff` flag for preview (unified diff) — *foundation exists*
-- [ ] Shell completion scripts (bash, zsh, fish)
+- Strategy-pattern argument parser; per-command arg types
+- Input sanitization (`sanitizePath`/`sanitizeConfigPath`) + path-traversal protection
+- Logger stream injection, levels, `raw()`, and `--json` (JSONL) output
+- Structured error architecture (`ERROR_CODES`, `CliError`, `MESSAGES`)
+- Real `--dry-run` preview, `sync.backup`, `transform.preserveComments`, conflict warnings
+- `--incremental` manifest sync and the read-only `doctor` command
+- Vitest suite (71 tests) + CI typecheck/fail-on-red
+- Full docs: ADRs, module reference, dev guides, migration guide
 
 ---
 
-## 🔮 Future Planning
+## 🔮 Next: Production Hardening (v1.0.x)
 
-### Next: Production Hardening (v1.0.x)
-- [ ] Achieve 80%+ test coverage
+- [ ] Raise test coverage toward 80%+ (thresholds configured; more tests needed)
 - [ ] Performance benchmarks
-- [ ] Security audit
-- [ ] Documentation complete (ADRs, module specs)
-- [ ] Create `v1.0.0` tag and GitHub release
+- [ ] Security audit (`npm audit` currently reports dependency vulns)
+- [ ] Finish remaining docs (`CODE-STANDARDS.md`, `sync-engine-spec.md`)
+- [ ] `v1.0.0` tag + GitHub release
 
-### Post v1.0.x — Major Goals
-- **Plugin System**: Custom transformers, validators, target handlers via plugin API
+## Post v1.0.x — Major Goals (backlog)
+
+- **Plugin System**: custom transformers, validators, target handlers via plugin API
 - **Additional Targets**: Cursor, Windsurf, Zed, VS Code extensions
-- **Remote Configuration**: Fetch agent/skill definitions from remote registry
-- **Web UI / Dashboard**: Optional local dashboard for managing agents/skills
+- **Remote Configuration**: fetch agent/skill definitions from a remote registry
+- **Web UI / Dashboard**: optional local dashboard for managing agents/skills
 
----
-
-## 🔧 Technical Debt & Improvements
+## Technical Debt & Ideas (backlog)
 
 | Item | Priority | Effort | Notes |
 |------|----------|--------|-------|
-| Manifest-Based Incremental Sync | High | High | Track file hashes, only sync changed files |
-| Conflict Detection on Merge | Medium | Medium | Warn when project files override package templates |
-| Dry-Run Enhancement (unified diff) | Medium | Medium | Show actual changes preview |
-| Structured Logging (JSON output) | Medium | Low | For tooling integration |
-| Watch Mode (`--watch`) | Low | Medium | Auto re-sync on file changes |
-| Schema Migration | Low | Low | Handle config version upgrades |
+| Shell completions (bash/zsh/fish) | Medium | Medium | Not started |
+| Watch mode (`--watch`) | Low | Medium | Auto re-sync on change |
+| Schema migration | Low | Low | Handle config version upgrades |
+| Extend `--incremental` to non-transform targets/skills | Medium | Medium | Currently covers transform-target agents |
+| `--check` alias for `doctor` | Low | Low | Needs parser/type alias support |
 
 ---
 
-## 📚 Documentation
-
-- [ ] Module-Level Docs — Detailed specs for each `src/` module
-- [ ] ADR Collection — Architecture Decision Records for key choices
-- [ ] Migration Guide — From regex parser to YAML, etc.
-- [ ] Developer Guides — `development.md`, `testing.md`, `release.md`
-
----
-
-## 📋 Task Breakdown
-
-| # | Task | Module | Priority | Est. Effort | Target |
-|---|------|--------|----------|-------------|--------|
-| 1 | Verbose/quiet logging levels | `cli/run-cli.ts` | 🟡 High | Low | v0.6.x |
-| 2 | `--diff` flag (unified diff) | `cli/commands/diff.ts` | 🟡 High | Medium | v0.6.x |
-| 3 | Shell completions | `cli/` | 🟢 Medium | Medium | v0.6.x |
-| 4 | Vitest setup | `package.json` + `vitest.config.ts` | 🔴 Critical | Medium | v0.6.x |
-| 5 | Unit tests — transform | `core/transform/*.test.ts` | 🔴 Critical | Medium | v0.6.x |
-| 6 | Unit tests — config | `core/config/*.test.ts` | 🔴 Critical | Low | v0.6.x |
-| 7 | Unit tests — sync | `core/sync/*.test.ts` | 🔴 Critical | High | v0.6.x |
-| 8 | Unit tests — CLI args | `cli/args/*.test.ts` | 🔴 Critical | Low | v0.6.x |
-| 9 | Integration tests | `sync.integration.test.ts` | 🟡 High | Medium | v0.6.x |
-
----
-
-*Completed work (v0.1.x–v0.5.0) is documented in [CHANGELOG.md](../CHANGELOG.md).*
+*Completed work is documented in [CHANGELOG.md](../CHANGELOG.md); per-item status in [TRACKER.md](TRACKER.md).*

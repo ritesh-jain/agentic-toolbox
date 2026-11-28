@@ -38,7 +38,7 @@ The user defines agents and skills once in the toolkit (or their project), runs 
 
 ### 3.2. Cross-Platform Agent/Skill Development
 Authors write agents/skills using a superset of all platform fields. The toolkit handles stripping incompatible fields per target:
-- **For OpenCode**: Strips Claude-only fields (`tools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
+- **For OpenCode**: Strips Claude-only fields (`tools`, `disallowedTools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
 - **For Claude**: Strips OpenCode-only fields (`permission`, `mode`, `temperature`, `steps`, `disable`, `prompt`, `hidden`, `top_p`, `reasoningEffort`, `textVerbosity`)
 
 ### 3.3. Project-Level Customization
@@ -78,6 +78,6 @@ From a product perspective, Agentic Toolbox is successful when:
 2. **Fidelity**: No data loss during transform — all compatible fields preserved, incompatible fields cleanly stripped.
 3. **Extensibility**: Project-level customizations work seamlessly.
 4. **Developer Experience**: `npm run build && npx agentic-toolbox` works out of the box; clear error messages; helpful `--help`.
-5. **Reliability**: Zero data corruption — sync never loses user data, `--dry-run` accurately previews changes.
+5. **Reliability**: Zero data corruption — sync never loses user data; `--dry-run` performs a real preview that lists the files that would be written without applying any changes, and `diff` shows a unified diff of what would change.
 6. **Adoption**: Toolkit is consumable as npm dependency from npm registry.
 7. **Bootstrapping**: Toolkit uses its own published npm package to build itself (recursive improvement via bootstrapping).

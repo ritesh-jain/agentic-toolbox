@@ -23,5 +23,5 @@ export function discoverConfig(projectRoot: string): Config {
 
 export function getDiscoveredTargets(projectRoot: string): Target[] {
   const config = discoverConfig(projectRoot);
-  return config.targets;
+  return config.targets ?? [];
 }

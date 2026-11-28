@@ -20,14 +20,16 @@ This package acts as a **single source of truth** that syncs your agents and ski
 
 ## Installation
 
-**Published on npm** as `agentic-toolbox`. Requires Node.js `>=18`.
+**Published on npm** as `agentic-toolbox`. Requires Node.js `>=20`.
+
+There are **two ways** to use it:
+
+### Option A — Install as a dev dependency (recommended)
 
 ```bash
-# Install from npm registry (recommended)
 npm install --save-dev agentic-toolbox
-
-# Or pin to a specific version
-npm install --save-dev agentic-toolbox@0.5.0
+# or pin a specific version
+npm install --save-dev agentic-toolbox@0.6.0
 ```
 
 This adds to your `package.json`:
@@ -35,24 +37,37 @@ This adds to your `package.json`:
 ```json
 {
   "devDependencies": {
-    "agentic-toolbox": "^0.5.0"
+    "agentic-toolbox": "^0.6.0"
   }
 }
 ```
 
-### 2. Add npm Scripts (optional)
+Installing locally adds the `agentic-toolbox` **binary** to your path
+(`node_modules/.bin`, and runnable via npm scripts). Every command below can
+then call `agentic-toolbox` **directly** — no `npx` needed.
+
+You can optionally add a convenience script:
 
 ```json
 {
   "scripts": {
-    "at": "agentic-toolbox"
+    "toolbox": "agentic-toolbox"
   }
 }
 ```
 
-The binary `agentic-toolbox` is exposed via `package.json:bin` → `dist/index.js` and is available automatically through `npx` / npm scripts.
+### Option B — Run directly with `npx` (no install)
 
-### 3. Create Config File
+If you'd rather not add a dependency, invoke it straight from the registry:
+
+```bash
+npx agentic-toolbox --help
+```
+
+The examples below assume **Option A** (bare `agentic-toolbox`). If you're using
+**Option B**, prefix the same command with `npx` (e.g. `npx agentic-toolbox init`).
+
+### Create Config File
 
 Create `agentic-toolbox.json` in your project root:
 
@@ -62,14 +77,24 @@ Create `agentic-toolbox.json` in your project root:
 }
 ```
 
-### 4. Run Sync
+Or let the library generate one for you — `init` writes a default config
+(interactively prompting for targets, or `--targets` to skip the prompt):
 
 ```bash
-npm run at
-# or directly
-npx agentic-toolbox
-npx agentic-toolbox --config ./agentic-toolbox.json
+agentic-toolbox init             # Option B: npx agentic-toolbox init
+agentic-toolbox init --force     # overwrite an existing config
 ```
+
+### Run Sync
+
+```bash
+agentic-toolbox sync                              # Option B: npx agentic-toolbox sync
+agentic-toolbox sync --config ./agentic-toolbox.json
+agentic-toolbox sync --dry-run                     # preview without writing
+```
+
+> Running `agentic-toolbox` with **no command** prints help and exits non-zero —
+> it does not implicitly sync.
 
 ### Updating
 
@@ -85,17 +110,28 @@ npm install --save-dev agentic-toolbox@latest
 
 | Command | Description |
 |---------|-------------|
-| `agentic-toolbox` | Sync agents/skills from toolkit to target dirs |
-| `agentic-toolbox --config <path>` | Use a non-default config file |
+| `agentic-toolbox sync` | Sync agents/skills from toolkit to target dirs |
+| `agentic-toolbox` | No command: print help + available commands (non-zero exit) |
+| `agentic-toolbox init` | Create a default `agentic-toolbox.json` (`--force` to overwrite) |
+| `agentic-toolbox validate` | Validate the config and agent/skill definitions |
+| `agentic-toolbox diff` | Show what would change without applying |
+| `agentic-toolbox doctor` | Report target-dir contents vs tool-managed files (read-only) |
 | `agentic-toolbox --dry-run` | Preview what would be synced without making changes |
-| `agentic-toolbox --verbose` | Enable verbose output |
-| `agentic-toolbox --help` | Show help message |
+| `agentic-toolbox --json` | Emit machine-readable JSON (JSONL) output |
+| `agentic-toolbox --config <path>` | Use a non-default config file |
+| `agentic-toolbox --targets <list>` | Comma-separated targets to sync |
+| `agentic-toolbox --verbose` / `--quiet` | Increase / suppress output |
+| `agentic-toolbox --version` / `--help` | Show version / help |
 
-Via npm scripts:
+Via an optional npm script:
 
 ```bash
-npm run at        # → agentic-toolbox
+npm run toolbox   # → agentic-toolbox (if you added the script above)
 ```
+
+> These commands assume **Option A** (local dev dependency), so `agentic-toolbox`
+> is on your path. Using **Option B** (no install)? Prefix with `npx`, e.g.
+> `npx agentic-toolbox sync`.
 
 ---
 
@@ -141,6 +177,23 @@ agentic-toolbox --config ./my-custom-config.json
 
 ---
 
+## Configuration reference
+
+All fields in `agentic-toolbox.json` are optional. The table below lists every
+supported field, its type, default value, whether it is currently wired into the
+sync engine, and what it does.
+
+| Field | Type | Default | Status | Description |
+|-------|------|---------|--------|-------------|
+| `targets` | `string[]` | `["agents"]` | Wired | Array of target platforms to sync to: `opencode`, `claude`, or `agents`. |
+| `sync.incremental` | `boolean` | `false` | Partial | Manifest-based; skips unchanged files on transform targets (opt-in). |
+| `sync.backup` | `boolean` | `true` | Wired | Copies the target directory to `<dir>.bak-<timestamp>` before syncing. |
+| `transform.preserveComments` | `boolean` | `false` | Wired | Preserves YAML comments when transforming files (via `parseDocument`). |
+| `paths.agents` | `string` | `"agents"` | Wired | Directory (relative to the project root) holding master agent definitions. |
+| `paths.skills` | `string` | `"skills"` | Wired | Directory (relative to the project root) holding master skill definitions. |
+
+---
+
 ## Repository Structure
 
 ### When installed via npm
@@ -151,16 +204,18 @@ parent-project/
 ├── agentic-toolbox.json
 ├── node_modules/agentic-toolbox/
 │   ├── package.json         # CLI binary: agentic-toolbox → dist/index.js
-│   ├── dist/                # Compiled output (generated)
-│   │   └── index.js         # Sync engine
+│   ├── dist/                # Compiled output + copied assets (generated)
+│   │   ├── index.js         # Sync engine entrypoint
+│   │   ├── cli/             # CLI command handlers
+│   │   ├── core/            # Core sync logic
+│   │   ├── agents/          # Agent definitions (copied at build)
+│   │   │   ├── Agent.md.sample
+│   │   │   └── *.md
+│   │   └── skills/          # Skill definitions (copied at build)
+│   │       ├── SKILL.md.sample
+│   │       └── */           # Skill dirs with SKILL.md
 │   ├── AGENTS.md            # Instructions for AI models
-│   ├── README.md            # This file
-│   ├── agents/              # Agent definitions
-│   │   ├── Agent.md.sample
-│   │   └── *.md
-│   └── skills/              # Skill definitions
-│       ├── SKILL.md.sample
-│       └── */               # Skill dirs with SKILL.md
+│   └── README.md            # This file
 ├── .opencode/               # Generated (gitignored)
 ├── .claude/                 # Generated (gitignored)
 └── .agents/                 # Generated (gitignored)
@@ -185,7 +240,7 @@ Invoke via your AI assistant (Claude/OpenCode) with the agentic-tools-creator ag
 1. Copy the template:
 
    ```bash
-   cp node_modules/agentic-toolbox/agents/Agent.md.sample agents/MyAgent.md
+   cp node_modules/agentic-toolbox/dist/agents/Agent.md.sample agents/MyAgent.md
    ```
 
 2. Edit the new file with your agent's configuration
@@ -193,7 +248,7 @@ Invoke via your AI assistant (Claude/OpenCode) with the agentic-tools-creator ag
 3. Run sync:
 
    ```bash
-   npm run at
+   agentic-toolbox            # Option B: npx agentic-toolbox
    ```
 
 ### Agent Description Format
@@ -222,7 +277,7 @@ Same as agents — use the `agentic-tools-creator` agent with type="skill".
 2. Copy the template:
 
    ```bash
-   cp node_modules/agentic-toolbox/skills/SKILL.md.sample skills/my-skill/SKILL.md
+   cp node_modules/agentic-toolbox/dist/skills/SKILL.md.sample skills/my-skill/SKILL.md
    ```
 
 3. Edit the new file with your skill's configuration
@@ -230,7 +285,7 @@ Same as agents — use the `agentic-tools-creator` agent with type="skill".
 4. Run sync:
 
    ```bash
-   npm run at
+   agentic-toolbox            # Option B: npx agentic-toolbox
    ```
 
 ### Skill File Structure
@@ -292,7 +347,7 @@ For detailed field documentation, see `agents/Agent.md.sample`.
 
 The sync engine (`dist/index.js`, published as `agentic-toolbox` binary) reads your master agent/skill files (which contain a **superset** of all platform fields), then **transforms** them per target:
 
-- **For OpenCode**: Strips Claude-only fields (`tools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
+- **For OpenCode**: Strips Claude-only fields (`tools`, `disallowedTools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
 - **For Claude**: Strips OpenCode-only fields (`permission`, `mode`, `temperature`, `steps`, `disable`, `prompt`, `hidden`, `top_p`, `reasoningEffort`, `textVerbosity`)
 - **For Standard**: No transformation (keeps all fields)
 

@@ -3,9 +3,12 @@ import { FlagDefinition, SubcommandDefinition } from '@/types/index.js';
 import { flags } from '../args/flags.js';
 import { subcommands } from '../args/subcommands.js';
 
-export function generateGlobalHelp(): string {
-  const globalFlags = flags.filter(f => !['config', 'dryRun', 'verbose', 'help', 'version'].includes(f.name));
+function renderFlagLine(flag: FlagDefinition): string {
+  const alias = flag.alias ? `, -${flag.alias}` : '';
+  return `  --${flag.name}${alias.padEnd(20)} ${flag.description}\n`;
+}
 
+export function generateGlobalHelp(): string {
   let help = `
 Agentic Toolbox - Cross-platform AI agent & skill sync engine
 
@@ -16,8 +19,7 @@ Global Options:
 `;
 
   for (const flag of flags) {
-    const alias = flag.alias ? `, -${flag.alias}` : '';
-    help += `  --${flag.name}${alias.padEnd(20)} ${flag.description}\n`;
+    help += renderFlagLine(flag);
   }
 
   help += `\nCommands:\n`;
@@ -27,8 +29,8 @@ Global Options:
 
   help += `
 Examples:
-  agentic-toolbox                    # Sync to all configured targets
-  agentic-toolbox sync               # Explicit sync command
+  agentic-toolbox                    # No command: show help + available commands
+  agentic-toolbox sync               # Sync to all configured targets
   agentic-toolbox sync --dry-run --verbose
   agentic-toolbox validate           # Validate config and definitions
   agentic-toolbox diff               # Show what would change
@@ -76,8 +78,7 @@ Options:
 
   // Command-specific flags
   for (const flag of cmd.flags) {
-    const alias = flag.alias ? `, -${flag.alias}` : '';
-    help += `  --${flag.name}${alias.padEnd(20)} ${flag.description}\n`;
+    help += renderFlagLine(flag);
   }
 
   // Add global flags that aren't already defined in command flags
@@ -87,8 +88,7 @@ Options:
   for (const flagName of globalFlagsToShow) {
     const flag = flags.find(f => f.name === flagName);
     if (flag) {
-      const alias = flag.alias ? `, -${flag.alias}` : '';
-      help += `  --${flag.name}${alias.padEnd(20)} ${flag.description}\n`;
+      help += renderFlagLine(flag);
     }
   }
 

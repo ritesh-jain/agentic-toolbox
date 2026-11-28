@@ -1,24 +1,28 @@
 {
   "name": "agentic-toolbox",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "Cross-platform AI agent & skill sync engine for Claude Code and OpenCode",
   "type": "module",
   "bin": {
     "agentic-toolbox": "./dist/index.js"
   },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.js"
+      "import": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
   "files": [
     "dist/",
     "AGENTS.md",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "npm run clean && tsc && tsc-alias",
     "postbuild": "npm run copy-assets",
@@ -26,7 +30,9 @@
     "dev": "npm run build && node dist/index.js sync --verbose",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build",
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "repository": {
     "type": "git",
@@ -46,7 +52,7 @@
     "sync"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.7.4",
@@ -55,8 +61,10 @@
   "devDependencies": {
     "@types/inquirer": "^9.0.10",
     "@types/node": "^20.11.0",
+    "@vitest/coverage-v8": "^2.1.0",
     "agentic-toolbox": "0.5.0",
     "tsc-alias": "^1.9.9",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^2.1.0"
   }
 }

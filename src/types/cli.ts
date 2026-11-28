@@ -8,6 +8,7 @@ export interface BaseCommandArgs {
   verbose?: boolean;
   quiet?: boolean;
   noColor?: boolean;
+  json?: boolean;
 }
 
 /** Arguments for 'agentic-toolbox sync' */

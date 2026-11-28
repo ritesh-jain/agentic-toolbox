@@ -11,6 +11,8 @@ export interface LoggerOptions {
 export interface Logger {
   setLevel(level: LogLevel): void;
   setColor(enabled: boolean): void;
+  setJson?(enabled: boolean): void;
+  setRunId?(runId: string): void;
   setStream?(stream: NodeJS.WritableStream): void;
   setErrorStream?(errorStream: NodeJS.WritableStream): void;
   debug(message: string, ...args: unknown[]): void;
@@ -18,4 +20,6 @@ export interface Logger {
   warn(message: string, ...args: unknown[]): void;
   error(message: string, ...args: unknown[]): void;
   success(message: string, ...args: unknown[]): void;
+  /** Write a line to stdout with no level prefix (for primary/machine-facing output). */
+  raw(message: string): void;
 }

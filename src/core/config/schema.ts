@@ -1,14 +1,14 @@
 // Config schema validation (using Zod-like validation without external dependency)
-import { Config, Target, ValidationError } from '@/types/index.js';
+import { Config, Target, ValidationErrorDetail } from '@/types/index.js';
 import { getTargetNames } from '@/core/sync/targets/index.js';
 
 export interface ValidationResult {
   valid: boolean;
-  errors: ValidationError[];
+  errors: ValidationErrorDetail[];
 }
 
 export function validateConfig(config: Config): ValidationResult {
-  const errors: ValidationError[] = [];
+  const errors: ValidationErrorDetail[] = [];
 
   // Validate targets
   if (config.targets !== undefined) {

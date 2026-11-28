@@ -1,6 +1,6 @@
 // Configuration types
 export interface Config {
-  targets: Target[];
+  targets?: Target[];
   sync?: SyncConfig;
   transform?: TransformConfig;
   paths?: PathsConfig;
