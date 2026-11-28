@@ -58,6 +58,6 @@ src/
 
 ## A.5 References
 - `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `AGENTS.md`
-- `docs/index.md`, `docs/ARCHITECTURE.md`, `docs/architecture/*`, `docs/guide/*`, `docs/dev/*`
+- `docs/index.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT.md`, `docs/ROADMAP.md`, `docs/TRACKER.md`, `docs/trackers/*`
 - `package.json`, `tsconfig.json`, `vitest.config.ts`, `agentic-toolbox.json`
 - `.github/workflows/*`
