@@ -162,9 +162,9 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 ## 8. Documentation & Developer Experience
 | # | Item | Description | Status | Notes |
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| D1 | Module-level docs | Detailed specs for each `src/` module (`core/config.md`, `core/sync.md`, etc.). | TODO | |
+| D1 | Module-level docs | Detailed specs for each `src/` module (`core/config.md`, `core/sync.md`, etc.). | DONE | **Completed 2026-11-28:** `docs/modules/{types,utils,core-config,core-transform,core-sync,cli}.md`. |
 | D2 | ADR Collection | Architecture Decision Records for key choices (path aliases, YAML parser, error classes, etc.). | DONE | **Completed 2026-11-28:** `docs/adr/` with 7 ADRs (0001–0007) + index. |
-| D3 | Migration Guide | From regex parser to YAML, from flat to modular structure. | TODO | |
+| D3 | Migration Guide | From regex parser to YAML, from flat to modular structure. | DONE | **Completed 2026-11-28:** `docs/MIGRATION.md` (regex→YAML, flat→modular, rename, shared→types, ESM-only, config additions). |
 | D4 | Developer Guides | `development.md`, `testing.md`, `release.md`. | DONE | **Completed 2026-11-28:** `docs/dev/{development,testing,release}.md`. |
 | D5 | README sync | Ensure README reflects the real CLI and layout: replace non-existent `npm run at`/`agent:sync` with `npx agentic-toolbox`/`agentic-toolbox init`; fix the "Repository Structure" diagram to show assets inside `dist/`; bump `@0.5.0` references. | DONE | **Completed 2026-11-28:** replaced `npm run at`/`agent:sync` with real invocations; fixed structure diagram (assets in `dist/`); bumped to 0.5.3. Follow-up cp-path issue logged as D15. |
 | D6 | CHANGELOG sync | Reconcile `CHANGELOG.md` (top 0.5.1) with `package.json` (0.5.3); add 0.5.2/0.5.3 or an `Unreleased` section; adopt "Unreleased" discipline going forward. | DONE | **Completed 2026-11-28:** added `[Unreleased]` + dated `[0.5.3]`/`[0.5.2]` (from git history); prior entries intact. |

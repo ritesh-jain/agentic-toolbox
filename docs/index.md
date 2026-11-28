@@ -10,6 +10,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 - [Guidelines & Standards](#guidelines--standards)
 - [Architecture Decision Records](#architecture-decision-records)
 - [Developer Guides](#developer-guides)
+- [Module Reference](#module-reference)
 - [Architecture & Quality Reference](#architecture--quality-reference)
 
 ---
@@ -61,10 +62,24 @@ This document is the master index of Agentic Toolbox documentation — what exis
 
 ---
 
+## Module Reference
+
+| File | Location | Purpose (Technical) | Developer's Perspective | Status |
+|------|----------|-------------------|------------------------|--------|
+| **types.md** | `docs/modules/types.md` | `src/types` — single source of truth (config, targets, sync, transform, cli, errors, constants). | Start here to understand the data model. | completed |
+| **utils.md** | `docs/modules/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
+| **core-config.md** | `docs/modules/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
+| **core-transform.md** | `docs/modules/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
+| **core-sync.md** | `docs/modules/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
+| **cli.md** | `docs/modules/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
+
+---
+
 ## Architecture & Quality Reference
 
 | File | Location | Purpose | Developer's Perspective | Status |
 |------|----------|---------|------------------------|--------|
+| **MIGRATION.md** | `docs/MIGRATION.md` | Migration guide: regex→YAML, flat→modular, rename, shared→types, ESM-only, config additions. | What changed across versions and what to do. | completed |
 | **sync-engine-spec.md** | `docs/sync-engine-spec.md` | Detailed specification of sync engine: syncToTarget, project merge, transform logic, error handling. | The reference implementation spec. When modifying sync behavior, read this first. | planned |
 
 ---
