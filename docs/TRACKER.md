@@ -116,7 +116,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | E1 | Structured error message constants | Move all error messages to constants with consistent formatting: `{field}: {message} (got: {value})`. | DONE | **Completed 2026-11-28:** added `MESSAGES` in `utils/errors/messages.ts` (barrel-exported); wired into cli/args throws (E4). |
 | E2 | Validation error display | Already done in `validate.ts` — display field, message, received value. | DONE | Completed in Task 3. |
-| E3 | Error context preservation | Ensure all `ConfigError`, `SyncError` etc. preserve full context (path, target, original error). | TODO | Some throw raw strings. |
+| E3 | Error context preservation | Ensure all `ConfigError`, `SyncError` etc. preserve full context (path, target, original error). | DONE | **Completed 2026-11-28:** `AgenticToolboxError` base captures code/context/details/path/target + `toJSON()` (stack); throw sites (loader/parser/sanitization) pass details/path; E4 standardized cli throws. Verified sufficient. |
 | E4 | Standardize error throwing | Replace `throw new Error(...)` with structured `ConfigError`, `SyncError`, `CliError` etc. | DONE | **Completed 2026-11-28:** cli/args throws now `CliError(CLI_INVALID_ARGS)` with `MESSAGES`; messages unchanged, tests green. |
 | E5 | Validation result type safety | Ensure `ValidationError` type includes `field`, `message`, `value?` consistently. | DONE | **Completed 2026-11-28:** verified `ValidationErrorDetail` used consistently (schema collect + class throws); already satisfied post-T8. |
 
@@ -265,8 +265,8 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | v0.4.x | MVP Consolidation | DONE | Smart defaults, init interactive, validation errors, sync reliability |
 | v0.5.0 | Constants & Types Consolidation | DONE | Target definitions & types consolidation, strict CLI typing, eliminated shared/ (completed 2026-11-28, see C1) |
 | v0.5.1 | Build System & Packaging Improvements | DONE | postbuild hook, assets in dist/, removed root agents/skills from package |
-| v0.6.0 | CLI Architecture & Core Hardening | IN PROGRESS | Strategy parser, input sanitization, error architecture, incremental sync |
-| — | Codebase & Documentation Audit | IN PROGRESS | Full audit merged into this tracker (2026-11-28); findings in `ARCHITECTURE.md` appendix |
+| v0.6.0 | CLI Architecture & Core Hardening | DONE | Strategy parser, input sanitization, error architecture, incremental sync — all delivered. |
+| — | Codebase & Documentation Audit | DONE | Full audit merged into this tracker; all actionable items completed (ER3/ER5 deferred; F-items backlog). |
 
 > The former "Next Iteration Scratchpad (M1–M10)" and the duplicate "Decisions Log (D1–D11)" have been folded into the sections above (M-items → §3/§4/§5/§7; decisions → §11) to remove duplication.
 
