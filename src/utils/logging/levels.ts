@@ -18,4 +18,6 @@ export interface Logger {
   warn(message: string, ...args: unknown[]): void;
   error(message: string, ...args: unknown[]): void;
   success(message: string, ...args: unknown[]): void;
+  /** Write a line to stdout with no level prefix (for primary/machine-facing output). */
+  raw(message: string): void;
 }

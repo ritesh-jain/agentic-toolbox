@@ -1,11 +1,12 @@
 // Print help function
 import { generateGlobalHelp, generateCommandHelp } from './templates.js';
 import { subcommands } from '../args/subcommands.js';
+import { logger } from '@/utils/logging/index.js';
 
 export function printHelp(commandName?: string): void {
   if (commandName && subcommands.some(c => c.name === commandName)) {
-    console.log(generateCommandHelp(commandName));
+    logger.raw(generateCommandHelp(commandName));
   } else {
-    console.log(generateGlobalHelp());
+    logger.raw(generateGlobalHelp());
   }
 }

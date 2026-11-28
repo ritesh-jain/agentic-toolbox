@@ -3,13 +3,14 @@ import { parseArgs } from './args/index.js';
 import { printHelp } from './help/print-help.js';
 import { subcommands, defaultCommand } from './args/subcommands.js';
 import { getPackageVersion, sanitizeConfigPath } from '@/utils/fs/index.js';
+import { logger } from '@/utils/logging/index.js';
 import { CliArgs, CommandResult } from '@/types/index.js';
 import * as fs from 'fs';
 
 export async function runCli(argv: string[]): Promise<CommandResult> {
   // Handle version flag early
   if (argv.includes('--version') || argv.includes('-V')) {
-    console.log(getPackageVersion());
+    logger.raw(getPackageVersion());
     return { success: true, exitCode: 0 };
   }
 
@@ -31,11 +32,11 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
     const hasConfig = fs.existsSync(configPath);
 
     if (!args.command && !hasConfig) {
-      console.log(`No config file found at ${configPath}`);
-      console.log('Run one of the following to get started:');
-      console.log('  agentic-toolbox init          # Create default config file');
-      console.log('  agentic-toolbox init --force  # Overwrite existing config');
-      console.log('');
+      logger.info(`No config file found at ${configPath}`);
+      logger.info('Run one of the following to get started:');
+      logger.info('  agentic-toolbox init          # Create default config file');
+      logger.info('  agentic-toolbox init --force  # Overwrite existing config');
+      logger.info('');
       printHelp();
       return { success: true, exitCode: 0 };
     }
@@ -50,7 +51,7 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
     return defaultCommand(args);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`Error: ${message}`);
+    logger.error(`Error: ${message}`);
     return { success: false, exitCode: 1, error: error as Error };
   }
 }

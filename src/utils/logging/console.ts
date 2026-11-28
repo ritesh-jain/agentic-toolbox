@@ -63,6 +63,10 @@ export class ConsoleLogger implements Logger {
     this.log('success', message, args);
   }
 
+  raw(message: string): void {
+    this.stream.write(`${message}\n`);
+  }
+
   private log(level: LogLevel, message: string, args: unknown[]): void {
     if (!this.shouldLog(level)) {
       return;
