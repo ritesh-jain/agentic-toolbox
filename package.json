@@ -27,6 +27,7 @@
     "build": "npm run clean && tsc && tsc-alias",
     "toolbox": "agentic-toolbox",
     "toolbox:init": "npm run toolbox -- init",
+    "toolbox:init:force": "npm run toolbox -- init --force",
     "toolbox:sync": "npm run toolbox -- sync",
     "postbuild": "npm run copy-assets",
     "copy-assets": "cp -r agents skills dist/",
@@ -35,7 +36,8 @@
     "prepublishOnly": "npm run clean && npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -68,6 +70,7 @@
     "agentic-toolbox": "0.6.0",
     "tsc-alias": "^1.9.9",
     "typescript": "^7.0.2",
-    "vitest": "^2.1.0"
+    "vitest": "^2.1.0",
+    "husky": "^9.1.7"
   }
 }

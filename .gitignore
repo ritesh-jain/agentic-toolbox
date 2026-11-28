@@ -25,6 +25,9 @@ coverage/
 # Local files
 local/
 
+# Husky (generated; keep only tracked hooks like .husky/pre-commit)
+.husky/_/
+
 # AI Agent Toolkit - Generated directories
 .opencode/
 .claude/

@@ -42,7 +42,7 @@ Work through items **one at a time**, in order. For each item:
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
 | M1 | Raise test coverage toward 80% | Add unit/integration tests to meet the configured v8 thresholds (lines/functions/branches/statements). | DONE | **Completed 2026-11-28:** 180 tests / 20 files; coverage lines 81.97 / branches 82.18 / functions 86.71 / statements 81.97 — all pass. Added 13 test files; excluded type-only/barrel files in vitest.config. |
-| M2 | CI coverage gate | Run `npm run test:coverage` in CI so coverage regressions fail the build. | TODO | Pairs with M1; edit `.github/workflows/validate.yml`. |
+| M2 | CI coverage gate | Run `npm run test:coverage` in CI so coverage regressions fail the build. | DONE | **Completed 2026-11-28:** added a "Coverage gate" step to `validate.yml` (`npm run test:coverage`); thresholds live in `vitest.config.ts` (single source). Husky pre-commit runs the same gate locally. |
 | M3 | Security: remediate npm audit ⚑ | Address the reported dependency vulnerabilities (1 high, 3 critical, 6 moderate) via safe upgrades. | TODO | `npm audit`; avoid breaking changes. |
 | M4 | CODE-STANDARDS.md | Formal coding conventions (naming, file org, TS patterns, imports, error handling). | TODO | Referenced as planned in `docs/index.md`. |
 | M5 | sync-engine-spec.md | Detailed sync engine spec (syncToTarget, merge, transform, errors). | TODO | Referenced as planned in `docs/index.md`. |
