@@ -36,6 +36,13 @@ export default defineConfig({
         functions: 80,
         branches: 80,
         statements: 80,
+        // Per-file floor (ratchet up over time); type-only + barrels excluded below.
+        'src/**': {
+          lines: 60,
+          functions: 60,
+          branches: 60,
+          statements: 60,
+        },
       },
     },
   },
