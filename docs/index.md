@@ -21,7 +21,9 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **README.md** | Project root | Project overview, features, tech stack, quick start commands, installation (npm), usage, and links to other docs. | The entry point for anyone landing on the repo. Should make them immediately understand what the toolkit is, why they should care, and how to get started in 5 minutes. | completed |
 | **AGENTS.md** | Project root | AI agent guidelines: CLI flags, sync engine architecture, agent/skill creation process, frontmatter field reference, backlog. | This is the system prompt for AI assistants. When an AI starts working on this codebase, this file teleports it into the project context. | completed |
 | **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
-| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
+| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | Index to the architecture docs (overview + audit findings). | The big-picture map; links to the detailed overview. | completed |
+| **architecture/overview.md** | `docs/architecture/overview.md` | System design: structure, principles, data flow, modules, add-target, testing, distribution. | The detailed blueprint. | completed |
+| **architecture/audit-findings.md** | `docs/architecture/audit-findings.md` | Codebase & documentation audit findings. | Audit history and evidence. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
 | **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. Earlier sprints are archived under `docs/trackers/`. | completed |
 | **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
@@ -59,6 +61,9 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **testing.md** | `docs/dev/testing.md` | Vitest usage, `npm test`/`test:watch`/`test:coverage`, where tests live, how to add one. | How to actually test the toolkit. | completed |
 | **release.md** | `docs/dev/release.md` | Manual release flow: version bump, CHANGELOG, CI, OIDC staging, promote. | The release checklist. | completed |
 | **SECURITY.md** | `docs/dev/SECURITY.md` | Dependency/security audit status and remediation plan. | Current audit snapshot and follow-up. | completed |
+| **usage.md** | `docs/guide/usage.md` | Configuration reference, auto-discovery, how it works, platform compatibility, troubleshooting. | The full usage guide. | completed |
+| **agents.md** | `docs/guide/agents.md` | Creating agents (pipeline + manual). | Authoring agents. | completed |
+| **skills.md** | `docs/guide/skills.md` | Creating skills (pipeline + manual). | Authoring skills. | completed |
 
 ---
 
