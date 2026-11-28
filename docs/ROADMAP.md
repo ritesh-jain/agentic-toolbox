@@ -6,6 +6,24 @@
 
 ---
 
+## 🎯 Current Sprint: v0.7.0 — DX & Release Hardening
+
+*Active work is tracked in [TRACKER.md](TRACKER.md).*
+
+**Must (release-blocking toward 1.0):**
+- [ ] Raise test coverage toward 80% + CI coverage gate
+- [ ] Remediate `npm audit` dependency vulnerabilities
+- [ ] Finish docs: `CODE-STANDARDS.md`, `sync-engine-spec.md`
+- [ ] Config schema `version` field + migration path
+
+**Should (DX):**
+- [ ] Shell completions (bash/zsh/fish)
+- [ ] Extend `--incremental` to non-transform targets + skills
+- [ ] `--check` alias for `doctor`
+- [ ] Watch mode (`--watch`)
+
+---
+
 ## ✅ Shipped — v0.6.0 (CLI Architecture & Core Hardening)
 
 All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and [CHANGELOG.md](../CHANGELOG.md)):

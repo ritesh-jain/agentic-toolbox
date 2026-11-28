@@ -4,8 +4,8 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
+    "noEmit": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
@@ -15,16 +15,19 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": false,
     "types": ["node"],
     "paths": {
       "@/*": ["./src/*"],
       "@/types/*": ["./src/types/*"],
       "@/core/*": ["./src/core/*"],
       "@/utils/*": ["./src/utils/*"],
-      "@/cli/*": ["./src/cli/*"]
+      "@/cli/*": ["./src/cli/*"],
+      "@agents": ["./agents/index.ts"],
+      "@agents/*": ["./agents/*"],
+      "@skills": ["./skills/index.ts"],
+      "@skills/*": ["./skills/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "agents/**/*.ts", "skills/**/*.ts", "vite.config.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

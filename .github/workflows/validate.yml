@@ -39,3 +39,7 @@ jobs:
       - name: Run tests
         # Fails the job on any failing test (test script is `vitest run`)
         run: npm test
+
+      - name: Coverage gate
+        # Fails the job if coverage is below the thresholds in vitest.config.ts
+        run: npm run test:coverage

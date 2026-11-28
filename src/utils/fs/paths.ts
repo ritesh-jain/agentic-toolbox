@@ -3,8 +3,14 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import * as fs from 'fs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Dual ESM/CJS base directory:
+// - CommonJS: the `__dirname` global exists (used here).
+// - ESM: derive from import.meta.url. In the CJS build the bundler replaces
+//   `import.meta` with an empty object, but that branch is guarded out.
+const baseDir: string =
+  typeof __dirname !== 'undefined'
+    ? (typeof __dirname === 'string' ? __dirname : '')
+    : path.dirname(fileURLToPath(import.meta.url));
 
 export const DEFAULT_CONFIG_NAME = 'agentic-toolbox.json';
 
@@ -15,13 +21,16 @@ export function getPackageVersion(): string {
     return cachedVersion;
   }
 
-  // Try to read from package.json - check both dist/ and source locations
-  // When running from dist: __dirname = dist/utils/fs, need to go up 2 to get to project root
-  // When running from source (ts-node): __dirname = src/utils/fs, need to go up 2 to get to project root
-  const possiblePaths = [
-    path.join(__dirname, '..', '..', 'package.json'),  // dist/ or src/
-    path.join(__dirname, '..', '..', '..', 'package.json'),  // if in node_modules
-  ];
+  // Walk up from the module dir to find package.json across layouts:
+  // - bundled build: dist/index.js -> __dirname = dist -> up 1 = project root
+  // - source (tsx/ts-node): src/utils/fs -> up 3 = project root
+  const possiblePaths: string[] = [];
+  for (let depth = 1; depth <= 4; depth++) {
+    const parts: string[] = [];
+    for (let i = 0; i < depth; i++) parts.push('..');
+    parts.push('package.json');
+    possiblePaths.push(path.join(baseDir, ...parts));
+  }
 
   for (const packageJsonPath of possiblePaths) {
     try {
@@ -45,11 +54,17 @@ export function getParentProjectRoot(): string {
 }
 
 export function getToolkitDir(): string {
-  // When installed as a dependency:
-  // __dirname = node_modules/agentic-toolbox/dist/utils/fs
-  // agents/ and skills/ are in dist/ (node_modules/agentic-toolbox/dist/)
-  // Need to go up 2 levels: dist/utils/fs -> dist/utils -> dist
-  return path.join(__dirname, '..', '..');
+  // Bundled build: this module is dist/index.js (or dist/index.cjs), so the
+  // toolkit dir (holding agents/ and skills/) is the dist directory itself.
+  // Source runs (tsx): __dirname = src/utils/fs -> up 2 = src (dev only).
+  // Bundled build: this module is dist/esm/index.js or dist/cjs/index.cjs, so
+  // the toolkit dir (holding agents/ and skills/) is that output folder.
+  // Source runs (tsx): __dirname = src/utils/fs -> up 2 = src (dev only).
+  const base = path.basename(baseDir);
+  if (base === 'esm' || base === 'cjs' || base === 'dist') {
+    return baseDir;
+  }
+  return path.join(baseDir, '..', '..');
 }
 
 export function getToolkitAgentsDir(): string {

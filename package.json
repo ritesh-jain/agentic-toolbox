@@ -1,18 +1,19 @@
 {
   "name": "agentic-toolbox",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Cross-platform AI agent & skill sync engine for Claude Code and OpenCode",
   "type": "module",
   "bin": {
-    "agentic-toolbox": "./dist/index.js"
+    "agentic-toolbox": "./dist/esm/index.js"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.mts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/esm/index.d.mts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
     },
     "./package.json": "./package.json"
   },
@@ -24,15 +25,19 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "npm run clean && tsc && tsc-alias",
-    "postbuild": "npm run copy-assets",
-    "copy-assets": "cp -r agents skills dist/",
-    "dev": "npm run build && node dist/index.js sync --verbose",
+    "build": "npm run clean && vite build",
+    "typecheck": "tsc --noEmit",
+    "toolbox": "agentic-toolbox",
+    "toolbox:init": "npm run toolbox -- init",
+    "toolbox:init:force": "npm run toolbox -- init --force",
+    "toolbox:sync": "npm run toolbox -- sync",
+    "dev": "npm run build && node dist/esm/index.js sync --verbose",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -61,10 +66,14 @@
   "devDependencies": {
     "@types/inquirer": "^9.0.10",
     "@types/node": "^20.11.0",
+    "@typescript/typescript6": "^6.0.2",
     "@vitest/coverage-v8": "^2.1.0",
-    "agentic-toolbox": "0.5.0",
+    "agentic-toolbox": "0.6.0",
+    "husky": "^9.1.7",
     "tsc-alias": "^1.9.9",
     "typescript": "^7.0.2",
+    "unplugin-dts": "^1.1.2",
+    "vite": "^8.0.0",
     "vitest": "^2.1.0"
   }
 }

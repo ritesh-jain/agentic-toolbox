@@ -1,7 +1,6 @@
 {
   "targets": [
-    "opencode",
-    "agents"
+    "opencode"
   ],
   "sync": {
     "incremental": false,

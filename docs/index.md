@@ -24,7 +24,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
 | **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
-| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
+| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. Earlier sprints are archived under `docs/trackers/`. | completed |
 | **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
 
 ---
@@ -66,12 +66,14 @@ This document is the master index of Agentic Toolbox documentation — what exis
 
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
-| **types.md** | `docs/modules/types.md` | `src/types` — single source of truth (config, targets, sync, transform, cli, errors, constants). | Start here to understand the data model. | completed |
-| **utils.md** | `docs/modules/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
-| **core-config.md** | `docs/modules/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
-| **core-transform.md** | `docs/modules/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
-| **core-sync.md** | `docs/modules/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
-| **cli.md** | `docs/modules/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
+| **types.md** | `src/types/types.md` | `src/types` — single source of truth (config, targets, sync, transform, cli, errors, constants). | Start here to understand the data model. | completed |
+| **utils.md** | `src/utils/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
+| **core-config.md** | `src/core/config/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
+| **core-transform.md** | `src/core/transform/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
+| **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
+| **cli.md** | `src/cli/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
+
+> Module docs are **co-located with the code** (e.g. `src/cli/cli.md`), not in a separate `docs/` folder.
 
 ---
 
