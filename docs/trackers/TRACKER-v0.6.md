@@ -271,4 +271,4 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 > The former "Next Iteration Scratchpad (M1–M10)" and the duplicate "Decisions Log (D1–D11)" have been folded into the sections above (M-items → §3/§4/§5/§7; decisions → §11) to remove duplication.
 
 ---
-*Completed work (v0.1.x–v0.5.1) is documented in [CHANGELOG.md](../CHANGELOG.md). Audit findings, evidence index, and module map live in [ARCHITECTURE.md](ARCHITECTURE.md) → Appendix.*
+*Completed work (v0.1.x–v0.5.1) is documented in [CHANGELOG.md](../../CHANGELOG.md). Audit findings, evidence index, and module map live in [ARCHITECTURE.md](../ARCHITECTURE.md) → Appendix.*

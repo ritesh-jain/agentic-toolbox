@@ -3,7 +3,7 @@
 **Sprint:** v0.7.0 — Developer experience, coverage, security, and release-readiness toward 1.0
 **Branch:** `feat/v0.7.0-dx-hardening`
 **Started:** 2026-11-28
-**Prior sprint:** archived at [`logs/trackers/TRACKER-v0.6.md`](../../logs/trackers/TRACKER-v0.6.md)
+**Prior sprint:** archived at [`docs/trackers/TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md)
 
 ---
 
@@ -77,8 +77,8 @@ Work through items **one at a time**, in order. For each item:
 ## Sprint History
 | Version | Theme | Status |
 | --- | --- | --- |
-| v0.6.0 | CLI Architecture & Core Hardening | DONE (see `logs/trackers/TRACKER-v0.6.md`) |
+| v0.6.0 | CLI Architecture & Core Hardening | DONE (see `docs/trackers/TRACKER-v0.6.md`) |
 | v0.7.0 | DX & Release Hardening | IN PROGRESS |
 
 ---
-*Completed v0.6 work: [`logs/trackers/TRACKER-v0.6.md`](../../logs/trackers/TRACKER-v0.6.md). Release history: [CHANGELOG.md](../../CHANGELOG.md).*
+*Completed v0.6 work: [`docs/trackers/TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md). Release history: [CHANGELOG.md](../CHANGELOG.md).*
