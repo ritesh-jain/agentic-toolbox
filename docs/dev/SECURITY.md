@@ -1,33 +1,40 @@
 # Security & Dependency Audit
 
-**Last run:** 2026-11-28 (`npm audit`)
+**Last run:** 2026-11-29 (`npm audit`) — **v0.9.0**
 
 ## Summary
 
-`npm audit` reports **10 vulnerabilities** (6 moderate, 1 high, 3 critical). **All are in `devDependencies`** (the `vitest` → `tinypool` chain, plus `esbuild`/`fsevents`); **no runtime `dependencies` are affected**, so consumers of the published package are not exposed.
+`npm audit` reports **0 vulnerabilities**. Both runtime `dependencies` and `devDependencies` are clean, so consumers of the published package and contributors alike are unaffected.
 
-`npm audit fix` (non-breaking) resolves **0** — every fix requires `--force` (a breaking `vitest` 2.x → 5.x upgrade).
+The earlier `vitest` → `tinypool`/`esbuild` findings (previously 10 vulns) are resolved by the **Vitest 5** upgrade shipped in v0.9.0.
+
+## Posture
+
+| Area | Detail |
+|------|--------|
+| Runtime `dependencies` | `@inquirer/prompts` (`^8.8.1`), `yaml` (`^2.9.1`) — minimal, actively maintained |
+| `devDependencies` | `vitest` `^5.1.2`, `vite` `^8.4.0`, `typescript` `^7.0.2`, `unplugin-dts`, `husky`, coverage tooling |
+| Node engine | `engines.node` `>=20.0.0` |
+| Module system | ESM-only (`"type": "module"`); no `require()` — `import` only |
+| TS7 peer workaround | `overrides` pins `@volar/typescript` → `typescript` (`$typescript`) so TS7 satisfies the peer without a second copy |
+| Self-pin (dev) | `agentic-toolbox` `0.7.0` devDependency used to exercise the published binary locally |
 
 ## Findings
 
-| Package | Severity | Type | Notes |
-|---------|----------|------|-------|
-| `tinypool` (≤2.1.1) | critical | dev (via vitest) | Prototype-pollution → RCE in worker options (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr). Fix needs vitest 5.x. |
-| `esbuild` (≤0.24.2) | moderate | dev (via vite/vitest) | Dev-server request leak (GHSA-67mh-4wv8-2j99). Fix via newer esbuild. |
-| `fsevents`, others | moderate | dev | Transitive. |
-
-(Full list: run `npm audit`.)
+No advisories to report — `npm audit` exits clean (0 vulnerabilities, exit code 0).
 
 ## Assessment
 
-- **Runtime risk: none** — affected packages are dev-only.
-- **Fix requires breaking changes:** `npm audit fix --force` would install `vitest@5` (major bump), which changes the test runner/config and must be validated separately.
+- **Runtime risk: none** — audit is clean across the board.
+- **Toolchain note:** the `overrides` block is a deliberate TS7 peer-resolution workaround, not a security patch; keep it until `@volar/typescript` declares TS7 peer support natively.
+- **Dev-only surface:** `devDependencies` (build/test/lint) are not shipped in the published tarball (`files` allowlists `dist/`, `AGENTS.md`, `README.md`, `CHANGELOG.md`), so any future dev-only advisory would not reach consumers.
 
 ## Recommendation
 
-- [ ] **Deferred:** upgrade `vitest` 2 → 5 (and transitive `tinypool`/`esbuild`) in a dedicated PR, then re-run `npm audit` and the full test suite.
-- [ ] Re-audit after the upgrade; close this file when clean or when residuals are dev-only and accepted.
+- [ ] Re-run `npm audit` (and `npm audit --json`) on each release; update the **Last run** date above.
+- [ ] If a future audit reports vulns, do **not** auto-fix — triage severity, prefer non-breaking upgrades, and validate breaking bumps (e.g. major framework bumps) in a dedicated PR with the full test suite.
+- [ ] Revisit the `overrides` TS7 workaround when `@volar/typescript` supports TypeScript 7 peers natively.
 
 ## See also
 - `docs/dev/testing.md` (Vitest setup)
-- `package.json` (devDependencies)
+- `package.json` (dependencies, devDependencies, `overrides`, `engines`)
