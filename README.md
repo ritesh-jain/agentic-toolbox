@@ -191,7 +191,7 @@ Invoke via your AI assistant (Claude/OpenCode) with the agentic-tools-creator ag
 1. Copy the template:
 
    ```bash
-   cp node_modules/agentic-toolbox/agents/Agent.md.sample agents/MyAgent.md
+   cp node_modules/agentic-toolbox/dist/agents/Agent.md.sample agents/MyAgent.md
    ```
 
 2. Edit the new file with your agent's configuration
@@ -228,7 +228,7 @@ Same as agents — use the `agentic-tools-creator` agent with type="skill".
 2. Copy the template:
 
    ```bash
-   cp node_modules/agentic-toolbox/skills/SKILL.md.sample skills/my-skill/SKILL.md
+   cp node_modules/agentic-toolbox/dist/skills/SKILL.md.sample skills/my-skill/SKILL.md
    ```
 
 3. Edit the new file with your skill's configuration
