@@ -20,7 +20,7 @@ This package acts as a **single source of truth** that syncs your agents and ski
 
 ## Installation
 
-**Published on npm** as `agentic-toolbox`. Requires Node.js `>=18`.
+**Published on npm** as `agentic-toolbox`. Requires Node.js `>=20`.
 
 ```bash
 # Install from npm registry (recommended)
@@ -89,11 +89,17 @@ npm install --save-dev agentic-toolbox@latest
 
 | Command | Description |
 |---------|-------------|
-| `agentic-toolbox` | Sync agents/skills from toolkit to target dirs |
-| `agentic-toolbox --config <path>` | Use a non-default config file |
+| `agentic-toolbox` | Sync agents/skills from toolkit to target dirs (default command) |
+| `agentic-toolbox init` | Create a default `agentic-toolbox.json` (`--force` to overwrite) |
+| `agentic-toolbox validate` | Validate the config and agent/skill definitions |
+| `agentic-toolbox diff` | Show what would change without applying |
+| `agentic-toolbox doctor` | Report target-dir contents vs tool-managed files (read-only) |
 | `agentic-toolbox --dry-run` | Preview what would be synced without making changes |
-| `agentic-toolbox --verbose` | Enable verbose output |
-| `agentic-toolbox --help` | Show help message |
+| `agentic-toolbox --json` | Emit machine-readable JSON (JSONL) output |
+| `agentic-toolbox --config <path>` | Use a non-default config file |
+| `agentic-toolbox --targets <list>` | Comma-separated targets to sync |
+| `agentic-toolbox --verbose` / `--quiet` | Increase / suppress output |
+| `agentic-toolbox --version` / `--help` | Show version / help |
 
 Via an optional npm script:
 
@@ -154,7 +160,7 @@ sync engine, and what it does.
 | Field | Type | Default | Status | Description |
 |-------|------|---------|--------|-------------|
 | `targets` | `string[]` | `["agents"]` | Wired | Array of target platforms to sync to: `opencode`, `claude`, or `agents`. |
-| `sync.incremental` | `boolean` | `false` | Reserved | Parsed and validated, but not yet wired into the sync engine. |
+| `sync.incremental` | `boolean` | `false` | Partial | Manifest-based; skips unchanged files on transform targets (opt-in). |
 | `sync.backup` | `boolean` | `true` | Wired | Copies the target directory to `<dir>.bak-<timestamp>` before syncing. |
 | `transform.preserveComments` | `boolean` | `false` | Wired | Preserves YAML comments when transforming files (via `parseDocument`). |
 | `paths.agents` | `string` | `"agents"` | Wired | Directory (relative to the project root) holding master agent definitions. |

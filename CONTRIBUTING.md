@@ -8,8 +8,8 @@ Thank you for your interest in contributing to Agentic Toolbox! We welcome contr
 
 ### Prerequisites
 
-- Node.js 18+ (LTS recommended)
-- npm 9+
+- Node.js 20+ (LTS recommended)
+- npm 10+ (OIDC publish needs ≥10.8)
 - Git
 
 ### Local Development Setup

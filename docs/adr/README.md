@@ -33,4 +33,4 @@ sequentially.
 ## Related
 
 - Full decision log: [`docs/TRACKER.md`](../TRACKER.md) §11 (Architecture Decisions Log).
-- System design: [`docs/architecture.md`](../architecture.md).
+- System design: [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).

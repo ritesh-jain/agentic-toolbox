@@ -44,7 +44,7 @@ via `@/...` just like the source.
 
    ```ts
    import { describe, expect, it } from 'vitest';
-   import { parseArgs } from '@/cli/args/parser';
+   import { parseArgs } from '@/cli/args/parser.js';
 
    describe('parseArgs', () => {
      it('parses the sync subcommand', () => {

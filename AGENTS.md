@@ -23,10 +23,10 @@ This package is consumed via npm (npm registry). The binary name is `agentic-too
 | -------- | ------- |
 | `README.md` | Project overview, features, setup |
 | `docs/index.md` | Master documentation index & status tracker |
-| `docs/architecture.md` | System design |
-| `docs/roadmap.md` | Task tracking, completed work |
+| `docs/ARCHITECTURE.md` | System design |
+| `docs/ROADMAP.md` | Task tracking, completed work |
 | `CHANGELOG.md` | Recent changes and release history |
-| `docs/tracker.md` | Sprint-level task management |
+| `docs/TRACKER.md` | Sprint-level task management |
 
 ---
 
@@ -37,12 +37,11 @@ This package is consumed via npm (npm registry). The binary name is `agentic-too
 | File | Purpose | When to Read |
 |------|---------|--------------|
 | `docs/index.md` | **Master documentation index** — complete map of all docs, status, and navigation | **First** — gives you the full map of all documentation |
-| `docs/architecture.md` | System design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models | When working on sync engine, transform logic, or data flow |
-| `docs/roadmap.md` | Development phases, prioritized task lists (Up Next, Backlog, Deferred, Completed) | Before starting any task — check current goal and priorities |
-| `docs/tracker.md` | Sprint-level task management: current epic, tasks in progress, finished, pending | During active development — track current sprint state |
+| `docs/ARCHITECTURE.md` | System design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models | When working on sync engine, transform logic, or data flow |
+| `docs/ROADMAP.md` | Development phases, prioritized task lists (Up Next, Backlog, Deferred, Completed) | Before starting any task — check current goal and priorities |
+| `docs/TRACKER.md` | Sprint-level task management: current epic, tasks in progress, finished, pending | During active development — track current sprint state |
 | `CHANGELOG.md` | Curated chronological log of notable changes per release (Keep a Changelog format) | When reviewing history or preparing releases |
-| `docs/project.md` | Product vision, target users, core use cases, domain concepts, success criteria | When needing product context or domain understanding |
-| `docs/roadmap.md` | Development phases, prioritized task lists (Up Next, Backlog, Deferred, Completed) | When planning or prioritizing work |
+| `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria | When needing product context or domain understanding |
 | `README.md` | Project overview, features, tech stack, quick start, installation, usage | For quick project overview and setup instructions |
 | `CONTRIBUTING.md` | Human contributor guide: PR workflow, branch naming, commit conventions, dev setup | Before making contributions or PRs |
 | `CONTRIBUTING.md` (dev section) | Local development setup: prerequisites, npm install, build, dev commands, project structure | When setting up local dev environment |
@@ -189,19 +188,20 @@ Ensure the skill file:
 
 ## Syncing Changes
 
-After modifying any files in this repository, ALWAYS run:
+After modifying any files in this repository, build and run a sync to verify:
 
 ```bash
-npm run agent:sync
+npm run build
+node dist/index.js sync --verbose
 ```
 
-This syncs the toolkit contents to the parent project's target directory.
+This syncs the toolkit contents to the target directories configured in `agentic-toolbox.json`.
 
 Users run:
 ```bash
+npx agentic-toolbox
+# or, if installed as a devDependency, via the binary:
 agentic-toolbox
-# or via npm script
-npm run agent:sync
 ```
 
 ---

@@ -12,12 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Comment Preservation**: New `transform.preserveComments` option retains comments when reassembling frontmatter
 - **Conflict Warnings**: Sync now emits `WARN` messages when a project agent or skill overrides a toolkit template
 - **Raw Logger Output**: Added `logger.raw()` for machine-readable output without level prefixes (used by help and version output)
+- **Incremental Sync**: `--incremental` (or `sync.incremental`) skips the destructive wipe and only rewrites changed files, tracked via a manifest
+- **Doctor Command**: `agentic-toolbox doctor` reports target-directory contents vs tool-managed files (read-only pre-flight)
+- **JSON Output**: `--json` emits JSONL events (`ts`/`level`/`runId`/`message`) for tooling; includes a per-run correlation id
 
 ### Changed
 - **Type Deduplication**: Consolidated shared types into single definitions — `ErrorCode`, `ValidationErrorDetail`, and `SyncManifest`
 - **Real Dry-Run Preview**: `--dry-run` now performs an actual preview of changes (files that would be written) without applying them
 - **Lazy Prompt Import**: `@inquirer/prompts` is now imported dynamically only when `init` needs interactive input, reducing startup cost
 - **Package Entry Points**: Declared `main`, `module`, and `types` fields (plus `exports`) so the package resolves correctly for both ESM and type consumers
+- **ESM-only Package**: Dropped the broken CommonJS `require` export condition (TypeScript 7 has no CJS-compatible `moduleResolution`); the package is ESM-only
+- **Node Requirement**: `engines.node` bumped to `>=20`
 
 ### Fixed
 - **Documentation**: Corrected inaccuracies across project docs
