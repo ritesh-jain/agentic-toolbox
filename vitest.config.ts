@@ -12,6 +12,19 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
+      // Type-only modules and barrel re-exports have no executable logic to test.
+      exclude: [
+        'node_modules/**',
+        'dist/**',
+        '**/*.test.ts',
+        '**/*.d.ts',
+        'src/**/index.ts',
+        'src/types/cli.ts',
+        'src/types/config.ts',
+        'src/types/sync.ts',
+        'src/types/transform.ts',
+        'src/utils/logging/levels.ts',
+      ],
       thresholds: {
         lines: 80,
         functions: 80,
