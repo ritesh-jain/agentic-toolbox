@@ -226,6 +226,9 @@ It also supports these CLI flags:
 | `--verbose` | Enable verbose output |
 | `--quiet` | Suppress non-error output |
 | `--targets <list>` | Comma-separated list of targets to sync |
+| `--agents <list>` | `init` only: comma-separated agents to sync (non-interactive) |
+| `--skills <list>` | `init` only: comma-separated skills to sync (non-interactive) |
+| `--conflict <mode>` | Conflict mode when a file exists: `overwrite` \\| `warn` (default) \\| `backup` |
 | `--version` | Show version |
 | `--help` | Show help message |
 

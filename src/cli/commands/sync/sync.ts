@@ -17,12 +17,6 @@ export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
 
     const config = loadConfig(args.configPath);
 
-    // Route the --incremental CLI flag into the config so the sync engine can
-    // read it uniformly via config.sync.incremental (SyncOptions has no
-    // dedicated field, and the types are read-only here).
-    if (args.incremental) {
-      config.sync = { ...config.sync, incremental: true };
-    }
     // Route --conflict into config.sync.conflict.
     if (args.conflict) {
       config.sync = { ...config.sync, conflict: args.conflict as SyncConfig['conflict'] };

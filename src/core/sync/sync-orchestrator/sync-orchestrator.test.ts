@@ -82,27 +82,6 @@ describe('sync engine extra (temp cwd)', () => {
     );
   });
 
-  it('writes a manifest on incremental sync and succeeds on a second run', async () => {
-    // Seed a project agent so there is at least one file to track.
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
-    fs.writeFileSync(path.join(projectAgentsDir, 'inc-agent.md'), '# Inc\n', 'utf8');
-
-    const config = makeConfig({ sync: { incremental: true } });
-
-    const first = await syncToTarget('agents', { config, dryRun: false, verbose: false });
-    expect(first.success).toBe(true);
-
-    const manifestPath = getManifestPath(path.join(process.cwd(), '.agents'));
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(path.basename(manifestPath)).toBe('.agentic-toolbox-manifest.json');
-
-    // Second incremental run over unchanged files still succeeds and keeps the manifest.
-    const second = await syncToTarget('agents', { config, dryRun: false, verbose: false });
-    expect(second.success).toBe(true);
-    expect(fs.existsSync(manifestPath)).toBe(true);
-  });
-
   it('succeeds when a project agent would override a toolkit agent', async () => {
     // Toolkit agents dir is absent under vitest, so this exercises the project
     // copy path; we only assert the sync still succeeds.

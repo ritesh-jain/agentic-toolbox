@@ -45,7 +45,9 @@ Sequential (`for...of` + `await`); no parallelism. Target definitions: `targets/
 
 **Paths:** `targetDir = sanitizePath(targetConfig.directory, parentRoot)`; project dirs `sanitizePath(config.paths?.agents|skills || 'agents'|'skills', parentRoot)`; `incremental = config.sync?.incremental === true`.
 
-**Pre-write (skipped on dryRun):** backup (`config.sync.backup` && target exists → `<dir>.bak-<YYYYMMDD-HHMMSS>`) → cleanup (`!incremental` → `rmSync`) → mkdir agents/skills.
+**Pre-write (skipped on dryRun):** backup (if `config.sync.backup` or `conflict=backup` → copy target into `<dir>/.bak-<YYYYMMDD-HHMMSS>`) → cleanup (`!incremental` → remove all except `.bak-*`) → mkdir agents/skills.
+
+**Conflict policy (`config.sync.conflict`, default `warn`):** when a destination exists — `warn` skips + warns; `overwrite` replaces; `backup` replaces (after whole-target backup). Incremental implies `overwrite`.
 
 **Selection (opt-in, empty = none):** `agentWanted(file) = config.agents?.includes(file.replace(/\.md$/,''))`; `skillWanted(dir) = config.skills?.includes(dir)`.
 

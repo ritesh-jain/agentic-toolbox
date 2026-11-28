@@ -12,6 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Modular `src/`** (`types → utils → core → cli`) — internal; fix deep imports if you vendor source.
 - **Config additions** (optional): `sync.backup`, `transform.preserveComments`, `sync.incremental`.
 
+## [Unreleased]
+
+### Added
+- **Conflict Policy**: `sync.conflict` enum (`overwrite` | `warn` (default) | `backup`) + `--conflict <mode>` flag + an `init` radio prompt; applied per agent/skill when the destination exists.
+- **Backup Location**: backups now live inside the target (`<dir>/.bak-<timestamp>`) and are preserved across cleanup.
+
 ## [0.8.0] - 2026-11-28
 
 ### Added

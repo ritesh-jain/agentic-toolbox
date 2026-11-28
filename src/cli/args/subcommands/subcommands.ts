@@ -15,7 +15,6 @@ export const subcommands: SubcommandDefinition[] = [
       { name: 'verbose', alias: 'v', description: 'Enable verbose output', type: 'boolean' },
       { name: 'targets', alias: 't', description: 'Comma-separated targets', type: 'string[]' },
       { name: 'config', alias: 'c', description: 'Custom config file', type: 'string' },
-      { name: 'incremental', description: 'Use incremental sync with manifest', type: 'boolean' },
     ],
     handler: syncCommand,
   },
@@ -42,6 +41,8 @@ export const subcommands: SubcommandDefinition[] = [
     description: 'Create a new agentic-toolbox.json config file',
     flags: [
       { name: 'force', alias: 'f', description: 'Overwrite existing config', type: 'boolean' },
+      { name: 'agents', description: 'Comma-separated agent names to sync (non-interactive)', type: 'string[]' },
+      { name: 'skills', description: 'Comma-separated skill names to sync (non-interactive)', type: 'string[]' },
     ],
     handler: initCommand,
   },

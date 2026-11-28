@@ -9,7 +9,7 @@ describe('validateConfig (schema.ts)', () => {
       targets: ['opencode', 'claude', 'agents'],
       agents: ['a', 'b'],
       skills: ['s'],
-      sync: { incremental: true, backup: false },
+      sync: { backup: false, conflict: 'warn' },
       transform: { preserveComments: true },
       paths: { agents: 'agents', skills: 'skills' },
     };
@@ -53,16 +53,12 @@ describe('validateConfig (schema.ts)', () => {
     );
   });
 
-  it('reports an error when sync.incremental is not a boolean', () => {
-    const config = { sync: { incremental: 'yes' } } as unknown as Config;
-
+  it('reports an error when sync.conflict is invalid', () => {
+    const config = { sync: { conflict: 'nope' } } as unknown as Config;
     const result = validateConfig(config);
-
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ field: 'sync.incremental' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ field: 'sync.conflict' })]),
     );
   });
 
@@ -114,7 +110,7 @@ describe('createDefaultConfig (schema.ts)', () => {
     expect(config.targets).toEqual(['agents']);
     expect(config.agents).toEqual([]);
     expect(config.skills).toEqual([]);
-    expect(config.sync).toEqual({ incremental: false, backup: true, conflict: 'warn' });
+    expect(config.sync).toEqual({ backup: true, conflict: 'warn' });
     expect(config.transform).toEqual({ preserveComments: false });
     expect(config.paths).toEqual({ agents: 'agents', skills: 'skills' });
   });

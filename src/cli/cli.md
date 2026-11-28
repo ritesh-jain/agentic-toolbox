@@ -37,8 +37,9 @@ error? }`) that the entry point turns into a process exit code.
 
 ### `commands/` — handlers
 - `sync.ts` — `syncCommand`: configures logger (`quiet`→error, `verbose`→debug),
-  loads config, folds `--incremental` into `config.sync.incremental`, validates
-  `--targets`, calls `syncToTargets`, reports per-target results.
+  loads config, folds `--incremental` into `config.sync.incremental`, `--conflict`
+  into `config.sync.conflict`, validates `--targets`, calls `syncToTargets`, reports
+  per-target results.
 - `init.ts` — `initCommand`: writes a default `agentic-toolbox.json` (refuses to
   overwrite without `--force`); prompts interactively for targets via
   `@inquirer/prompts` `checkbox` unless `--targets` given; handles prompt cancel.

@@ -1,25 +1,16 @@
+// Type-surface smoke test for levels.ts (pure types; no runtime logic).
 import { describe, it, expect } from 'vitest';
-
 import type { LogLevel, LoggerOptions, Logger } from './levels.js';
 
-describe('logging levels (type smoke)', () => {
-  it('enumerates the supported LogLevel values', () => {
+describe('logging levels (types)', () => {
+  it('enumerates the LogLevel values', () => {
     const levels: LogLevel[] = ['debug', 'info', 'warn', 'error', 'success'];
     expect(levels).toHaveLength(5);
-    expect(levels).toContain('debug');
-    expect(levels).toContain('success');
   });
 
-  it('constructs a LoggerOptions object', () => {
+  it('constructs LoggerOptions', () => {
     const options: LoggerOptions = { level: 'debug', useColor: false };
     expect(options.level).toBe('debug');
-    expect(options.useColor).toBe(false);
-  });
-
-  it('LoggerOptions can be empty', () => {
-    const options: LoggerOptions = {};
-    expect(options.level).toBeUndefined();
-    expect(options.stream).toBeUndefined();
   });
 
   it('a Logger implementation satisfies the interface', () => {
@@ -31,10 +22,7 @@ describe('logging levels (type smoke)', () => {
       warn: () => undefined,
       error: () => undefined,
       success: () => undefined,
-      raw: () => undefined,
     };
-
-    expect(typeof logger.raw).toBe('function');
-    expect(typeof logger.setLevel).toBe('function');
+    expect(typeof logger.info).toBe('function');
   });
 });

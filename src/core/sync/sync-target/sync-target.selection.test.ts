@@ -1,6 +1,5 @@
 // Branch-coverage tests for the sync engine internals (engine-internal.ts).
 // These fill the remaining conditional branches not exercised elsewhere:
-//   - incremental + transform target second run (unchanged-skip branch)
 //   - backup branch (sync.backup true with a pre-existing target -> .bak-<ts>)
 //   - conflict warning path (project agent overriding a toolkit agent)
 //   - custom config.paths.agents directory
@@ -14,7 +13,6 @@ import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
 import { syncToTarget } from '@/core/sync/index.js';
 import { getToolkitDir } from '@/utils/fs/paths.js';
-import { getManifestPath } from '@/core/sync/index.js';
 
 /** Minimal config; override per-test via the partial. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
@@ -51,31 +49,6 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
     // Restore cwd first so rmSync never runs against a deleted working directory.
     process.chdir(originalCwd);
     fs.rmSync(tempDir, { recursive: true, force: true });
-  });
-
-  it('incremental + transform target: second run hits the unchanged-skip branch', async () => {
-    writeAgent(path.join(process.cwd(), 'agents'), 'inc-agent');
-
-    const config = makeConfig({
-      agents: ['inc-agent'],
-      sync: { incremental: true },
-    });
-
-    const targetDir = path.join(process.cwd(), '.opencode');
-    const manifestPath = getManifestPath(targetDir);
-
-    const first = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(first.success).toBe(true);
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'inc-agent.md'))).toBe(true);
-
-    // Second run over identical content takes the "unchanged (skipped)" path but
-    // still succeeds and keeps the manifest + output intact.
-    const second = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(second.success).toBe(true);
-    expect(second.filesSynced).toContain('agents/inc-agent.md');
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'inc-agent.md'))).toBe(true);
   });
 
   it('creates a timestamped backup when sync.backup is set and the target exists', async () => {

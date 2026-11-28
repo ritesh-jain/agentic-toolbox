@@ -1,6 +1,5 @@
 // Extra coverage for the sync engine internals, filling remaining branches:
 //   - transform target ('opencode') inline loop with Claude-only field stripping
-//   - incremental + transform target second run (unchanged-skip branch)
 //   - conflict warning (project agent overriding a toolkit agent)
 //   - custom config.paths (paths.agents) branch
 // Every write happens under a fresh fs.mkdtempSync() cwd; the repo is untouched.
@@ -11,14 +10,13 @@ import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
 import { syncToTarget } from '@/core/sync/index.js';
 import { getToolkitDir } from '@/utils/fs/paths.js';
-import { getManifestPath } from '@/core/sync/index.js';
 
 /** Minimal config targeting opencode (a transform target). */
 function makeTransformConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
   return {
     targets: ['opencode'],
     resolvedTargets: ['opencode'],
-    agents: ['project-agent', 'inc-agent', 'conflict-agent', 'custom-agent'],
+    agents: ['project-agent', 'conflict-agent', 'custom-agent'],
     skills: [],
     paths: { agents: 'agents', skills: 'skills' },
     ...overrides,
@@ -71,29 +69,6 @@ describe('sync engine internals extra (temp cwd)', () => {
     expect(syncedContent).not.toContain('tools:');
     expect(syncedContent).toContain('name: project-agent');
     expect(syncedContent).toContain('Project agent body');
-  });
-
-  it("succeeds on an incremental transform sync's second run (unchanged-skip branch)", async () => {
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(projectAgentsDir, 'inc-agent.md'),
-      ['---', 'name: inc-agent', 'description: incremental', '---', 'body', ''].join('\n'),
-      'utf8'
-    );
-
-    const config = makeTransformConfig({ sync: { incremental: true } });
-
-    const first = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(first.success).toBe(true);
-
-    const manifestPath = getManifestPath(path.join(process.cwd(), '.opencode'));
-    expect(fs.existsSync(manifestPath)).toBe(true);
-
-    // Second run over unchanged files takes the skip branch but still succeeds.
-    const second = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(second.success).toBe(true);
-    expect(fs.existsSync(manifestPath)).toBe(true);
   });
 
   it('succeeds and warns when a project agent overrides a toolkit agent', async () => {

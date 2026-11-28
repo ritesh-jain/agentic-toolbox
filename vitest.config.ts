@@ -25,11 +25,7 @@ export default defineConfig({
         'agents/index.ts',
         'skills/index.ts',
         'src/**/index.ts',
-        'src/types/cli.ts',
-        'src/types/config.ts',
-        'src/types/sync.ts',
-        'src/types/transform.ts',
-        'src/utils/logging/levels.ts',
+        'src/types/*',
       ],
       thresholds: {
         lines: 80,

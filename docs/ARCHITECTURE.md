@@ -65,7 +65,7 @@ types ──► utils ──► core ──► cli
 
 ```
 Load Config → for each target (.opencode/.claude/.agents):
-  1. backup (if sync.backup) → 2. cleanup (unless incremental) → 3. mkdir
+  1. backup (if sync.backup or conflict=backup) → 2. cleanup (unless incremental) → 3. mkdir
   4. sync agents (transform targets: transform+write; else copy) → 5. sync skills (copy)
   6. persist manifest (if incremental) → SyncResult
 ```

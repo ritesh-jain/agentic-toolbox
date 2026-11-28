@@ -41,13 +41,6 @@ export function validateConfig(config: Config): ValidationResult {
         value: config.sync,
       });
     } else {
-      if (config.sync.incremental !== undefined && typeof config.sync.incremental !== 'boolean') {
-        errors.push({
-          field: 'sync.incremental',
-          message: 'sync.incremental must be a boolean',
-          value: config.sync.incremental,
-        });
-      }
       if (config.sync.conflict !== undefined && !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)) {
         errors.push({
           field: 'sync.conflict',
@@ -148,7 +141,6 @@ export function createDefaultConfig(): Config {
     agents: [],
     skills: [],
     sync: {
-      incremental: false,
       backup: true,
       conflict: 'warn',
     },

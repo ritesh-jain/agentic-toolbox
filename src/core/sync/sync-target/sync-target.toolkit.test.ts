@@ -12,7 +12,6 @@
 //   - toolkit skill copied
 //   - project skill overrides toolkit skill (conflict warn)
 //   - empty selection (agents:[] skills:[]) -> filesSynced []
-//   - incremental second run hits the unchanged-skip branch + persists manifest
 //   - backup true -> timestamped .bak-<ts> directory
 //   - custom config.paths.agents directory
 //   - dryRun previews toolkit + project files but writes/deletes nothing
@@ -27,7 +26,6 @@ import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
 import { syncToTarget } from '@/core/sync/index.js';
-import { getManifestPath } from '@/core/sync/index.js';
 
 // Mutable holder read by the mocked getToolkitDir(). Declared via vi.hoisted so
 // it exists before the hoisted vi.mock factory runs.
@@ -174,25 +172,6 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     expect(
       fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'ignored-agent.md'))
     ).toBe(false);
-  });
-
-  it('incremental transform target: second run skips unchanged toolkit file and saves manifest', async () => {
-    writeAgent(path.join(toolkitDir, 'agents'), 'inc-agent');
-
-    const config = makeConfig({ agents: ['inc-agent'], sync: { incremental: true } });
-    const targetDir = path.join(tempDir, '.opencode');
-    const manifestPath = getManifestPath(targetDir);
-
-    const first = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(first.success).toBe(true);
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'inc-agent.md'))).toBe(true);
-
-    const second = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(second.success).toBe(true);
-    // Unchanged-skip branch still records the file in filesSynced.
-    expect(second.filesSynced).toContain('agents/inc-agent.md');
-    expect(fs.existsSync(manifestPath)).toBe(true);
   });
 
   it('creates a timestamped backup when sync.backup is true and the target exists', async () => {
@@ -346,7 +325,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
   });
 
   it('returns success:false when the target cannot be created (error path)', async () => {
-    // Make the target path a regular file. With incremental mode the destructive
+    // Make the target path a regular file. With conflict=warn the destructive
     // cleanup is skipped, so createTargetDirectories() hits an ENOTDIR/EXISTS
     // condition and the impl resolves to a failed SyncResult rather than throwing.
     const targetDir = path.join(tempDir, '.opencode');
@@ -354,7 +333,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     writeAgent(path.join(toolkitDir, 'agents'), 'err-agent');
 
     const result = await syncToTarget('opencode', {
-      config: makeConfig({ agents: ['err-agent'], sync: { incremental: true } }),
+      config: makeConfig({ agents: ['err-agent'], sync: { conflict: 'warn' } }),
       dryRun: false,
       verbose: false,
     });

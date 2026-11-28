@@ -15,7 +15,6 @@ export type Target = 'opencode' | 'claude' | 'agents';
 export type ConflictMode = 'overwrite' | 'warn' | 'backup';
 
 export interface SyncConfig {
-  incremental?: boolean;
   backup?: boolean;
   /** What to do when a destination file already exists. Default: warn. */
   conflict?: ConflictMode;

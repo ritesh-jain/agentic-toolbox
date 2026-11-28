@@ -2,8 +2,6 @@
 // (engine-internal.ts). Complements engine-internal-branch.test.ts,
 // engine-internal-branch2.test.ts and engine-internal-extra.test.ts by
 // exercising the conditional branches those files leave untouched:
-//   - incremental + transform target: second run hits the unchanged-skip branch
-//     and still persists the manifest
 //   - backup true (pre-existing target -> .bak-<ts>) AND backup false (no backup,
 //     stale target cleaned)
 //   - conflict warning path (project agent overriding a toolkit agent)
@@ -21,7 +19,6 @@ import * as path from 'path';
 import type { LoadedConfig } from '@/types/index.js';
 import { syncToTarget } from '@/core/sync/index.js';
 import { getToolkitDir } from '@/utils/fs/paths.js';
-import { getManifestPath } from '@/core/sync/index.js';
 
 /** Minimal config; override per-test via the partial. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
@@ -68,31 +65,6 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('incremental + transform target: second run skips unchanged file and saves the manifest', async () => {
-    writeAgent(path.join(process.cwd(), 'agents'), 'inc3-agent');
-
-    const config = makeConfig({
-      agents: ['inc3-agent'],
-      sync: { incremental: true },
-    });
-
-    const targetDir = path.join(process.cwd(), '.opencode');
-    const manifestPath = getManifestPath(targetDir);
-
-    const first = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(first.success).toBe(true);
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'inc3-agent.md'))).toBe(true);
-
-    const second = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
-    expect(second.success).toBe(true);
-    // The unchanged-skip branch still records the file in filesSynced.
-    expect(second.filesSynced).toContain('agents/inc3-agent.md');
-    // Manifest is re-persisted after the second run.
-    expect(fs.existsSync(manifestPath)).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'inc3-agent.md'))).toBe(true);
-  });
-
   it('creates a timestamped backup when sync.backup is true and the target exists', async () => {
     const targetDir = path.join(process.cwd(), '.opencode');
     fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
@@ -125,7 +97,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
 
     const config = makeConfig({
       agents: ['nobk3-agent'],
-      sync: { backup: false },
+      sync: { backup: false, conflict: 'overwrite' },
     });
 
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
@@ -137,7 +109,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
       .find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeUndefined();
 
-    // Full (non-incremental) mode wiped the stale file and wrote the selected one.
+    // overwrite mode runs cleanup, wiping the stale file and writing the selected one.
     expect(fs.existsSync(path.join(targetDir, 'agents', 'stale3.md'))).toBe(false);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'nobk3-agent.md'))).toBe(true);
   });
@@ -265,7 +237,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
   });
 
   it('returns success:false when the target cannot be created (error path)', async () => {
-    // Make the target path a regular file. With incremental mode the destructive
+    // Make the target path a regular file. With conflict=warn the destructive
     // cleanup is skipped, so createTargetDirectories() hits an ENOTDIR/EXISTS
     // condition and the impl resolves to a failed SyncResult rather than throwing.
     const targetDir = path.join(process.cwd(), '.opencode');
@@ -276,7 +248,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', {
       config: makeConfig({
         agents: ['err3-agent'],
-        sync: { incremental: true },
+        sync: { conflict: 'warn' },
       }),
       dryRun: false,
       verbose: false,

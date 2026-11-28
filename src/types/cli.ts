@@ -14,7 +14,6 @@ export interface BaseCommandArgs {
 /** Arguments for 'agentic-toolbox sync' */
 export interface SyncArgs extends BaseCommandArgs {
   dryRun?: boolean;
-  incremental?: boolean;
   targets?: string[];
   conflict?: string;
 }
@@ -23,6 +22,9 @@ export interface SyncArgs extends BaseCommandArgs {
 export interface InitArgs extends BaseCommandArgs {
   force?: boolean;
   targets?: string[];
+  agents?: string[];
+  skills?: string[];
+  conflict?: string;
 }
 
 /** Arguments for 'agentic-toolbox validate' */
@@ -42,9 +44,11 @@ export interface CliArgs extends BaseCommandArgs {
   help?: boolean;
   version?: boolean;
   dryRun?: boolean;
-  incremental?: boolean;
   force?: boolean;
   targets?: string[];
+  agents?: string[];
+  skills?: string[];
+  conflict?: string;
 }
 
 export interface FlagDefinition {

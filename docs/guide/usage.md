@@ -36,7 +36,8 @@ All fields are optional.
 | `agents` | `string[]` | `[]` | Wired | Agent names to sync (empty = none). |
 | `skills` | `string[]` | `[]` | Wired | Skill names to sync (empty = none). |
 | `sync.incremental` | `boolean` | `false` | Partial | Manifest-based; skips unchanged files on transform targets. |
-| `sync.backup` | `boolean` | `true` | Wired | Copies target to `<dir>.bak-<timestamp>` before syncing. |
+| `sync.backup` | `boolean` | `true` | Wired | Copies the target into `<dir>/.bak-<timestamp>` before syncing. |
+| `sync.conflict` | `enum` | `warn` | Wired | When a file exists: `overwrite` (replace) / `warn` (skip + warn) / `backup` (overwrite with backup). CLI: `--conflict <mode>`. |
 | `transform.preserveComments` | `boolean` | `false` | Wired | Preserves YAML comments (via `parseDocument`). |
 | `paths.agents` | `string` | `"agents"` | Wired | Master agent dir (relative to project root). |
 | `paths.skills` | `string` | `"skills"` | Wired | Master skill dir (relative to project root). |

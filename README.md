@@ -45,7 +45,7 @@ Running `agentic-toolbox` with **no command** prints help and exits non-zero (it
 | `agentic-toolbox validate` | Validate config + definitions |
 | `agentic-toolbox diff` | Show what would change |
 | `agentic-toolbox doctor` | Report target-dir contents vs managed files (read-only) |
-| `--dry-run` / `--json` / `--config <p>` / `--targets <l>` / `--verbose` / `--quiet` / `--version` / `--help` | Flags |
+| `--dry-run` / `--json` / `--config <p>` / `--targets <l>` / `--conflict <m>` / `--verbose` / `--quiet` / `--version` / `--help` | Flags (`--conflict`: `overwrite` \\| `warn` \\| `backup`; `init` also `--agents`/`--skills`) |
 
 ---
 

@@ -72,20 +72,22 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
       return { success: false, exitCode: 1 };
     }
 
-    // Determine targets: from args.targets, or prompt interactively
+    // Interactivity is driven by the required field (targets): if --targets is
+    // provided, everything required is known → non-interactive (optional fields
+  // use flags or defaults). Otherwise prompt for the missing required info.
+    const needTargets = !args.targets;
+
     let targets: Target[] = [];
     if (args.targets) {
       targets = args.targets as Target[];
     } else {
-      // Always prompt interactively unless targets explicitly provided via --targets
       targets = await promptForTargets();
     }
 
-    // Select which agents and skills to sync (optional; empty = none).
-    const agents = args.targets ? [] : await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS);
-    const skills = args.targets ? [] : await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS);
-    // Conflict mode (radio, single-select) — only when interactive.
-    const conflict = args.targets ? 'warn' : await promptConflict();
+    // Optional fields: flags when provided; else prompt (interactive) or default.
+    const agents = args.agents ?? (needTargets ? await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS) : []);
+    const skills = args.skills ?? (needTargets ? await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS) : []);
+    const conflict = (args.conflict as ConflictMode) ?? (needTargets ? await promptConflict() : 'warn');
 
     const config = createDefaultConfig();
     config.targets = targets.length > 0 ? targets : ['agents'];
