@@ -25,6 +25,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "npm run clean && tsc && tsc-alias",
+    "toolbox": "agentic-toolbox",
     "postbuild": "npm run copy-assets",
     "copy-assets": "cp -r agents skills dist/",
     "dev": "npm run build && node dist/index.js sync --verbose",
@@ -62,7 +63,7 @@
     "@types/inquirer": "^9.0.10",
     "@types/node": "^20.11.0",
     "@vitest/coverage-v8": "^2.1.0",
-    "agentic-toolbox": "0.5.0",
+    "agentic-toolbox": "0.6.0",
     "tsc-alias": "^1.9.9",
     "typescript": "^7.0.2",
     "vitest": "^2.1.0"
