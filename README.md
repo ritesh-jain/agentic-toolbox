@@ -46,15 +46,21 @@ Installing locally adds the `agentic-toolbox` **binary** to your path
 (`node_modules/.bin`, and runnable via npm scripts). Every command below can
 then call `agentic-toolbox` **directly** — no `npx` needed.
 
-You can optionally add a convenience script:
+You can optionally add convenience scripts:
 
 ```json
 {
   "scripts": {
-    "toolbox": "agentic-toolbox"
+    "toolbox": "agentic-toolbox",
+    "toolbox:init": "agentic-toolbox init",
+    "toolbox:sync": "agentic-toolbox sync"
   }
 }
 ```
+
+> **Passing flags to an npm script needs a `--` separator.** `npm run toolbox sync --dry-run`
+> does **not** work (npm consumes `--dry-run`). Use `npm run toolbox -- sync --dry-run`,
+> or the dedicated scripts for the common cases (`npm run toolbox:init`, `npm run toolbox:sync`).
 
 ### Option B — Run directly with `npx` (no install)
 
@@ -123,10 +129,12 @@ npm install --save-dev agentic-toolbox@latest
 | `agentic-toolbox --verbose` / `--quiet` | Increase / suppress output |
 | `agentic-toolbox --version` / `--help` | Show version / help |
 
-Via an optional npm script:
+Via optional npm scripts (if you added them above):
 
 ```bash
-npm run toolbox   # → agentic-toolbox (if you added the script above)
+npm run toolbox:init    # → agentic-toolbox init
+npm run toolbox:sync    # → agentic-toolbox sync
+npm run toolbox -- sync --dry-run   # flags need the `--` separator
 ```
 
 > These commands assume **Option A** (local dev dependency), so `agentic-toolbox`

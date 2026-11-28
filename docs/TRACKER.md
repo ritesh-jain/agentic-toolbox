@@ -61,7 +61,7 @@ Work through items **one at a time**, in order. For each item:
 
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
-| D17 | Document `npm run toolbox -- <cmd>` flag caveat | The `toolbox` npm script needs a `--` separator before flags (e.g. `npm run toolbox -- init --force --targets opencode`); without it npm consumes `--force`/mangles `--targets`. Add a note to README (Commands/Installation). | TODO | Found while dog-feeding `init` end-to-end. |
+| D17 | Document `npm run toolbox -- <cmd>` flag caveat | The `toolbox` npm script needs a `--` separator before flags (e.g. `npm run toolbox -- init --force --targets opencode`); without it npm consumes `--force`/mangles `--targets`. Add a note to README (Commands/Installation). | DONE | **Completed 2026-11-28:** README documents the scripts + `--` caveat; added `toolbox:init`/`toolbox:init:force`/`toolbox:sync` scripts (routing via `npm run toolbox -- …`). |
 
 ## 4. Deferred (post-1.0 backlog — not this sprint)
 

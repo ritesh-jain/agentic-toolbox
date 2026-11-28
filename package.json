@@ -26,6 +26,8 @@
   "scripts": {
     "build": "npm run clean && tsc && tsc-alias",
     "toolbox": "agentic-toolbox",
+    "toolbox:init": "npm run toolbox -- init",
+    "toolbox:sync": "npm run toolbox -- sync",
     "postbuild": "npm run copy-assets",
     "copy-assets": "cp -r agents skills dist/",
     "dev": "npm run build && node dist/index.js sync --verbose",
