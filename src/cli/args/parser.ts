@@ -3,6 +3,8 @@ import { CliArgs, FlagDefinition, SubcommandDefinition } from '@/types/index.js'
 import { flags } from './flags.js';
 import { subcommands } from './subcommands.js';
 import { getFlagStrategy } from './strategies.js';
+import { CliError, CliErrorCode } from '@/utils/errors/classes.js';
+import { MESSAGES } from '@/utils/errors/messages.js';
 
 function kebabToCamel(str: string): string {
   return str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -25,7 +27,7 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
       const flagDef = findFlagDef(allFlags, flagName);
 
       if (!flagDef) {
-        throw new Error(`Unknown flag: --${flagName}`);
+        throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.unknownFlag(`--${flagName}`) });
       }
 
       const targetName = flagDef.name === 'config' ? 'configPath' : flagDef.name;
@@ -39,7 +41,7 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
       const flagDef = allFlags.find(f => f.alias === shortFlag);
 
       if (!flagDef) {
-        throw new Error(`Unknown flag: -${shortFlag}`);
+        throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.unknownFlag(`-${shortFlag}`) });
       }
 
       const targetName = flagDef.name === 'config' ? 'configPath' : flagDef.name;

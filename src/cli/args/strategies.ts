@@ -1,5 +1,7 @@
 // Flag parsing strategies - implements the Strategy pattern for FlagDefinition types
 import { FlagDefinition, FlagStrategy, FlagParseResult } from '@/types/index.js';
+import { CliError, CliErrorCode } from '@/utils/errors/classes.js';
+import { MESSAGES } from '@/utils/errors/messages.js';
 
 export const booleanStrategy: FlagStrategy = {
   parse(
@@ -24,7 +26,7 @@ export const stringStrategy: FlagStrategy = {
   ): FlagParseResult {
     const nextIndex = currentIndex + 1;
     if (nextIndex >= argv.length) {
-      throw new Error(`Flag ${rawFlag} requires a value`);
+      throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.flagRequiresValue(rawFlag) });
     }
     return {
       value: argv[nextIndex],
@@ -43,7 +45,7 @@ export const stringArrayStrategy: FlagStrategy = {
   ): FlagParseResult {
     const nextIndex = currentIndex + 1;
     if (nextIndex >= argv.length) {
-      throw new Error(`Flag ${rawFlag} requires a value`);
+      throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.flagRequiresValue(rawFlag) });
     }
     const values = argv[nextIndex].split(',').map(v => v.trim());
     const existing = Array.isArray(currentValue) ? (currentValue as string[]) : [];
@@ -63,7 +65,7 @@ export const FLAG_STRATEGIES: Record<FlagDefinition['type'], FlagStrategy> = {
 export function getFlagStrategy(type: FlagDefinition['type']): FlagStrategy {
   const strategy = FLAG_STRATEGIES[type];
   if (!strategy) {
-    throw new Error(`Unsupported flag type: ${type}`);
+    throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.unsupportedFlagType(type) });
   }
   return strategy;
 }

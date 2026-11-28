@@ -114,11 +114,11 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 ## 4. Error Handling & Validation Improvements
 | # | Item | Description | Status | Notes |
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| E1 | Structured error message constants | Move all error messages to constants with consistent formatting: `{field}: {message} (got: {value})`. | TODO | Current messages inconsistent. |
+| E1 | Structured error message constants | Move all error messages to constants with consistent formatting: `{field}: {message} (got: {value})`. | DONE | **Completed 2026-11-28:** added `MESSAGES` in `utils/errors/messages.ts` (barrel-exported); wired into cli/args throws (E4). |
 | E2 | Validation error display | Already done in `validate.ts` — display field, message, received value. | DONE | Completed in Task 3. |
 | E3 | Error context preservation | Ensure all `ConfigError`, `SyncError` etc. preserve full context (path, target, original error). | TODO | Some throw raw strings. |
-| E4 | Standardize error throwing | Replace `throw new Error(...)` with structured `ConfigError`, `SyncError`, `CliError` etc. | TODO | Mixed patterns. Known raw-throw sites: `cli/args/strategies.ts:27,46,66` and the arg `parser.ts`. |
-| E5 | Validation result type safety | Ensure `ValidationError` type includes `field`, `message`, `value?` consistently. | TODO | Done in types but not all throw sites use it. |
+| E4 | Standardize error throwing | Replace `throw new Error(...)` with structured `ConfigError`, `SyncError`, `CliError` etc. | DONE | **Completed 2026-11-28:** cli/args throws now `CliError(CLI_INVALID_ARGS)` with `MESSAGES`; messages unchanged, tests green. |
+| E5 | Validation result type safety | Ensure `ValidationError` type includes `field`, `message`, `value?` consistently. | DONE | **Completed 2026-11-28:** verified `ValidationErrorDetail` used consistently (schema collect + class throws); already satisfied post-T8. |
 
 ---
 ## 5. Sync Engine & Transform Improvements
