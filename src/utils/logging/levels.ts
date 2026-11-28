@@ -11,6 +11,8 @@ export interface LoggerOptions {
 export interface Logger {
   setLevel(level: LogLevel): void;
   setColor(enabled: boolean): void;
+  setJson?(enabled: boolean): void;
+  setRunId?(runId: string): void;
   setStream?(stream: NodeJS.WritableStream): void;
   setErrorStream?(errorStream: NodeJS.WritableStream): void;
   debug(message: string, ...args: unknown[]): void;

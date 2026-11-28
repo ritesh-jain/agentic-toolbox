@@ -141,9 +141,9 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | ER1 | Error codes enum consolidation | Single `ERROR_CODES` source (currently duplicated across `utils/errors/codes.ts`, `utils/errors/classes.ts` enums, and `types/errors.ts` union). | DONE | **Completed 2026-11-28:** per-domain error groups in `classes.ts` are now `const … as const` objects sourced from `ERROR_CODES` (with companion types); call sites unchanged. Build verified. |
 | ER2 | Logger stream injection | `ConsoleLogger` constructor accepts `WritableStream` (default `process.stdout`). | DONE | Implemented in `utils/logging/console.ts` (see CLI4). |
-| ER3 | Structured JSON logging | Add `--json` flag for machine-readable output. | TODO | **Deferred 2026-11-28** (per decision) — lower priority. |
+| ER3 | Structured JSON logging | Add `--json` flag for machine-readable output. | DONE | **Completed 2026-11-28:** `--json` emits JSONL ({ts,level,runId,message}) to stdout (warn/error→stderr); human mode unchanged. Build+tests green. |
 | ER4 | Error context serialization | `toJSON()` on all error classes includes code, context, path, target, stack. | DONE | Implemented in `utils/errors/classes.ts`. |
-| ER5 | Correlation IDs | Add a run/correlation ID to log entries for tracing. | TODO | **Deferred 2026-11-28** (per decision) — low value for single-process CLI. |
+| ER5 | Correlation IDs | Add a run/correlation ID to log entries for tracing. | DONE | **Completed 2026-11-28:** `generateRunId()` per invocation; included as `runId` in JSON output only. Build+tests green. |
 
 ---
 ## 7. Testing & CI

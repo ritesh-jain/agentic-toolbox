@@ -1,4 +1,5 @@
 // Console logger implementation
+import { randomBytes } from 'crypto';
 import { LogLevel, Logger, LoggerOptions } from './levels.js';
 
 export class ConsoleLogger implements Logger {
@@ -6,6 +7,8 @@ export class ConsoleLogger implements Logger {
   private useColor: boolean;
   private stream: NodeJS.WritableStream;
   private errorStream: NodeJS.WritableStream;
+  private json = false;
+  private runId = '';
 
   constructor(options: LoggerOptions = {}) {
     this.level = options.level ?? 'info';
@@ -23,6 +26,14 @@ export class ConsoleLogger implements Logger {
   setColor(enabled: boolean): void {
     const isTTY = Boolean((this.stream as { isTTY?: boolean }).isTTY);
     this.useColor = enabled && isTTY;
+  }
+
+  setJson(enabled: boolean): void {
+    this.json = enabled;
+  }
+
+  setRunId(runId: string): void {
+    this.runId = runId;
   }
 
   setStream(stream: NodeJS.WritableStream): void {
@@ -72,21 +83,27 @@ export class ConsoleLogger implements Logger {
       return;
     }
 
+    const target =
+      level === 'warn' || level === 'error' ? this.errorStream : this.stream;
+
+    if (this.json) {
+      const entry: Record<string, unknown> = {
+        ts: new Date().toISOString(),
+        level,
+        runId: this.runId,
+        message,
+      };
+      if (args.length > 0) {
+        entry.args = args.map(String);
+      }
+      target.write(`${JSON.stringify(entry)}\n`);
+      return;
+    }
+
     const prefix = this.getPrefix(level);
     const formattedArgs = args.length > 0 ? ' ' + args.map(String).join(' ') : '';
     const output = `${prefix} ${message}${formattedArgs}\n`;
-
-    switch (level) {
-      case 'debug':
-      case 'info':
-      case 'success':
-        this.stream.write(output);
-        break;
-      case 'warn':
-      case 'error':
-        this.errorStream.write(output);
-        break;
-    }
+    target.write(output);
   }
 
   private shouldLog(level: LogLevel): boolean {
@@ -132,6 +149,11 @@ export function createLogger(options?: LoggerOptions): Logger {
 }
 
 export const logger = new ConsoleLogger();
+
+/** Generate a short random run/correlation id (e.g. "a1b2c3"). */
+export function generateRunId(): string {
+  return randomBytes(3).toString('hex');
+}
 
 export function log(message: string, verbose: boolean = false): void {
   if (verbose) {

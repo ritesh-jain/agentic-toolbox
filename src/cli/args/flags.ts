@@ -44,4 +44,9 @@ export const flags: FlagDefinition[] = [
     description: 'Suppress non-error output',
     type: 'boolean',
   },
+  {
+    name: 'json',
+    description: 'Emit machine-readable JSON (JSONL) output',
+    type: 'boolean',
+  },
 ];

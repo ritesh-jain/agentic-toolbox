@@ -3,11 +3,14 @@ import { parseArgs } from './args/index.js';
 import { printHelp } from './help/print-help.js';
 import { subcommands, defaultCommand } from './args/subcommands.js';
 import { getPackageVersion, sanitizeConfigPath } from '@/utils/fs/index.js';
-import { logger } from '@/utils/logging/index.js';
+import { logger, generateRunId } from '@/utils/logging/index.js';
 import { CliArgs, CommandResult } from '@/types/index.js';
 import * as fs from 'fs';
 
 export async function runCli(argv: string[]): Promise<CommandResult> {
+  // Assign a random run/correlation id for this invocation (surfaced in JSON output).
+  logger.setRunId?.(generateRunId());
+
   // Handle version flag early
   if (argv.includes('--version') || argv.includes('-V')) {
     logger.raw(getPackageVersion());
@@ -16,6 +19,11 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
 
   try {
     const args = parseArgs(argv);
+
+    // Enable JSON (JSONL) output when --json is set.
+    if (args.json) {
+      logger.setJson?.(true);
+    }
 
     // Handle help
     if (args.help) {
