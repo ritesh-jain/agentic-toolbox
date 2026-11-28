@@ -21,3 +21,9 @@ export interface ParsedContent {
   body: string;
   hasFrontmatter: boolean;
 }
+
+export interface TransformPipeline {
+  parse(content: string): ParsedContent;
+  strip(frontmatter: FrontmatterData, fields: string[]): FrontmatterData;
+  reassemble(parsed: ParsedContent, originalContent: string): string;
+}
