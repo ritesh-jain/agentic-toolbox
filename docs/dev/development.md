@@ -19,9 +19,10 @@ npm install
 npm run build
 ```
 
-`build` runs `clean` → `tsc` → `tsc-alias`. A `postbuild` hook then runs
-`copy-assets`, copying `agents/` and `skills/` into `dist/` so they ship with
-the package.
+`build` runs `clean` → `vite build` (Vite/Rolldown). JS is emitted to
+`dist/esm/*.js` (ESM) and `dist/cjs/*.cjs` (CommonJS) with declarations; the
+`agents/` and `skills/` assets are copied once into `dist/{agents,skills}` so they
+ship with the package.
 
 ## Dev loop
 
@@ -30,7 +31,7 @@ npm run dev
 ```
 
 `dev` builds and then runs the CLI once against the current directory
-(`node dist/index.js sync --verbose`) — handy for quick iteration on the sync
+(`node dist/esm/index.js sync --verbose`) — handy for quick iteration on the sync
 engine and transforms.
 
 ## Run the CLI locally
@@ -38,9 +39,9 @@ engine and transforms.
 After a build, run the compiled entry point directly:
 
 ```bash
-node dist/index.js --help
-node dist/index.js sync
-node dist/index.js validate
+node dist/esm/index.js --help
+node dist/esm/index.js sync
+node dist/esm/index.js validate
 ```
 
 Or via the package binary name:
@@ -57,19 +58,19 @@ src/
   core/     # sync engine, transform pipeline, config loading
   types/    # shared TypeScript types and constants
   utils/    # fs, logging, errors
-  index.ts  # entry point (shebang) → dist/index.js
+  index.ts  # entry point (shebang) → dist/esm/index.js
 agents/     # agent templates (copied to dist on build)
 skills/     # skill definitions (copied to dist on build)
 ```
 
 The import hierarchy is one-directional: `types` → `utils` → `core` → `cli`.
-Path aliases (`@/`, `@/types/*`, `@/core/*`, `@/utils/*`, `@/cli/*`) are
-configured in `tsconfig.json` and resolved at runtime by `tsc-alias`.
+Path aliases (`@/`, `@agents`, `@skills`) are configured in `tsconfig.json` (and
+mirrored in `vitest.config.ts`) and resolved at build time by Vite.
 
 ## Sync after changes
 
 ```bash
-node dist/index.js sync --verbose
+node dist/esm/index.js sync --verbose
 # or, if installed via npm: npx agentic-toolbox
 ```
 

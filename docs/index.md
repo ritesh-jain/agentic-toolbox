@@ -11,7 +11,6 @@ This document is the master index of Agentic Toolbox documentation — what exis
 - [Architecture Decision Records](#architecture-decision-records)
 - [Developer Guides](#developer-guides)
 - [Module Reference](#module-reference)
-- [Architecture & Quality Reference](#architecture--quality-reference)
 
 ---
 
@@ -22,7 +21,8 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **README.md** | Project root | Project overview, features, tech stack, quick start commands, installation (npm), usage, and links to other docs. | The entry point for anyone landing on the repo. Should make them immediately understand what the toolkit is, why they should care, and how to get started in 5 minutes. | completed |
 | **AGENTS.md** | Project root | AI agent guidelines: CLI flags, sync engine architecture, agent/skill creation process, frontmatter field reference, backlog. | This is the system prompt for AI assistants. When an AI starts working on this codebase, this file teleports it into the project context. | completed |
 | **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
-| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
+| **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | System design: structure, principles, data flow, modules, add-target, testing, distribution. | The big-picture map. | completed |
+| **audit-findings.md** | `docs/trackers/audit-findings.md` | Codebase & documentation audit findings. | Audit history and evidence. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
 | **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. Earlier sprints are archived under `docs/trackers/`. | completed |
 | **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
@@ -34,7 +34,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
 | **CONTRIBUTING.md** | Project root | Human contributor guide: PR workflow, branch naming, commit message conventions, how to run tests/lint, review process. | The onboarding doc for other humans. If someone wants to submit a PR, this is where they learn the rituals. | completed |
-| **CODE-STANDARDS.md** | `docs/code-standards.md` | Formal coding conventions: naming rules, file organization, TypeScript patterns, import order, error handling patterns. | My personal rulebook for code style. Write them down once so AI-generated code matches the project style. | planned |
+| **CODE-STANDARDS.md** | `docs/CODE-STANDARDS.md` | Formal coding conventions: naming rules, file organization, TypeScript patterns, import order, error handling patterns. | My personal rulebook for code style. Write them down once so AI-generated code matches the project style. | completed |
 
 ---
 
@@ -59,6 +59,10 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **development.md** | `docs/dev/development.md` | Local setup: prerequisites, install, build, dev loop, structure, running the CLI. | The "I just cloned the repo, now what?" guide. | completed |
 | **testing.md** | `docs/dev/testing.md` | Vitest usage, `npm test`/`test:watch`/`test:coverage`, where tests live, how to add one. | How to actually test the toolkit. | completed |
 | **release.md** | `docs/dev/release.md` | Manual release flow: version bump, CHANGELOG, CI, OIDC staging, promote. | The release checklist. | completed |
+| **SECURITY.md** | `docs/dev/SECURITY.md` | Dependency/security audit status and remediation plan. | Current audit snapshot and follow-up. | completed |
+| **usage.md** | `docs/guide/usage.md` | Configuration reference, auto-discovery, how it works, platform compatibility, troubleshooting. | The full usage guide. | completed |
+| **agents.md** | `docs/guide/agents.md` | Creating agents (pipeline + manual). | Authoring agents. | completed |
+| **skills.md** | `docs/guide/skills.md` | Creating skills (pipeline + manual). | Authoring skills. | completed |
 
 ---
 
@@ -70,19 +74,12 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **utils.md** | `src/utils/utils.md` | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors. | Infrastructure helpers. | completed |
 | **core-config.md** | `src/core/config/core-config.md` | `src/core/config` — loader, schema validation, auto-discovery. | How config is loaded/validated. | completed |
 | **core-transform.md** | `src/core/transform/core-transform.md` | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent. | The frontmatter transform pipeline. | completed |
-| **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — engine, merger, manifest, targets; incremental/backup/dry-run. | The sync engine internals. | completed |
+| **core-sync.md** | `src/core/sync/core-sync.md` | `src/core/sync` — orchestrator, per-target executor, OOP targets, selection; conflict/backup/dry-run. | The sync engine internals. | completed |
 | **cli.md** | `src/cli/cli.md` | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help. | CLI wiring. | completed |
+| **sync-engine.md** | `src/core/sync/sync-engine.md` | Detailed sync engine spec: data flow, steps, manifest, merge precedence. | The reference spec, co-located with the engine. | completed |
+| **transform-pipeline.md** | `src/core/transform/transform-pipeline.md` | Transform pipeline spec: standard vs preserveComments paths. | The reference spec, co-located with the transform. | completed |
 
 > Module docs are **co-located with the code** (e.g. `src/cli/cli.md`), not in a separate `docs/` folder.
-
----
-
-## Architecture & Quality Reference
-
-| File | Location | Purpose | Developer's Perspective | Status |
-|------|----------|---------|------------------------|--------|
-| **MIGRATION.md** | `docs/MIGRATION.md` | Migration guide: regex→YAML, flat→modular, rename, shared→types, ESM-only, config additions. | What changed across versions and what to do. | completed |
-| **sync-engine-spec.md** | `docs/sync-engine-spec.md` | Detailed specification of sync engine: syncToTarget, project merge, transform logic, error handling. | The reference implementation spec. When modifying sync behavior, read this first. | planned |
 
 ---
 

@@ -13,21 +13,23 @@ npm run test:coverage # vitest run --coverage (v8 provider)
 ## Coverage
 
 Coverage uses the **v8** provider with **80% thresholds** on lines, functions,
-branches, and statements (see `vitest.config.ts`). `npm run test:coverage` fails
-if any threshold is not met.
+branches, and statements, plus a **per-file floor of 60%** (ratchet up over time)
+on `src/**` (see `vitest.config.ts`). Type-only modules (`src/types/*`) and barrel
+`index.ts` files are excluded. `npm run test:coverage` fails if any threshold is
+not met.
 
 ## Where tests live
 
-Tests are colocated with source as `src/**/*.test.ts`, e.g.:
+Tests are colocated with source as `src/**/*.test.ts` (one per logic file), e.g.:
 
 ```
-src/smoke.test.ts
-src/cli/args/args.test.ts
-src/core/config/config.test.ts
-src/core/sync/sync.test.ts
-src/core/sync/sync.integration.test.ts
-src/core/transform/transform.test.ts
+src/cli/args/parser/parser.test.ts
+src/core/config/schema/schema.test.ts
+src/core/sync/sync-target/sync-target.test.ts
+src/core/sync/sync-orchestrator/sync.test.ts
+src/core/transform/parser/parser.test.ts
 src/utils/logging/console.test.ts
+src/cli/commands/init/init.e2e.test.ts
 ```
 
 The `@` alias (→ `src/`) is configured in `vitest.config.ts`, so tests import
@@ -44,7 +46,7 @@ via `@/...` just like the source.
 
    ```ts
    import { describe, expect, it } from 'vitest';
-   import { parseArgs } from '@/cli/args/parser.js';
+   import { parseArgs } from '@/cli/args/parser/parser.js';
 
    describe('parseArgs', () => {
      it('parses the sync subcommand', () => {

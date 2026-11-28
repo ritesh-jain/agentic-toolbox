@@ -6,20 +6,19 @@
 
 ---
 
-## 🎯 Current Sprint: v0.7.0 — DX & Release Hardening
+## 🎯 Current Sprint: v0.8.0 — Selective Sync, Conflict Policy & Release Hardening
 
 *Active work is tracked in [TRACKER.md](TRACKER.md).*
 
 **Must (release-blocking toward 1.0):**
-- [ ] Raise test coverage toward 80% + CI coverage gate
-- [ ] Remediate `npm audit` dependency vulnerabilities
-- [ ] Finish docs: `CODE-STANDARDS.md`, `sync-engine-spec.md`
+- [x] Raise test coverage toward 80% + CI coverage gate
+- [x] Remediate `npm audit` dependency vulnerabilities
+- [x] Finish docs: `CODE-STANDARDS.md`, sync-engine & transform specs (co-located in `src/`)
 - [ ] Config schema `version` field + migration path
 
 **Should (DX):**
 - [ ] Shell completions (bash/zsh/fish)
-- [ ] Extend `--incremental` to non-transform targets + skills
-- [ ] `--check` alias for `doctor`
+- [x] `--check` alias for `doctor`
 - [ ] Watch mode (`--watch`)
 
 ---
@@ -44,7 +43,7 @@ All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and 
 - [ ] Raise test coverage toward 80%+ (thresholds configured; more tests needed)
 - [ ] Performance benchmarks
 - [ ] Security audit (`npm audit` currently reports dependency vulns)
-- [ ] Finish remaining docs (`CODE-STANDARDS.md`, `sync-engine-spec.md`)
+- [x] Finish remaining docs (`CODE-STANDARDS.md`, sync-engine/transform specs co-located)
 - [ ] `v1.0.0` tag + GitHub release
 
 ## Post v1.0.x — Major Goals (backlog)
@@ -61,8 +60,7 @@ All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and 
 | Shell completions (bash/zsh/fish) | Medium | Medium | Not started |
 | Watch mode (`--watch`) | Low | Medium | Auto re-sync on change |
 | Schema migration | Low | Low | Handle config version upgrades |
-| Extend `--incremental` to non-transform targets/skills | Medium | Medium | Currently covers transform-target agents |
-| `--check` alias for `doctor` | Low | Low | Needs parser/type alias support |
+| `--check` alias for `doctor` | Low | Low | Done in v0.8.0 |
 
 ---
 

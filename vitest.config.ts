@@ -3,9 +3,11 @@ import { fileURLToPath } from 'url';
 
 export default defineConfig({
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
+    alias: [
+      { find: '@agents', replacement: fileURLToPath(new URL('./agents/index.ts', import.meta.url)) },
+      { find: '@skills', replacement: fileURLToPath(new URL('./skills/index.ts', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
   },
   test: {
     include: ['src/**/*.test.ts'],
@@ -23,17 +25,20 @@ export default defineConfig({
         'agents/index.ts',
         'skills/index.ts',
         'src/**/index.ts',
-        'src/types/cli.ts',
-        'src/types/config.ts',
-        'src/types/sync.ts',
-        'src/types/transform.ts',
-        'src/utils/logging/levels.ts',
+        'src/types/*',
       ],
       thresholds: {
         lines: 80,
         functions: 80,
         branches: 80,
         statements: 80,
+        // Per-file floor (ratchet up over time); type-only + barrels excluded below.
+        'src/**': {
+          lines: 60,
+          functions: 60,
+          branches: 60,
+          statements: 60,
+        },
       },
     },
   },

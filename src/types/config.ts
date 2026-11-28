@@ -1,6 +1,10 @@
 // Configuration types
 export interface Config {
   targets?: Target[];
+  /** Agent names to sync (empty/omitted = sync none). */
+  agents?: string[];
+  /** Skill names to sync (empty/omitted = sync none). */
+  skills?: string[];
   sync?: SyncConfig;
   transform?: TransformConfig;
   paths?: PathsConfig;
@@ -8,9 +12,12 @@ export interface Config {
 
 export type Target = 'opencode' | 'claude' | 'agents';
 
+export type ConflictMode = 'overwrite' | 'warn' | 'backup';
+
 export interface SyncConfig {
-  incremental?: boolean;
   backup?: boolean;
+  /** What to do when a destination file already exists. Default: warn. */
+  conflict?: ConflictMode;
 }
 
 export interface TransformConfig {

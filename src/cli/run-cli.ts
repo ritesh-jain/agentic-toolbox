@@ -1,7 +1,7 @@
 // Main CLI entry point
 import { parseArgs } from './args/index.js';
-import { printHelp } from './help/print-help.js';
-import { subcommands } from './args/subcommands.js';
+import { printHelp } from './help/print-help/print-help.js';
+import { subcommands } from './args/subcommands/subcommands.js';
 import { getPackageVersion } from '@/utils/fs/index.js';
 import { logger, generateRunId } from '@/utils/logging/index.js';
 import { CommandResult } from '@/types/index.js';

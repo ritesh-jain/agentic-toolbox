@@ -1,3 +1,3 @@
 // Help barrel
-export * from './templates.js';
-export { printHelp } from './print-help.js';
+export * from './templates/templates.js';
+export * from './print-help/print-help.js';

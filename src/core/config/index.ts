@@ -1,4 +1,4 @@
-// Config public API
-export * from './loader.js';
-export * from './schema.js';
-export * from './discovery.js';
+// Config barrel
+export * from './loader/loader.js';
+export * from './schema/schema.js';
+export * from './discovery/discovery.js';
