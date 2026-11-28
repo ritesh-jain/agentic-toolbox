@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { validateConfig, createDefaultConfig } from '@/core/config/schema/schema.js';
+import { validateConfig, createDefaultConfig, migrateConfig, CURRENT_CONFIG_VERSION } from '@/core/config/schema/schema.js';
 import type { Config } from '@/types/index.js';
 
 describe('validateConfig (schema.ts)', () => {
@@ -75,6 +75,31 @@ describe('validateConfig (schema.ts)', () => {
     );
   });
 
+  it('accepts a valid version and rejects unsupported ones', () => {
+    expect(validateConfig({ version: CURRENT_CONFIG_VERSION }).valid).toBe(true);
+    // Missing version is allowed (legacy configs).
+    expect(validateConfig({}).valid).toBe(true);
+
+    for (const bad of [0, -1, 1.5, '1']) {
+      const result = validateConfig({ version: bad } as unknown as Config);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'version' })]),
+      );
+    }
+  });
+
+  it('rejects a config newer than the supported version', () => {
+    const result = validateConfig({ version: CURRENT_CONFIG_VERSION + 1 });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'version', message: expect.stringContaining('newer') }),
+      ]),
+    );
+  });
+
   it('reports an error for an unknown config field', () => {
     const config = { mystery: true } as unknown as Config;
 
@@ -113,6 +138,7 @@ describe('createDefaultConfig (schema.ts)', () => {
     expect(config.sync).toEqual({ backup: true, conflict: 'warn' });
     expect(config.transform).toEqual({ preserveComments: false });
     expect(config.paths).toEqual({ agents: 'agents', skills: 'skills' });
+    expect(config.version).toBe(CURRENT_CONFIG_VERSION);
   });
 
   it('produces a config that passes validation', () => {
@@ -127,5 +153,14 @@ describe('createDefaultConfig (schema.ts)', () => {
 
     expect(a).not.toBe(b);
     expect(a.sync).not.toBe(b.sync);
+  });
+});
+
+describe('migrateConfig (schema.ts)', () => {
+  it('is an identity migration at the current version', () => {
+    const config: Config = { version: 1, targets: ['opencode'] };
+
+    expect(migrateConfig(config)).toEqual(config);
+    expect(migrateConfig(config)).toBe(config);
   });
 });

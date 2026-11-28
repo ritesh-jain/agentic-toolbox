@@ -1,5 +1,7 @@
 // Configuration types
 export interface Config {
+  /** Config schema version. Optional (legacy configs omit it); defaults to 1. */
+  version?: number;
   targets?: Target[];
   /** Agent names to sync (empty/omitted = sync none). */
   agents?: string[];

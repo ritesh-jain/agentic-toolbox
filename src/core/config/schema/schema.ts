@@ -7,8 +7,28 @@ export interface ValidationResult {
   errors: ValidationErrorDetail[];
 }
 
+/** Current config schema version. Bump when the config shape changes. */
+export const CURRENT_CONFIG_VERSION = 1;
+
 export function validateConfig(config: Config): ValidationResult {
   const errors: ValidationErrorDetail[] = [];
+
+  // Validate config version
+  if (config.version !== undefined) {
+    if (typeof config.version !== 'number' || !Number.isInteger(config.version) || config.version < 1) {
+      errors.push({
+        field: 'version',
+        message: `version must be a positive integer (got: ${String(config.version)})`,
+        value: config.version,
+      });
+    } else if (config.version > CURRENT_CONFIG_VERSION) {
+      errors.push({
+        field: 'version',
+        message: `config version ${config.version} is newer than supported version ${CURRENT_CONFIG_VERSION}; please upgrade agentic-toolbox`,
+        value: config.version,
+      });
+    }
+  }
 
   // Validate targets
   if (config.targets !== undefined) {
@@ -118,7 +138,7 @@ export function validateConfig(config: Config): ValidationResult {
   }
 
   // Check for unknown fields
-  const knownFields = ['targets', 'agents', 'skills', 'sync', 'transform', 'paths'];
+  const knownFields = ['version', 'targets', 'agents', 'skills', 'sync', 'transform', 'paths'];
   for (const key of Object.keys(config)) {
     if (!knownFields.includes(key)) {
       errors.push({
@@ -137,6 +157,7 @@ export function validateConfig(config: Config): ValidationResult {
 
 export function createDefaultConfig(): Config {
   return {
+    version: CURRENT_CONFIG_VERSION,
     targets: ['agents'],
     agents: [],
     skills: [],
@@ -152,4 +173,15 @@ export function createDefaultConfig(): Config {
       skills: 'skills',
     },
   };
+}
+
+/**
+ * Migration hook for future config schema versions. The schema is currently at
+ * version 1 and no migrations are required, so this is an identity function.
+ * As the schema evolves, add upgrade steps here (keyed by the config's
+ * `version`) that transform an older config into the current shape, returning a
+ * config at `CURRENT_CONFIG_VERSION`.
+ */
+export function migrateConfig(config: Config): Config {
+  return config;
 }

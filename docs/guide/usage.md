@@ -32,6 +32,7 @@ All fields are optional.
 
 | Field | Type | Default | Status | Description |
 |-------|------|---------|--------|-------------|
+| `version` | `number` | `1` | Wired | Config schema version. Optional (legacy configs omit it). Rejected if newer than the supported version. |
 | `targets` | `string[]` | `["agents"]` | Wired | Target platforms: `opencode`, `claude`, `agents`. |
 | `agents` | `string[]` | `[]` | Wired | Agent names to sync (empty = none). |
 | `skills` | `string[]` | `[]` | Wired | Skill names to sync (empty = none). |
