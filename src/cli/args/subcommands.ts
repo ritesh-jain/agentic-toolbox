@@ -47,6 +47,7 @@ export const subcommands: SubcommandDefinition[] = [
   },
   {
     name: 'doctor',
+    alias: 'check',
     description: 'Report target directory contents vs tool-managed files (read-only)',
     flags: [
       { name: 'config', alias: 'c', description: 'Custom config file', type: 'string' },

@@ -34,7 +34,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | File | Location | Purpose (Technical) | Developer's Perspective | Status |
 |------|----------|-------------------|------------------------|--------|
 | **CONTRIBUTING.md** | Project root | Human contributor guide: PR workflow, branch naming, commit message conventions, how to run tests/lint, review process. | The onboarding doc for other humans. If someone wants to submit a PR, this is where they learn the rituals. | completed |
-| **CODE-STANDARDS.md** | `docs/code-standards.md` | Formal coding conventions: naming rules, file organization, TypeScript patterns, import order, error handling patterns. | My personal rulebook for code style. Write them down once so AI-generated code matches the project style. | planned |
+| **CODE-STANDARDS.md** | `docs/CODE-STANDARDS.md` | Formal coding conventions: naming rules, file organization, TypeScript patterns, import order, error handling patterns. | My personal rulebook for code style. Write them down once so AI-generated code matches the project style. | completed |
 
 ---
 

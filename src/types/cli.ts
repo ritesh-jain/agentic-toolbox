@@ -71,6 +71,8 @@ export interface FlagStrategy {
 
 export interface SubcommandDefinition {
   name: string;
+  /** Optional alternate command token (e.g. `check` for `doctor`). */
+  alias?: string;
   description: string;
   flags: FlagDefinition[];
   handler: (args: CliArgs) => Promise<CommandResult>;

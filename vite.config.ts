@@ -3,8 +3,9 @@ import { resolve } from 'node:path';
 import * as fs from 'node:fs';
 import dts from 'unplugin-dts/vite';
 
-// Copy agents/ and skills/ content (.md + skill dirs) into each output folder,
-// excluding the .ts inventory barrels (Vite compiles those to .js) and .DS_Store.
+// Copy agents/ and skills/ content (.md + skill dirs) into dist/ ONCE,
+// shared by both the ESM and CJS builds (they reference it one level up).
+// Excludes the .ts inventory barrels (Vite compiles those to .js) and .DS_Store.
 // Kept as an inline plugin so it lives in config (no separate copy script).
 function copyAssets(): Plugin {
   const copy = (src: string, dest: string): void => {
@@ -16,9 +17,8 @@ function copyAssets(): Plugin {
   return {
     name: 'agentic-toolbox:copy-assets',
     closeBundle() {
-      for (const out of ['dist/esm', 'dist/cjs']) {
-        copy('agents', `${out}/agents`);
-        copy('skills', `${out}/skills`);
+      for (const src of ['agents', 'skills']) {
+        copy(src, `dist/${src}`);
       }
     },
   };

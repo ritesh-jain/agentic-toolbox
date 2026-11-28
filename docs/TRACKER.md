@@ -1,4 +1,4 @@
-# Unified Tracker: Agentic Toolbox — v0.7.0 (DX & Release Hardening)
+# Unified Tracker: Agentic Toolbox — v0.8.0 (Selective Sync & Build Optimization)
 
 **Sprint:** v0.7.0 — Developer experience, coverage, security, and release-readiness toward 1.0
 **Branch:** `feat/v0.7.0-dx-hardening`
@@ -44,7 +44,7 @@ Work through items **one at a time**, in order. For each item:
 | M1 | Raise test coverage toward 80% | Add unit/integration tests to meet the configured v8 thresholds (lines/functions/branches/statements). | DONE | **Completed 2026-11-28:** 180 tests / 20 files; coverage lines 81.97 / branches 82.18 / functions 86.71 / statements 81.97 — all pass. Added 13 test files; excluded type-only/barrel files in vitest.config. |
 | M2 | CI coverage gate | Run `npm run test:coverage` in CI so coverage regressions fail the build. | DONE | **Completed 2026-11-28:** added a "Coverage gate" step to `validate.yml` (`npm run test:coverage`); thresholds live in `vitest.config.ts` (single source). Husky pre-commit runs the same gate locally. |
 | M3 | Security: remediate npm audit ⚑ | Address the reported dependency vulnerabilities (1 high, 3 critical, 6 moderate) via safe upgrades. | TODO | `npm audit`; avoid breaking changes. |
-| M4 | CODE-STANDARDS.md | Formal coding conventions (naming, file org, TS patterns, imports, error handling). | TODO | Referenced as planned in `docs/index.md`. |
+| M4 | CODE-STANDARDS.md | Formal coding conventions (naming, file org, TS patterns, imports, error handling). | DONE | **Completed 2026-11-28:** `docs/CODE-STANDARDS.md`. |
 | M5 | sync-engine-spec.md | Detailed sync engine spec (syncToTarget, merge, transform, errors). | TODO | Referenced as planned in `docs/index.md`. |
 | M6 | Config schema `version` + migration | Add `version` to config; validate/handle version upgrades. | TODO | Enables future migrations (ROADMAP F7). |
 
@@ -54,15 +54,16 @@ Work through items **one at a time**, in order. For each item:
 | --- | --- | --- | --- | --- |
 | S1 | Shell completions | Add bash/zsh/fish completion scripts + install guidance. | TODO | ROADMAP F8. |
 | S2 | Extend `--incremental` | Cover non-transform `agents` target + skills (currently transform-target agents only). | TODO | Manifest already exists; broaden coverage. |
-| S3 | `--check` alias for `doctor` | Add an alias so `agentic-toolbox --check` maps to `doctor`. | TODO | Needs command-alias support in `types/cli.ts` + `cli/args/parser.ts`. |
+| S3 | `--check` alias for `doctor` | Add an alias so `agentic-toolbox --check` maps to `doctor`. | DONE | **Completed 2026-11-28:** `alias?: string` on SubcommandDefinition; doctor alias `check`; `--check`/`check`/`doctor` route to doctor (normalized). |
 | S4 | Watch mode (`--watch`) | Re-sync on file changes. | TODO | ROADMAP F6. |
-| PK6 | Avoid duplicating agents/skills content in dist | Currently `copyAssets` copies `agents/`+`skills/` into BOTH `dist/esm` and `dist/cjs` (Markdown duplicated). Copy once to `dist/agents` + `dist/skills` and have `getToolkitDir()` resolve one level up (`..`) from the build dir. Safe for npm-dep usage (relative to module dir). | TODO | Build-output optimization; reduces published size. |
+| PK6 | Avoid duplicating agents/skills content in dist | Currently `copyAssets` copies `agents/`+`skills/` into BOTH `dist/esm` and `dist/cjs` (Markdown duplicated). Copy once to `dist/agents` + `dist/skills` and have `getToolkitDir()` resolve one level up (`..`) from the build dir. Safe for npm-dep usage (relative to module dir). | DONE | **Completed 2026-11-28:** assets copied once to `dist/{agents,skills}`; `getToolkitDir()` resolves `dist` for esm/cjs. Verified: 0 `.md` under esm/cjs, 22 at dist root. |
 
 ## 3. Documentation (discovered during the sprint)
 
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
 | D17 | Document `npm run toolbox -- <cmd>` flag caveat | The `toolbox` npm script needs a `--` separator before flags (e.g. `npm run toolbox -- init --force --targets opencode`); without it npm consumes `--force`/mangles `--targets`. Add a note to README (Commands/Installation). | DONE | **Completed 2026-11-28:** README documents the scripts + `--` caveat; added `toolbox:init`/`toolbox:init:force`/`toolbox:sync` scripts (routing via `npm run toolbox -- …`). |
+| D18 | Add SKILL.md for the `git-release` skill | `skills/git-release/` is empty (no `SKILL.md`), yet it's listed in `skills/index.ts` and `SKILL.md.sample`. Add a real `skills/git-release/SKILL.md` (and update the inventory if the name changes). | TODO | Content gap found during dist/.opencode audit. |
 
 ## 4. Deferred (post-1.0 backlog — not this sprint)
 

@@ -54,14 +54,15 @@ export function getParentProjectRoot(): string {
 }
 
 export function getToolkitDir(): string {
-  // Bundled build: this module is dist/index.js (or dist/index.cjs), so the
-  // toolkit dir (holding agents/ and skills/) is the dist directory itself.
-  // Source runs (tsx): __dirname = src/utils/fs -> up 2 = src (dev only).
   // Bundled build: this module is dist/esm/index.js or dist/cjs/index.cjs, so
-  // the toolkit dir (holding agents/ and skills/) is that output folder.
+  // the toolkit dir (holding agents/ and skills/) is dist, one level up.
+  // Dist root: baseDir is dist itself, so the toolkit dir is baseDir.
   // Source runs (tsx): __dirname = src/utils/fs -> up 2 = src (dev only).
   const base = path.basename(baseDir);
-  if (base === 'esm' || base === 'cjs' || base === 'dist') {
+  if (base === 'esm' || base === 'cjs') {
+    return path.join(baseDir, '..');
+  }
+  if (base === 'dist') {
     return baseDir;
   }
   return path.join(baseDir, '..', '..');

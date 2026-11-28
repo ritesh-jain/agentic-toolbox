@@ -63,12 +63,22 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
 }
 
 export function parseArgs(argv: string[]): CliArgs {
+  // Normalize alias tokens passed in flag form (e.g. `--check`) into positional
+  // command tokens so they resolve to their canonical subcommand below.
+  const normalizedArgv = argv.map(arg => {
+    if (arg.startsWith('--')) {
+      const name = arg.slice(2);
+      if (subcommands.some(c => c.alias === name)) return name;
+    }
+    return arg;
+  });
+
   // First pass: find the command (first positional arg that's not a flag)
   let command: string | undefined;
   let firstNonFlagIndex = -1;
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
+  for (let i = 0; i < normalizedArgv.length; i++) {
+    const arg = normalizedArgv[i];
     if (!arg.startsWith('-')) {
       command = arg;
       firstNonFlagIndex = i;
@@ -76,18 +86,18 @@ export function parseArgs(argv: string[]): CliArgs {
     }
   }
 
-  // Get subcommand definition if command exists
-  const subcommand = command ? subcommands.find(c => c.name === command) : undefined;
+  // Get subcommand definition if command exists (match canonical name or alias)
+  const subcommand = command ? subcommands.find(c => c.name === command || c.alias === command) : undefined;
 
   // Combine global flags with subcommand-specific flags
   const allFlags = subcommand ? [...flags, ...subcommand.flags] : flags;
 
   // Parse flags before the command
-  const { args: beforeArgs } = parseFlags(argv, 0, allFlags);
+  const { args: beforeArgs } = parseFlags(normalizedArgv, 0, allFlags);
 
   // Parse flags after the command
   const startAfterCommand = firstNonFlagIndex + 1;
-  const { args: afterArgs } = parseFlags(argv, startAfterCommand, allFlags);
+  const { args: afterArgs } = parseFlags(normalizedArgv, startAfterCommand, allFlags);
 
   // Merge results
   const mergedArgs: CliArgs = {
@@ -95,6 +105,12 @@ export function parseArgs(argv: string[]): CliArgs {
     ...afterArgs,
     command: beforeArgs.command || afterArgs.command || command,
   };
+
+  // Normalize an alias command token to the canonical name so downstream
+  // lookups (which match on `name`) keep working.
+  if (subcommand && mergedArgs.command === subcommand.alias) {
+    mergedArgs.command = subcommand.name;
+  }
 
   return mergedArgs;
 }
@@ -104,5 +120,5 @@ export function getFlagDefinition(name: string): FlagDefinition | undefined {
 }
 
 export function getSubcommandDefinition(name: string): SubcommandDefinition | undefined {
-  return subcommands.find(c => c.name === name);
+  return subcommands.find(c => c.name === name || c.alias === name);
 }
