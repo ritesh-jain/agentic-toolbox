@@ -141,9 +141,9 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | ER1 | Error codes enum consolidation | Single `ERROR_CODES` source (currently duplicated across `utils/errors/codes.ts`, `utils/errors/classes.ts` enums, and `types/errors.ts` union). | DONE | **Completed 2026-11-28:** per-domain error groups in `classes.ts` are now `const … as const` objects sourced from `ERROR_CODES` (with companion types); call sites unchanged. Build verified. |
 | ER2 | Logger stream injection | `ConsoleLogger` constructor accepts `WritableStream` (default `process.stdout`). | DONE | Implemented in `utils/logging/console.ts` (see CLI4). |
-| ER3 | Structured JSON logging | Add `--json` flag for machine-readable output. | TODO | For CI/CD integration (see F9). |
+| ER3 | Structured JSON logging | Add `--json` flag for machine-readable output. | TODO | **Deferred 2026-11-28** (per decision) — lower priority. |
 | ER4 | Error context serialization | `toJSON()` on all error classes includes code, context, path, target, stack. | DONE | Implemented in `utils/errors/classes.ts`. |
-| ER5 | Correlation IDs | Add a run/correlation ID to log entries for tracing. | TODO | For debugging sync runs. |
+| ER5 | Correlation IDs | Add a run/correlation ID to log entries for tracing. | TODO | **Deferred 2026-11-28** (per decision) — low value for single-process CLI. |
 
 ---
 ## 7. Testing & CI
@@ -197,9 +197,9 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | PK1 | Add a real CJS build ⚑ | `package.json` `exports["."].require → ./dist/index.js`, but the package is ESM (`type: module`) → `require()` throws `ERR_REQUIRE_ESM`. Produce a CJS bundle and point `require` at it. | TODO | High. Choose tooling first (dual tsconfig emit vs. bundler) — see ARCHITECTURE open question B-3. |
 | PK2 | Add top-level `main`/`module`/`types` | `package.json` only has `exports`. Add `main`, `module`, `types` for older resolvers. | DONE | **Completed 2026-11-28:** added `main`/`module` → `./dist/index.js`, `types` → `./dist/index.d.ts`. package.json validates; build verified. |
-| PK3 | Add `sideEffects: false` | Improves tree-shaking for consumers. | TODO | |
-| PK4 | Ship `CHANGELOG.md` (optional) | `files` is `["dist/","AGENTS.md","README.md"]`. Add `CHANGELOG.md` if desired (LICENSE auto-included). | TODO | |
-| PK5 | Align `engines`/CI with reality | `engines.node >=18`, but CI uses Node 26 (`validate.yml:27`, `publish.yml:22`) and publish needs npm ≥10.8. Document requirements; align `engines`. | TODO | |
+| PK3 | Add `sideEffects: false` | Improves tree-shaking for consumers. | DONE | **Completed 2026-11-28:** added `"sideEffects": false`. |
+| PK4 | Ship `CHANGELOG.md` (optional) | `files` is `["dist/","AGENTS.md","README.md"]`. Add `CHANGELOG.md` if desired (LICENSE auto-included). | DONE | **Completed 2026-11-28:** added `CHANGELOG.md` to `files`. |
+| PK5 | Align `engines`/CI with reality | `engines.node >=18`, but CI uses Node 26 (`validate.yml:27`, `publish.yml:22`) and publish needs npm ≥10.8. Document requirements; align `engines`. | DONE | **Completed 2026-11-28:** `engines.node` bumped to `>=20`. |
 
 ---
 ## 11. Architecture Decisions Log
