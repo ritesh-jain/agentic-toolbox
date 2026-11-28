@@ -6,7 +6,7 @@ import { SyncOptions, SyncResult, TargetConfig, LoadedConfig } from '@/types/ind
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import { sanitizePath } from '@/utils/fs/sanitization.js';
 import { transformAgentContent } from '@/core/transform/index.js';
-import { log } from '@/utils/logging/index.js';
+import { log, logger } from '@/utils/logging/index.js';
 import { SyncError, SyncErrorCode } from '@/utils/errors/classes.js';
 
 export async function syncToTargetImpl(
@@ -35,6 +35,7 @@ export async function syncToTargetImpl(
 
     // Sync agents with transformation
     if (!options.dryRun) {
+      const toolkitAgentNames = new Set<string>();
       // First sync toolkit agents
       if (fs.existsSync(toolkitAgentsDir)) {
         const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith('.md'));
@@ -46,6 +47,7 @@ export async function syncToTargetImpl(
             ? transformAgentContent(content, targetName)
             : content;
           fs.writeFileSync(destPath, transformed);
+          toolkitAgentNames.add(file);
           const agentName = file.replace(/\.md$/, '');
           filesSynced.push(`agents/${file}`);
           log(`[OK]   '${agentName}' Agent Synced to ${targetConfig.directory}`, true);
@@ -58,6 +60,9 @@ export async function syncToTargetImpl(
       if (fs.existsSync(projectAgentsDir)) {
         const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith('.md'));
         for (const file of agentFiles) {
+          if (toolkitAgentNames.has(file)) {
+            logger.warn(`Conflict: project agent '${file}' overrides toolkit template`);
+          }
           const srcPath = path.join(projectAgentsDir, file);
           const destPath = path.join(targetDir, 'agents', file);
           const content = fs.readFileSync(srcPath, 'utf8');
@@ -76,6 +81,7 @@ export async function syncToTargetImpl(
 
     // Sync skills (no transformation needed)
     if (!options.dryRun) {
+      const toolkitSkillNames = new Set<string>();
       // First sync toolkit skills
       if (fs.existsSync(toolkitSkillsDir)) {
         const skillDirs = fs.readdirSync(toolkitSkillsDir).filter(f => fs.statSync(path.join(toolkitSkillsDir, f)).isDirectory());
@@ -84,6 +90,7 @@ export async function syncToTargetImpl(
             path.join(toolkitSkillsDir, skillDir),
             path.join(targetDir, 'skills', skillDir)
           );
+          toolkitSkillNames.add(skillDir);
           filesSynced.push(`skills/${skillDir}/`);
           log(`[OK]   '${skillDir}' Skill Synced to ${targetConfig.directory}`, true);
         }
@@ -95,6 +102,9 @@ export async function syncToTargetImpl(
       if (fs.existsSync(projectSkillsDir)) {
         const skillDirs = fs.readdirSync(projectSkillsDir).filter(f => fs.statSync(path.join(projectSkillsDir, f)).isDirectory());
         for (const skillDir of skillDirs) {
+          if (toolkitSkillNames.has(skillDir)) {
+            logger.warn(`Conflict: project skill '${skillDir}' overrides toolkit template`);
+          }
           await copyDirectoryRecursive(
             path.join(projectSkillsDir, skillDir),
             path.join(targetDir, 'skills', skillDir)
