@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-11-28
+
+### Added
+- **Vite Build Pipeline**: Replaced the `tsc` build with Vite 8 (Rolldown) producing segregated outputs — `dist/esm/*.js` (ESM) and `dist/cjs/*.cjs` (CommonJS) — with declarations via `unplugin-dts` (`dist/esm/*.d.mts`, `dist/cjs/*.d.cts`)
+- **Inventory Barrels**: `agents/index.ts` and `skills/index.ts` (`as const satisfies` + `keyof typeof`) as the single source of truth for available agents/skills, consumed by the `init` selection flow
+- **Husky Coverage Gate**: Pre-commit hook runs `npm run test:coverage`; CI runs a coverage gate step (thresholds in `vitest.config.ts`)
+
+### Changed
+- **Node Requirement**: `engines.node` `>=20`
+- **Package Entry Points**: `main`→`dist/cjs/index.cjs`, `module`→`dist/esm/index.js`, `types`→`dist/esm/index.d.mts`, conditional `exports` (import/require)
+- **Docs**: module docs co-located with source (`src/**`), trackers archived under `docs/trackers/`
+
 ## [0.6.0] - 2026-11-28
 
 ### Added

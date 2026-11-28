@@ -29,7 +29,7 @@ There are **two ways** to use it:
 ```bash
 npm install --save-dev agentic-toolbox
 # or pin a specific version
-npm install --save-dev agentic-toolbox@0.6.0
+npm install --save-dev agentic-toolbox@0.7.0
 ```
 
 This adds to your `package.json`:
@@ -37,7 +37,7 @@ This adds to your `package.json`:
 ```json
 {
   "devDependencies": {
-    "agentic-toolbox": "^0.6.0"
+    "agentic-toolbox": "^0.7.0"
   }
 }
 ```
