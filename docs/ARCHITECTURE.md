@@ -23,8 +23,8 @@ src/
 │   ├── index.ts                  # Utils barrel export
 │   ├── fs/                       # Safe filesystem operations
 │   │   ├── index.ts              # FS operations barrel
-│   │   ├── operations.ts         # read, write, copy, remove, exists
-│   │   ├── atomic.ts             # Atomic writes
+│   │   ├── operations.ts         # read, write, copy, remove, exists (scaffolding — not yet wired; engine uses raw fs)
+│   │   ├── atomic.ts             # Atomic writes (scaffolding — not yet wired; engine uses raw fs)
 │   │   └── paths.ts              # Path resolution utilities
 │   ├── logging/                  # Logging abstraction
 │   │   ├── index.ts              # Logging barrel
@@ -211,7 +211,8 @@ Project files **override** package files with the same name. This enables custom
 | `core/transform/stripper.ts` | Field stripper | `stripFields()`, `getStripFields()` |
 | `core/transform/reassembler.ts` | Content reassembler | `reassembleContent()` |
 | `core/transform/transform-agent.ts` | Main transform function | `transformAgentContent()` |
-| `utils/fs/operations.ts` | Safe filesystem operations | `readFile()`, `writeFile()`, `copyFile()`, etc. |
+| `utils/fs/operations.ts` | Safe filesystem operations (scaffolding — not yet wired into the execution path; the engine uses raw `fs`) | `readFile()`, `writeFile()`, `copyFile()`, etc. |
+| `utils/fs/atomic.ts` | Atomic writes (scaffolding — not yet wired into the execution path; the engine uses raw `fs`) | `writeFileAtomic()` |
 | `utils/fs/paths.ts` | Path resolution | `getParentProjectRoot()`, `getToolkitDir()` |
 | `utils/logging/console.ts` | Colored console logger | `ConsoleLogger`, `logger` |
 | `utils/errors/classes.ts` | Structured error classes | `ConfigError`, `SyncError`, `TransformError`, etc. |
@@ -368,17 +369,17 @@ Tests are in place with [Vitest](https://vitest.dev). `npm test` runs `vitest ru
 
 ### The Bad
 - **Two sources of truth for targets** — *resolved 2026-11-28 (C1)*: `src/shared/targets.ts` duplicated `src/types/targets.ts`; the shared copy is deleted and `init.ts` imports from `@/types`.
-- **Dead/scaffolding code presented as live** — `core/sync/merger.ts`, `core/sync/manifest.ts`, `utils/fs/atomic.ts`, most of `utils/fs/operations.ts`; config `sync.backup`/`transform.preserveComments` and the `--incremental` flag are validated/parsed but inert.
+- **Dead/scaffolding code presented as live** — *partially resolved (D10/TD7)*: `core/sync/merger.ts`, `core/sync/manifest.ts`, `utils/fs/atomic.ts`, and `utils/fs/operations.ts` are now explicitly marked **scaffolding — not yet wired into the execution path** (the engine uses raw `fs`). Config `sync.backup` (S8) and `transform.preserveComments` (S7) are now implemented; the `--incremental` flag remains parsed but inert.
 - **Mixed error/output patterns** — raw `throw new Error(...)` and `console.*` alongside structured errors/logger.
 - **`@inquirer/prompts` loaded on every run** (top-level import in `cli/commands/init.ts`).
 - **Packaging gaps** — no top-level `main`/`module`/`types`; `exports.require` points at ESM (broken CJS); self-dependency on an older published version.
-- **No tests** — `npm test` is a no-op; CI is effectively false-green.
+- **Tests now exist / CI no longer false-green** — *resolved (TST1/TST8)*: Vitest suite with 71 tests; CI (`.github/workflows/validate.yml`) runs a typecheck (`npx tsc --noEmit`) plus the full test suite and fails on any failing test.
 - **Version drift** — `package.json` 0.5.3 vs `CHANGELOG.md` 0.5.1 vs README/docs 0.5.0.
 
 ### The Ugly ⚑
 - **Path traversal via `config.paths`** feeding `rmSync` — *resolved 2026-11-28 (TD3)*: `engine-internal.ts` now sanitizes `targetDir` and `config.paths.agents/skills`; violations fail that target.
-- **`--dry-run` is a no-op** while `PROJECT.md` promises accurate preview (TRACKER S6).
-- **False-green CI** — zero tests, `npm test` always exits 0 (TRACKER TST8).
+- **`--dry-run` is a no-op** — *resolved (S6)*: `engine-internal.ts` now honors `--dry-run` and produces an accurate preview.
+- **False-green CI** — *resolved (TST8)*: CI now runs typecheck + the 71-test Vitest suite and fails on any failing test.
 - **Broken CJS export** — `require('agentic-toolbox')` throws `ERR_REQUIRE_ESM` (TRACKER PK1).
 - **Two target tables** that could silently diverge — *resolved 2026-11-28 (C1)*.
 - **Bootstrapping self-dependency** — reproducible-build/supply-chain caveat (TRACKER AD12).
@@ -413,8 +414,8 @@ src/
 | Destructive wipe | `src/core/sync/engine-internal.ts:125-129` |
 | Dry-run no-op | `src/core/sync/engine-internal.ts:36,77,109-114` |
 | Inert config | `src/core/config/schema.ts:44-77`, `src/core/transform/transform-agent.ts:11` |
-| Dead code | `src/core/sync/merger.ts`, `manifest.ts`, `utils/fs/atomic.ts` |
-| No tests / false-green CI | `package.json` `test`, `.github/workflows/validate.yml:37` |
+| Scaffolding (not dead) | `src/core/sync/merger.ts`, `manifest.ts`, `utils/fs/atomic.ts`, `utils/fs/operations.ts` (marked planned; engine uses raw `fs`) |
+| Tests / CI | Vitest suite (71 tests); `.github/workflows/validate.yml` runs typecheck + tests (TST1/TST8) |
 | Version drift | `package.json` 0.5.3, `CHANGELOG.md` 0.5.1, `README.md` 0.5.0 |
 | Heavy startup dep | `src/cli/commands/init.ts:9` (`@inquirer/prompts`) |
 | Raw throws | `src/cli/args/strategies.ts:27,46,66`, arg `parser.ts` |
