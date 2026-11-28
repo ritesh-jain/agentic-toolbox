@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { validateConfig, createDefaultConfig } from '@/core/config/schema.js';
+import { validateConfig, createDefaultConfig } from '@/core/config/schema/schema.js';
 import type { Config } from '@/types/index.js';
 
 describe('validateConfig (schema.ts)', () => {

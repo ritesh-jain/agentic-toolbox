@@ -1,6 +1,6 @@
 // Init command implementation
 import { CliArgs, CommandResult, Target } from '@/types/index.js';
-import { createDefaultConfig } from '@/core/config/schema.js';
+import { createDefaultConfig } from '@/core/config/schema/schema.js';
 import { logger } from '@/utils/logging/index.js';
 import { getPackageVersion } from '@/utils/fs/paths.js';
 import * as fs from 'fs';

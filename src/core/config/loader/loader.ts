@@ -4,8 +4,8 @@ import * as path from 'path';
 import { Config, LoadedConfig, Target, validateTargets } from '@/types/index.js';
 import { DEFAULT_CONFIG_NAME, sanitizeConfigPath } from '@/utils/fs/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
-import { discoverConfig } from './discovery.js';
-import { validateConfig } from './schema.js';
+import { discoverConfig } from '../discovery/discovery.js';
+import { validateConfig } from '../schema/schema.js';
 import { ConfigError, ConfigErrorCode } from '@/utils/errors/classes.js';
 
 export function loadConfig(customConfigPath?: string): LoadedConfig {
