@@ -38,7 +38,7 @@ The user defines agents and skills once in the toolkit (or their project), runs 
 
 ### 3.2. Cross-Platform Agent/Skill Development
 Authors write agents/skills using a superset of all platform fields. The toolkit handles stripping incompatible fields per target:
-- **For OpenCode**: Strips Claude-only fields (`tools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
+- **For OpenCode**: Strips Claude-only fields (`tools`, `disallowedTools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
 - **For Claude**: Strips OpenCode-only fields (`permission`, `mode`, `temperature`, `steps`, `disable`, `prompt`, `hidden`, `top_p`, `reasoningEffort`, `textVerbosity`)
 
 ### 3.3. Project-Level Customization
