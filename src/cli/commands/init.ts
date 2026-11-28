@@ -6,10 +6,10 @@ import { getPackageVersion } from '@/utils/fs/paths.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import { checkbox } from '@inquirer/prompts';
 import { TARGET_OPTIONS } from '@/types/index.js';
 
 async function promptForTargets(): Promise<Target[]> {
+  const { checkbox } = await import('@inquirer/prompts');
   const answers = await checkbox({
     message: 'Select target platforms to sync to:',
     choices: TARGET_OPTIONS,
