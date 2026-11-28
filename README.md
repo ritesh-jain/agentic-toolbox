@@ -27,7 +27,7 @@ This package acts as a **single source of truth** that syncs your agents and ski
 npm install --save-dev agentic-toolbox
 
 # Or pin to a specific version
-npm install --save-dev agentic-toolbox@0.5.0
+npm install --save-dev agentic-toolbox@0.5.3
 ```
 
 This adds to your `package.json`:
@@ -35,17 +35,19 @@ This adds to your `package.json`:
 ```json
 {
   "devDependencies": {
-    "agentic-toolbox": "^0.5.0"
+    "agentic-toolbox": "^0.5.3"
   }
 }
 ```
 
 ### 2. Add npm Scripts (optional)
 
+You can optionally add a convenience script to your `package.json`:
+
 ```json
 {
   "scripts": {
-    "at": "agentic-toolbox"
+    "toolbox": "agentic-toolbox"
   }
 }
 ```
@@ -65,8 +67,10 @@ Create `agentic-toolbox.json` in your project root:
 ### 4. Run Sync
 
 ```bash
-npm run at
-# or directly
+# First-time setup: create a default config file
+agentic-toolbox init
+
+# Then sync
 npx agentic-toolbox
 npx agentic-toolbox --config ./agentic-toolbox.json
 ```
@@ -91,10 +95,10 @@ npm install --save-dev agentic-toolbox@latest
 | `agentic-toolbox --verbose` | Enable verbose output |
 | `agentic-toolbox --help` | Show help message |
 
-Via npm scripts:
+Via an optional npm script:
 
 ```bash
-npm run at        # → agentic-toolbox
+npm run toolbox   # → agentic-toolbox (if you added the script above)
 ```
 
 ---
@@ -151,16 +155,18 @@ parent-project/
 ├── agentic-toolbox.json
 ├── node_modules/agentic-toolbox/
 │   ├── package.json         # CLI binary: agentic-toolbox → dist/index.js
-│   ├── dist/                # Compiled output (generated)
-│   │   └── index.js         # Sync engine
+│   ├── dist/                # Compiled output + copied assets (generated)
+│   │   ├── index.js         # Sync engine entrypoint
+│   │   ├── cli/             # CLI command handlers
+│   │   ├── core/            # Core sync logic
+│   │   ├── agents/          # Agent definitions (copied at build)
+│   │   │   ├── Agent.md.sample
+│   │   │   └── *.md
+│   │   └── skills/          # Skill definitions (copied at build)
+│   │       ├── SKILL.md.sample
+│   │       └── */           # Skill dirs with SKILL.md
 │   ├── AGENTS.md            # Instructions for AI models
-│   ├── README.md            # This file
-│   ├── agents/              # Agent definitions
-│   │   ├── Agent.md.sample
-│   │   └── *.md
-│   └── skills/              # Skill definitions
-│       ├── SKILL.md.sample
-│       └── */               # Skill dirs with SKILL.md
+│   └── README.md            # This file
 ├── .opencode/               # Generated (gitignored)
 ├── .claude/                 # Generated (gitignored)
 └── .agents/                 # Generated (gitignored)
@@ -193,7 +199,7 @@ Invoke via your AI assistant (Claude/OpenCode) with the agentic-tools-creator ag
 3. Run sync:
 
    ```bash
-   npm run at
+   npx agentic-toolbox
    ```
 
 ### Agent Description Format
@@ -230,7 +236,7 @@ Same as agents — use the `agentic-tools-creator` agent with type="skill".
 4. Run sync:
 
    ```bash
-   npm run at
+   npx agentic-toolbox
    ```
 
 ### Skill File Structure
