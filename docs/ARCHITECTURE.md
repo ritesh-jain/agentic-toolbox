@@ -313,3 +313,94 @@ return { targets: ['agents'] }
 - **npm registry**: `agentic-toolbox@0.5.0` (published)
 - **GitHub**: `ritesh-jain/agentic-toolbox` (source)
 - **Binary**: `agentic-toolbox` (via `package.json:bin` → `dist/index.js`)
+
+---
+
+# Appendix: Codebase Audit Findings (2026-11-28)
+
+> This appendix is the durable record of the full codebase & documentation audit.
+> **Action items live in [TRACKER.md](TRACKER.md)** (merged 2026-11-28); this section
+> holds the narrative findings, evidence index, as-is module map, and open questions.
+> Resolved decisions are in TRACKER §11 (Architecture Decisions Log, AD12–AD17).
+
+## A.1 Summary — The Good, The Bad, The Ugly
+
+### The Good
+- **Layering discipline is real** — the `types → utils → core → cli` rule is followed in imports; `types/` has no outward imports.
+- **Strict TS, ESM, NodeNext, declaration + source maps** — modern, correct setup.
+- **Structured error base class** with `code`/`context`/`path`/`target` + `toJSON()` (`utils/errors/classes.ts`) — good foundation, underused.
+- **Strategy-pattern flag parser** (`cli/args/strategies.ts`) — clean and extensible.
+- **Robust path resolution** (`utils/fs/paths.ts`) for both source and installed layouts.
+- **Right primitives exist**: zero-symlink, atomic writes (`utils/fs/atomic.ts`), sanitization (`utils/fs/sanitization.ts`).
+- **Excellent samples** (`agents/Agent.md.sample`, `skills/SKILL.md.sample`) and honest `TRACKER`/`ROADMAP` + OIDC-provenance publish.
+
+### The Bad
+- **Two sources of truth for targets** — *resolved 2026-11-28 (C1)*: `src/shared/targets.ts` duplicated `src/types/targets.ts`; the shared copy is deleted and `init.ts` imports from `@/types`.
+- **Dead/scaffolding code presented as live** — `core/sync/merger.ts`, `core/sync/manifest.ts`, `utils/fs/atomic.ts`, most of `utils/fs/operations.ts`; config `sync.backup`/`transform.preserveComments` and the `--incremental` flag are validated/parsed but inert.
+- **Mixed error/output patterns** — raw `throw new Error(...)` and `console.*` alongside structured errors/logger.
+- **`@inquirer/prompts` loaded on every run** (top-level import in `cli/commands/init.ts`).
+- **Packaging gaps** — no top-level `main`/`module`/`types`; `exports.require` points at ESM (broken CJS); self-dependency on an older published version.
+- **No tests** — `npm test` is a no-op; CI is effectively false-green.
+- **Version drift** — `package.json` 0.5.3 vs `CHANGELOG.md` 0.5.1 vs README/docs 0.5.0.
+
+### The Ugly ⚑
+- **Path traversal via `config.paths`** feeding `rmSync` — unsanitized `paths.agents`/`paths.skills` in `engine-internal.ts:30-31` (TRACKER TD3/CR7).
+- **`--dry-run` is a no-op** while `PROJECT.md` promises accurate preview (TRACKER S6).
+- **False-green CI** — zero tests, `npm test` always exits 0 (TRACKER TST8).
+- **Broken CJS export** — `require('agentic-toolbox')` throws `ERR_REQUIRE_ESM` (TRACKER PK1).
+- **Two target tables** that could silently diverge — *resolved 2026-11-28 (C1)*.
+- **Bootstrapping self-dependency** — reproducible-build/supply-chain caveat (TRACKER AD12).
+
+## A.2 As-Is Module / File Map
+
+```
+src/
+├── index.ts                # CLI entry (shebang → runCli → process.exit)
+├── cli/
+│   ├── run-cli.ts          # arg parse, help, route, default→sync
+│   ├── args/               # parser.ts, flags.ts, strategies.ts, subcommands.ts
+│   ├── commands/           # sync.ts, init.ts, validate.ts, diff.ts
+│   └── help/               # templates.ts, print-help.ts
+├── core/
+│   ├── config/             # loader.ts, schema.ts, discovery.ts
+│   ├── sync/               # engine.ts, engine-internal.ts, merger.ts*, manifest.ts*, targets/
+│   └── transform/          # parser.ts, stripper.ts, reassembler.ts, transform-agent.ts
+├── shared/targets.ts       # REMOVED 2026-11-28 (C1) — single source is types/targets.ts
+├── types/                  # config, sync, transform, errors, cli, targets (+ barrel)
+└── utils/                  # fs/ (operations, atomic*, paths, sanitization), logging/, errors/
+* = exported but not wired into the execution path (see TRACKER S4/S9/TD7)
+```
+
+## A.3 Key Evidence Index
+
+| Concern | Primary evidence |
+|---------|------------------|
+| Duplicate targets | `src/types/targets.ts` (single source; `src/shared/targets.ts` removed in C1) |
+| Broken CJS export | `package.json` `exports["."].require`, `"type": "module"` |
+| Path traversal | `src/core/sync/engine-internal.ts:30-31`, `utils/fs/sanitization.ts` |
+| Destructive wipe | `src/core/sync/engine-internal.ts:125-129` |
+| Dry-run no-op | `src/core/sync/engine-internal.ts:36,77,109-114` |
+| Inert config | `src/core/config/schema.ts:44-77`, `src/core/transform/transform-agent.ts:11` |
+| Dead code | `src/core/sync/merger.ts`, `manifest.ts`, `utils/fs/atomic.ts` |
+| No tests / false-green CI | `package.json` `test`, `.github/workflows/validate.yml:37` |
+| Version drift | `package.json` 0.5.3, `CHANGELOG.md` 0.5.1, `README.md` 0.5.0 |
+| Heavy startup dep | `src/cli/commands/init.ts:9` (`@inquirer/prompts`) |
+| Raw throws | `src/cli/args/strategies.ts:27,46,66`, arg `parser.ts` |
+| Raw console.* | `src/cli/run-cli.ts:12,34-38,53`, `src/cli/help/print-help.ts:7,9` |
+
+## A.4 Open Questions (to confirm before/while implementing)
+
+| # | Ambiguity | Where | Note |
+|---|-----------|-------|------|
+| B-1 | `merger.ts` refactor vs. keep-inline | `engine-internal.ts` vs `merger.ts` | Decision is "keep + mark planned" (AD15); confirm whether to refactor the engine to call it now or later (S9). |
+| B-2 | `sync.backup` semantics | `core/config/schema.ts` | Define "backup" (copy target dir pre-wipe? timestamped?) before implementing S8. |
+| B-3 | CJS build tooling | `package.json` | Choose dual-tsconfig emit vs. bundler before PK1. |
+| B-4 | `--stdout` / programmatic API shape | `package.json` `exports` | Confirm desired surface before F11. |
+
+## A.5 References
+
+- `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `AGENTS.md`
+- `docs/index.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT.md`, `docs/ROADMAP.md`, `docs/TRACKER.md`
+- `package.json`, `tsconfig.json`, `agentic-toolbox.json`
+- `.github/workflows/validate.yml`, `.github/workflows/publish.yml`
+- `agents/Agent.md.sample`, `skills/SKILL.md.sample`
