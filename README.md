@@ -145,6 +145,23 @@ agentic-toolbox --config ./my-custom-config.json
 
 ---
 
+## Configuration reference
+
+All fields in `agentic-toolbox.json` are optional. The table below lists every
+supported field, its type, default value, whether it is currently wired into the
+sync engine, and what it does.
+
+| Field | Type | Default | Status | Description |
+|-------|------|---------|--------|-------------|
+| `targets` | `string[]` | `["agents"]` | Wired | Array of target platforms to sync to: `opencode`, `claude`, or `agents`. |
+| `sync.incremental` | `boolean` | `false` | Reserved | Parsed and validated, but not yet wired into the sync engine. |
+| `sync.backup` | `boolean` | `true` | Wired | Copies the target directory to `<dir>.bak-<timestamp>` before syncing. |
+| `transform.preserveComments` | `boolean` | `false` | Wired | Preserves YAML comments when transforming files (via `parseDocument`). |
+| `paths.agents` | `string` | `"agents"` | Wired | Directory (relative to the project root) holding master agent definitions. |
+| `paths.skills` | `string` | `"skills"` | Wired | Directory (relative to the project root) holding master skill definitions. |
+
+---
+
 ## Repository Structure
 
 ### When installed via npm

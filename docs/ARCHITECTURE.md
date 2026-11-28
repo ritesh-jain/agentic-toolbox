@@ -203,8 +203,8 @@ Project files **override** package files with the same name. This enables custom
 | `core/config/discovery.ts` | Auto-discovery logic | `discoverConfig()` |
 | `core/sync/engine.ts` | Sync orchestration | `syncToTargets()`, `syncToTarget()` |
 | `core/sync/engine-internal.ts` | Internal sync implementation | `syncToTargetImpl()` |
-| `core/sync/merger.ts` | Project merge logic | `mergeAgents()`, `mergeSkills()` |
-| `core/sync/manifest.ts` | Incremental sync manifest | `loadManifest()`, `saveManifest()`, `createFileEntry()` |
+| `core/sync/merger.ts` | Project merge logic (scaffolding — not yet wired into the execution path) | `mergeAgents()`, `mergeSkills()` |
+| `core/sync/manifest.ts` | Incremental sync manifest (scaffolding — not yet wired into the execution path) | `loadManifest()`, `saveManifest()`, `createFileEntry()` |
 | `core/sync/targets/index.ts` | Target configurations | `TARGET_CONFIGS`, `getTargetConfig()` |
 | `core/transform/index.ts` | Transform public API | `transformAgentContent()`, `parseFrontmatter()`, etc. |
 | `core/transform/parser.ts` | YAML frontmatter parser | `parseFrontmatter()`, `stringifyFrontmatter()` |
@@ -291,11 +291,13 @@ return { targets: ['agents'] }
 
 ## 🧪 Testing Strategy
 
+Tests are in place with [Vitest](https://vitest.dev). `npm test` runs `vitest run`, and CI (`.github/workflows/validate.yml`) runs a typecheck (`npx tsc --noEmit`) plus the full test suite, failing the job on any failing test. Current coverage: unit tests (transform, logging, config, sync, CLI arg parsing) and an integration test that runs a real sync cycle into a throwaway temp directory.
+
 | Layer | Approach | Tools |
 |-------|----------|-------|
-| Unit | Pure function tests (transform, config, path resolution) | Vitest |
-| Integration | Temp directory sync cycles, project merge verification | Vitest + temp dirs |
-| CLI | Argument parsing, help output, flag combinations | Vitest + spawn |
+| Unit | Pure function tests (transform, logging, config, sync, CLI arg parsing) | Vitest |
+| Integration | Temp-directory sync cycle, project-override and dry-run verification | Vitest + temp dirs |
+| CLI | Argument parsing, flag combinations | Vitest |
 | E2E | Real project sync with multiple targets | Manual / scripted |
 
 ---
