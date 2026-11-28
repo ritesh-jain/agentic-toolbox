@@ -183,7 +183,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
 | TD1 | Remove `require()` calls | Replace `require()` with `import` across `src/`. | DONE | **Verified 2026-11-28:** `grep 'require('` over `src/` returns no matches — codebase is ESM-clean. |
 | TD2 | Hardcoded `.md` filter | Extract `FILE_EXTENSION = '.md'` to a shared constant. | TODO | Used in 4+ files (`engine-internal.ts`, `diff.ts`, `validate.ts`, `merger.ts`). |
-| TD3 | Path traversal protection ⚑ | Add `resolveSafePath(base, userPath)` / apply `sanitizePath` to `config.paths.agents`/`config.paths.skills` before any `path.join`/`rmSync`. | TODO | **Critical:** `engine-internal.ts:30-31` uses unsanitized config paths. `sanitizePath` already exists in `utils/fs/sanitization.ts`. |
+| TD3 | Path traversal protection ⚑ | Add `resolveSafePath(base, userPath)` / apply `sanitizePath` to `config.paths.agents`/`config.paths.skills` before any `path.join`/`rmSync`. | DONE | **Completed 2026-11-28:** `engine-internal.ts` now runs `sanitizePath` on `targetDir` and `config.paths.agents/skills`; violations throw `ValidationError` → failed `SyncResult` for that target (no partial delete). Build verified. Regression test deferred to TST1/TST4. |
 | TD4 | Input validation | Validate `configPath`, `target` values before filesystem ops. | TODO | Currently minimal (targets validated; paths not). |
 | TD5 | Remove `require()` in utils | `utils/fs/*` ESM consistency. | DONE | No `require()` present (see TD1). |
 | TD6 | Remove `require()` in core | `core/sync/*` ESM consistency. | DONE | No `require()` present (see TD1). |
@@ -231,7 +231,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | CR4 | Type duplication | `Target`, `StripFields`, `FrontmatterData`, `ParsedContent` | Resolved | Fixed via C3, T2–T4 (remaining dupes tracked in T8). |
 | CR5 | `CliArgs` too broad | 12 optional props, commands use subset | Resolved | Fixed via T5, T6, CLI2. |
 | CR6 | Argument parser not extensible | Hardcoded parsing logic | Resolved | Fixed via CLI1 (strategy pattern). |
-| CR7 | No input sanitization ⚑ | Path traversal via `config.paths` (config injection) | Critical | **Still open.** `sanitizePath` exists but isn't applied to `config.paths`. Tracked in TD3/CLI3. |
+| CR7 | No input sanitization ⚑ | Path traversal via `config.paths` (config injection) | Resolved | **Resolved 2026-11-28 (TD3):** `engine-internal.ts` sanitizes `targetDir` + `config.paths`; violations fail that target. Regression test deferred to TST1/TST4. |
 | CR8 | Mixed error patterns | Structured errors + raw strings/`console.*` | Medium | Tracked in E3/E4, CLI6. |
 | CR9 | Logger not testable | Hardcodes `process.stdout` | Resolved | `ConsoleLogger` accepts injected streams (CLI4). |
 | CR10 | `require()` in ESM codebase | Multiple files | Resolved | No `require()` found in `src/` (TD1/TD5/TD6). |

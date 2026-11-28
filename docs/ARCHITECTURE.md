@@ -344,7 +344,7 @@ return { targets: ['agents'] }
 - **Version drift** — `package.json` 0.5.3 vs `CHANGELOG.md` 0.5.1 vs README/docs 0.5.0.
 
 ### The Ugly ⚑
-- **Path traversal via `config.paths`** feeding `rmSync` — unsanitized `paths.agents`/`paths.skills` in `engine-internal.ts:30-31` (TRACKER TD3/CR7).
+- **Path traversal via `config.paths`** feeding `rmSync` — *resolved 2026-11-28 (TD3)*: `engine-internal.ts` now sanitizes `targetDir` and `config.paths.agents/skills`; violations fail that target.
 - **`--dry-run` is a no-op** while `PROJECT.md` promises accurate preview (TRACKER S6).
 - **False-green CI** — zero tests, `npm test` always exits 0 (TRACKER TST8).
 - **Broken CJS export** — `require('agentic-toolbox')` throws `ERR_REQUIRE_ESM` (TRACKER PK1).

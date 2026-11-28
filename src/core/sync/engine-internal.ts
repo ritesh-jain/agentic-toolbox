@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { SyncOptions, SyncResult, TargetConfig, LoadedConfig } from '@/types/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
+import { sanitizePath } from '@/utils/fs/sanitization.js';
 import { transformAgentContent } from '@/core/transform/index.js';
 import { log } from '@/utils/logging/index.js';
 import { SyncError, SyncErrorCode } from '@/utils/errors/classes.js';
@@ -15,7 +16,7 @@ export async function syncToTargetImpl(
 ): Promise<SyncResult> {
   const parentProjectRoot = getParentProjectRoot();
   const toolkitDir = getToolkitDir();
-  const targetDir = path.join(parentProjectRoot, targetConfig.directory);
+  const targetDir = sanitizePath(targetConfig.directory, parentProjectRoot);
 
   log(`  Syncing to ${targetConfig.directory}...`, options.verbose);
 
@@ -27,8 +28,8 @@ export async function syncToTargetImpl(
 
     const toolkitAgentsDir = path.join(toolkitDir, 'agents');
     const toolkitSkillsDir = path.join(toolkitDir, 'skills');
-    const projectAgentsDir = path.join(parentProjectRoot, options.config.paths?.agents || 'agents');
-    const projectSkillsDir = path.join(parentProjectRoot, options.config.paths?.skills || 'skills');
+    const projectAgentsDir = sanitizePath(options.config.paths?.agents || 'agents', parentProjectRoot);
+    const projectSkillsDir = sanitizePath(options.config.paths?.skills || 'skills', parentProjectRoot);
 
     const filesSynced: string[] = [];
 
