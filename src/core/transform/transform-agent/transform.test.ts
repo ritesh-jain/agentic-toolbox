@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatter } from '@/core/transform/parser.js';
-import { stripFields } from '@/core/transform/stripper.js';
-import { reassembleContent } from '@/core/transform/reassembler.js';
-import { transformAgentContent } from '@/core/transform/transform-agent.js';
+import { parseFrontmatter } from '@/core/transform/parser/parser.js';
+import { stripFields } from '@/core/transform/stripper/stripper.js';
+import { reassembleContent } from '@/core/transform/reassembler/reassembler.js';
+import { transformAgentContent } from '@/core/transform/transform-agent/transform-agent.js';
 import { ParseError } from '@/utils/errors/classes.js';
 
 describe('parseFrontmatter', () => {

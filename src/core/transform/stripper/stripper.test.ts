@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { stripFields } from '@/core/transform/stripper.js';
+import { stripFields } from '@/core/transform/stripper/stripper.js';
 import type { FrontmatterData } from '@/types/index.js';
 
 describe('stripFields (stripper.ts)', () => {

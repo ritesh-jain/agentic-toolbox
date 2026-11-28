@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
-import { reassembleContent } from '@/core/transform/reassembler.js';
-import { parseFrontmatter } from '@/core/transform/parser.js';
+import { reassembleContent } from '@/core/transform/reassembler/reassembler.js';
+import { parseFrontmatter } from '@/core/transform/parser/parser.js';
 
 describe('reassembleContent (reassembler.ts)', () => {
   it('round-trips frontmatter and body', () => {

@@ -1,6 +1,6 @@
 // Reassemble frontmatter and body into final content
 import { ParsedContent } from '@/types/index.js';
-import { stringifyFrontmatter, extractFrontmatterDelimiters } from './parser.js';
+import { stringifyFrontmatter, extractFrontmatterDelimiters } from '../parser/parser.js';
 
 export function reassembleContent(
   parsed: ParsedContent,

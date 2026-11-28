@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { transformAgentContent } from '@/core/transform/transform-agent.js';
-import { defaultTransformPipeline } from '@/core/transform/pipeline.js';
-import { parseFrontmatter } from '@/core/transform/parser.js';
+import { transformAgentContent } from '@/core/transform/transform-agent/transform-agent.js';
+import { defaultTransformPipeline } from '@/core/transform/pipeline/pipeline.js';
+import { parseFrontmatter } from '@/core/transform/parser/parser.js';
 import type { FrontmatterData, TransformPipeline } from '@/types/index.js';
 
 describe('transformAgentContent (transform-agent.ts)', () => {

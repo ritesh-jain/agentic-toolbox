@@ -1,8 +1,6 @@
-// Transform public API
-export * from './parser.js';
-export * from './stripper.js';
-export * from './reassembler.js';
-
-export { transformAgentContent } from './transform-agent.js';
-export { defaultTransformPipeline } from './pipeline.js';
-export type { TransformPipeline } from '@/types/index.js';
+// Transform barrel
+export * from './parser/parser.js';
+export * from './stripper/stripper.js';
+export * from './reassembler/reassembler.js';
+export * from './pipeline/pipeline.js';
+export * from './transform-agent/transform-agent.js';
