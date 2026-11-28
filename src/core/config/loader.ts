@@ -1,7 +1,7 @@
 // Config loader
 import * as fs from 'fs';
 import * as path from 'path';
-import { Config, LoadedConfig, Target } from '@/types/index.js';
+import { Config, LoadedConfig, Target, validateTargets } from '@/types/index.js';
 import { DEFAULT_CONFIG_NAME, sanitizeConfigPath } from '@/utils/fs/index.js';
 import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 import { discoverConfig } from './discovery.js';
@@ -45,6 +45,21 @@ export function loadConfig(customConfigPath?: string): LoadedConfig {
 
   // Resolve targets
   const resolvedTargets = resolveTargets(config.targets);
+
+  // TD4: Defensive target validation before returning. validateConfig already
+  // flags unknown targets, but re-validate here so any non-string/unknown target
+  // that bypasses the schema throws a structured ConfigError (CONFIG_UNKNOWN_TARGET)
+  // before the config is used for filesystem operations.
+  try {
+    validateTargets(resolvedTargets as string[]);
+  } catch (error) {
+    throw new ConfigError({
+      code: ConfigErrorCode.CONFIG_UNKNOWN_TARGET,
+      message: error instanceof Error ? error.message : `Invalid target in config`,
+      details: { targets: resolvedTargets, originalError: error instanceof Error ? error.message : String(error) },
+      path: configPath,
+    });
+  }
 
   return {
     ...config,

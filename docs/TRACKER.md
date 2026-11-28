@@ -177,7 +177,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | D13 | CONTRIBUTING reality check | `CONTRIBUTING.md` references `npm run lint` and a test step that don't exist. Drop or add the scripts. | IN PROGRESS | Tests now exist (`npm test` → vitest). |
 | D14 | Add "add a target" recipe | Step-by-step: edit `types/targets.ts`, verify barrels, test. | IN PROGRESS | |
 | D15 | Fix README manual-creation `cp` paths | README "Creating New Agents/Skills → Option B" reference `node_modules/agentic-toolbox/agents/...` and `.../skills/...`, but assets ship inside `dist/` (postbuild). Update to `node_modules/agentic-toolbox/dist/agents/...` / `.../dist/skills/...`. | DONE | **Completed 2026-11-28:** both `cp` examples now point to `dist/agents` and `dist/skills`. |
-| D16 | Reconcile ARCHITECTURE audit appendix | `docs/ARCHITECTURE.md` Appendix A still says "No tests / false-green CI" and lists `merger.ts`/`manifest.ts` as dead code — now stale (tests exist; S2/S9). Update the appendix to current reality. | TODO | Flagged during D10 (out of scope there). |
+| D16 | Reconcile ARCHITECTURE audit appendix | `docs/ARCHITECTURE.md` Appendix A still says "No tests / false-green CI" and lists `merger.ts`/`manifest.ts` as dead code — now stale (tests exist; S2/S9). Update the appendix to current reality. | IN PROGRESS | Flagged during D10 (out of scope there). |
 
 ---
 ## 9. Technical Debt & Code Quality
@@ -186,10 +186,10 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | TD1 | Remove `require()` calls | Replace `require()` with `import` across `src/`. | DONE | **Verified 2026-11-28:** `grep 'require('` over `src/` returns no matches — codebase is ESM-clean. |
 | TD2 | Hardcoded `.md` filter | Extract `FILE_EXTENSION = '.md'` to a shared constant. | DONE | **Completed 2026-11-28:** `FILE_EXTENSION` added in `src/types/constants.ts` (exported via types barrel); 10 `.endsWith('.md')` filters replaced across engine-internal/merger/validate/diff. `.replace(/\.md$/,'')` regexes left (behavior identical). Build verified. |
 | TD3 | Path traversal protection ⚑ | Add `resolveSafePath(base, userPath)` / apply `sanitizePath` to `config.paths.agents`/`config.paths.skills` before any `path.join`/`rmSync`. | DONE | **Completed 2026-11-28:** `engine-internal.ts` now runs `sanitizePath` on `targetDir` and `config.paths.agents/skills`; violations throw `ValidationError` → failed `SyncResult` for that target (no partial delete). Build verified. Regression test deferred to TST1/TST4. |
-| TD4 | Input validation | Validate `configPath`, `target` values before filesystem ops. | TODO | Currently minimal (targets validated; paths not). |
+| TD4 | Input validation | Validate `configPath`, `target` values before filesystem ops. | IN PROGRESS | Currently minimal (targets validated; paths not). |
 | TD5 | Remove `require()` in utils | `utils/fs/*` ESM consistency. | DONE | No `require()` present (see TD1). |
 | TD6 | Remove `require()` in core | `core/sync/*` ESM consistency. | DONE | No `require()` present (see TD1). |
-| TD7 | Mark scaffolding modules as planned | `core/sync/manifest.ts`, `utils/fs/atomic.ts`, `utils/fs/operations.ts` are exported but unused. Keep code; label "scaffolding, not yet wired" in `ARCHITECTURE.md`. | TODO | Pairs with D10. |
+| TD7 | Mark scaffolding modules as planned | `core/sync/manifest.ts`, `utils/fs/atomic.ts`, `utils/fs/operations.ts` are exported but unused. Keep code; label "scaffolding, not yet wired" in `ARCHITECTURE.md`. | IN PROGRESS | Pairs with D10. |
 
 ---
 ## 10. Packaging & Build/Publish
