@@ -24,7 +24,7 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | **ROADMAP.md** | `docs/ROADMAP.md` | Future release phases, prioritized feature backlog, technical debt, documentation tasks. | The strategic plan. During sprint planning, look here to decide what comes next. No completed work — only future. | completed |
 | **ARCHITECTURE.md** | `docs/ARCHITECTURE.md` | High-level system design: sync engine, transform logic, CLI, project-level merge, data flow, distribution models. | The big-picture map. When adding a new feature or fixing a cross-cutting bug, read this first. | completed |
 | **CHANGELOG.md** | Project root | Curated, chronological log of notable changes per release. Follows [Keep a Changelog](https://keepachangelog.com/) format. | The curated history of what actually changed. Unlike git log which is noisy, this highlights changes that matter. | completed |
-| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. | completed |
+| **TRACKER.md** | `docs/TRACKER.md` | Current sprint only: unified task table with status column (Done/In Progress/Pending/Blocked), blockers, velocity. | The active sprint state. Update daily. No backlog, no history — only what we're doing right now. Earlier sprints are archived under `logs/trackers/`. | completed |
 | **PROJECT.md** | `docs/PROJECT.md` | Product vision, target users, core use cases, domain concepts, success criteria. | When needing product context or domain understanding. | completed |
 
 ---
