@@ -212,7 +212,7 @@ The `dist/index.js` engine (published as `agentic-toolbox` binary) supports thes
 
 | Subcommand | Description |
 |------------|-------------|
-| `sync` | Sync agents and skills to target directories (default when no subcommand is given) |
+| `sync` | Sync agents and skills to target directories |
 | `init` | Create a new `agentic-toolbox.json` config file (supports `--force` to overwrite an existing config) |
 | `validate` | Validate the config file and agent/skill definitions |
 | `diff` | Show a unified diff of what would change |

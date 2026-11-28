@@ -22,11 +22,13 @@ This package acts as a **single source of truth** that syncs your agents and ski
 
 **Published on npm** as `agentic-toolbox`. Requires Node.js `>=20`.
 
-```bash
-# Install from npm registry (recommended)
-npm install --save-dev agentic-toolbox
+There are **two ways** to use it:
 
-# Or pin to a specific version
+### Option A — Install as a dev dependency (recommended)
+
+```bash
+npm install --save-dev agentic-toolbox
+# or pin a specific version
 npm install --save-dev agentic-toolbox@0.6.0
 ```
 
@@ -40,9 +42,11 @@ This adds to your `package.json`:
 }
 ```
 
-### 2. Add npm Scripts (optional)
+Installing locally adds the `agentic-toolbox` **binary** to your path
+(`node_modules/.bin`, and runnable via npm scripts). Every command below can
+then call `agentic-toolbox` **directly** — no `npx` needed.
 
-You can optionally add a convenience script to your `package.json`:
+You can optionally add a convenience script:
 
 ```json
 {
@@ -52,9 +56,18 @@ You can optionally add a convenience script to your `package.json`:
 }
 ```
 
-The binary `agentic-toolbox` is exposed via `package.json:bin` → `dist/index.js` and is available automatically through `npx` / npm scripts.
+### Option B — Run directly with `npx` (no install)
 
-### 3. Create Config File
+If you'd rather not add a dependency, invoke it straight from the registry:
+
+```bash
+npx agentic-toolbox --help
+```
+
+The examples below assume **Option A** (bare `agentic-toolbox`). If you're using
+**Option B**, prefix the same command with `npx` (e.g. `npx agentic-toolbox init`).
+
+### Create Config File
 
 Create `agentic-toolbox.json` in your project root:
 
@@ -64,16 +77,24 @@ Create `agentic-toolbox.json` in your project root:
 }
 ```
 
-### 4. Run Sync
+Or let the library generate one for you — `init` writes a default config
+(interactively prompting for targets, or `--targets` to skip the prompt):
 
 ```bash
-# First-time setup: create a default config file
-agentic-toolbox init
-
-# Then sync
-npx agentic-toolbox
-npx agentic-toolbox --config ./agentic-toolbox.json
+agentic-toolbox init             # Option B: npx agentic-toolbox init
+agentic-toolbox init --force     # overwrite an existing config
 ```
+
+### Run Sync
+
+```bash
+agentic-toolbox sync                              # Option B: npx agentic-toolbox sync
+agentic-toolbox sync --config ./agentic-toolbox.json
+agentic-toolbox sync --dry-run                     # preview without writing
+```
+
+> Running `agentic-toolbox` with **no command** prints help and exits non-zero —
+> it does not implicitly sync.
 
 ### Updating
 
@@ -89,7 +110,8 @@ npm install --save-dev agentic-toolbox@latest
 
 | Command | Description |
 |---------|-------------|
-| `agentic-toolbox` | Sync agents/skills from toolkit to target dirs (default command) |
+| `agentic-toolbox sync` | Sync agents/skills from toolkit to target dirs |
+| `agentic-toolbox` | No command: print help + available commands (non-zero exit) |
 | `agentic-toolbox init` | Create a default `agentic-toolbox.json` (`--force` to overwrite) |
 | `agentic-toolbox validate` | Validate the config and agent/skill definitions |
 | `agentic-toolbox diff` | Show what would change without applying |
@@ -106,6 +128,10 @@ Via an optional npm script:
 ```bash
 npm run toolbox   # → agentic-toolbox (if you added the script above)
 ```
+
+> These commands assume **Option A** (local dev dependency), so `agentic-toolbox`
+> is on your path. Using **Option B** (no install)? Prefix with `npx`, e.g.
+> `npx agentic-toolbox sync`.
 
 ---
 
@@ -222,7 +248,7 @@ Invoke via your AI assistant (Claude/OpenCode) with the agentic-tools-creator ag
 3. Run sync:
 
    ```bash
-   npx agentic-toolbox
+   agentic-toolbox            # Option B: npx agentic-toolbox
    ```
 
 ### Agent Description Format
@@ -259,7 +285,7 @@ Same as agents — use the `agentic-tools-creator` agent with type="skill".
 4. Run sync:
 
    ```bash
-   npx agentic-toolbox
+   agentic-toolbox            # Option B: npx agentic-toolbox
    ```
 
 ### Skill File Structure
