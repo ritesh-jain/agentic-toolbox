@@ -95,7 +95,7 @@ Work through items **one at a time**, in order (sections in order, top-to-bottom
 | T4 | Consolidate `FrontmatterData` / `ParsedContent` interfaces | Move local interface declarations from `transform-agent.ts`, `parser.ts`, `stripper.ts` to `types/transform.ts`. | DONE | Completed. |
 | T5 | Split `CliArgs` by command | Create `SyncArgs`, `InitArgs`, `ValidateArgs`, `DiffArgs` extending `BaseCommandArgs`. | DONE | Completed. Clean per-command types with shared BaseCommandArgs. |
 | T6 | Remove `[key: string]: unknown` from `CliArgs` | Replace with explicit types and purge color flags. | DONE | Index signature removed; strict type safety enforced. |
-| T7 | `Config.targets` type must match runtime | `types/config.ts:3` types `targets` as required, but `schema.ts`/`loader.ts` treat it as optional/defaulted. Make it optional (or enforce required at load). | TODO | Type lies about runtime; low effort. |
+| T7 | `Config.targets` type must match runtime | `types/config.ts:3` types `targets` as required, but `schema.ts`/`loader.ts` treat it as optional/defaulted. Make it optional (or enforce required at load). | DONE | **Completed 2026-11-28:** `Config.targets` is now optional (`targets?: Target[]`); `getDiscoveredTargets` guards with `?? []`. `LoadedConfig.resolvedTargets` stays required, so engine/diff unaffected. Build verified. |
 | T8 | Resolve duplicate type declarations across barrels | `ErrorCode` (types/errors.ts **and** utils/errors/codes.ts); `ValidationError` (interface in types/errors.ts **and** class in utils/errors/classes.ts); `SyncManifest`/`FileManifestEntry` (types/sync.ts **and** core/sync/manifest.ts). Consolidate to one definition each; re-export from barrels. | TODO | Prevents ambiguous imports for library consumers. |
 
 ---
