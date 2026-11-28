@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Modular `src/`** (`types → utils → core → cli`) — internal; fix deep imports if you vendor source.
 - **Config additions** (optional): `sync.backup`, `sync.conflict`, `transform.preserveComments`.
 
+## [Unreleased]
+
+### Added
+- (v0.9.0 sprint — Production Hardening & Release Readiness; see `docs/TRACKER.md`.)
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

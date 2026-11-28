@@ -1,9 +1,15 @@
-# Unified Tracker: Agentic Toolbox — v0.8.0 (Selective Sync, Conflict Policy & Release Hardening)
+# Unified Tracker: Agentic Toolbox — v0.9.0 (Production Hardening & Release Readiness)
 
-**Sprint:** v0.8.0 — Selective sync, conflict policy, OOP targets, and release-readiness toward 1.0
-**Branch:** `feature/v0.8.x-selective-sync`
-**Started:** 2026-11-28
-**Prior sprint:** archived at [`docs/trackers/TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md)
+**Sprint:** v0.9.0 — harden the toolkit, close accumulated tech debt, and improve overall release quality.
+**Branch:** `feature/v0.9.x-production-hardening`
+**Started:** 2026-11-29
+**Prior sprints:** [`docs/trackers/TRACKER-v0.8.md`](./trackers/TRACKER-v0.8.md) · [`docs/trackers/TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md)
+**Audit input:** [`docs/trackers/audit-findings.md`](./trackers/audit-findings.md) · **Plan:** [`docs/ROADMAP.md`](./ROADMAP.md)
+
+> This tracker was rebuilt from scratch for v0.9.0. Every **open** item from the
+> v0.6 and v0.8 trackers, the codebase audit, and the roadmap has been carried
+> forward here. Completed items are intentionally omitted (see the archived
+> trackers + `CHANGELOG.md`).
 
 ---
 
@@ -16,84 +22,114 @@
 | `BLOCKED` | Blocked by another item |
 | `N/A` | No longer applicable |
 
-> **⚑** marks high-risk / breaking-change / security items.
+> **⚑** marks high-risk / breaking-change / security items — do not defer far.
+
+---
+
+## Code Organization Philosophy
+```
+src/
+├── types/         # Shared types & target definitions. Never imports from utils/, core/, cli/
+├── utils/         # Infrastructure (fs, logging, errors). May import from types/
+├── core/          # Domain logic (config, sync, transform). May import from types/, utils/
+└── cli/           # CLI interface. May import from types/, utils/, core/
+```
+**Import rules (strictly one-directional: `types` → `utils` → `core` → `cli`).** Per-feature folders with a barrel `index.ts` at every level; relative imports within a module; no circular deps.
 
 ---
 
 ## Approach (per item)
-Work through items **one at a time**, in order. For each item:
+Work through items **one at a time**, in order (sections top-to-bottom). For each item:
 1. **Discuss** — present the item, show current code, set `IN PROGRESS`.
-2. **Finalize** — ask questions (MCP question tool), agree on implementation.
+2. **Finalize** — ask questions (question tool), agree on implementation.
 3. **Go-ahead** — user approves.
-4. **Implement** — code changes only, no commit.
-5. **Review** — user reviews.
-6. **Approval** — user approves commit.
-7. **Verify** — `npm run build` (+ `npm test`).
-8. **Commit** — Conventional Commits; club same-file items; never push.
-9. **Update tracker** — mark `DONE`.
+4. **Implement** — code changes only, **no commit**.
+5. **Review** — user reviews; request amendments if needed.
+6. **Approval** — user gives explicit approval to commit.
+7. **Verify** — `npm run build` + `npm test` (+ `npm run test:coverage`).
+8. **Commit** — Conventional Commits; stage selectively; never `git add .`.
+9. **Update tracker** — mark `DONE` with a dated note.
 10. **Next item.**
 
 **One item at a time. No skipping ahead. Never push — the user handles push/PR/release.**
 
+### Commit Instructions
+**Format:** `<type>(<scope>): <short summary>` + optional body (*what* & *why*).
+**Types:** `feat`, `fix`, `refactor`, `style`, `docs`, `chore`, `test`, `build`, `ci`.
+**Scopes:** module/component in lowercase (`config`, `sync`, `transform`, `cli`, `types`, `utils`, `errors`, `logging`, `build`). No scope for cross-cutting changes.
+**Rules:** stage selectively; no secrets/`.env`/build artifacts; one logical change per commit; build must pass before commit.
+
 ---
 
-## 1. Must — Release-blocking (toward 1.0)
+## 1. Must — Release-blocking (this sprint) ⚑
 
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
-| M1 | Raise test coverage toward 80% | Add unit/integration tests to meet the configured v8 thresholds (lines/functions/branches/statements). | DONE | **Completed 2026-11-28:** 180 tests / 20 files; coverage lines 81.97 / branches 82.18 / functions 86.71 / statements 81.97 — all pass. Added 13 test files; excluded type-only/barrel files in vitest.config. |
-| M2 | CI coverage gate | Run `npm run test:coverage` in CI so coverage regressions fail the build. | DONE | **Completed 2026-11-28:** added a "Coverage gate" step to `validate.yml` (`npm run test:coverage`); thresholds live in `vitest.config.ts` (single source). Husky pre-commit runs the same gate locally. |
-| M3 | Security: remediate npm audit ⚑ | Address the reported dependency vulnerabilities (1 high, 3 critical, 6 moderate) via safe upgrades. | DONE | **Completed 2026-11-28:** `npm audit fix --force` (vitest 5) → **0 vulnerabilities**; residual dev-only; documented in `docs/dev/SECURITY.md`. |
-| M4 | CODE-STANDARDS.md | Formal coding conventions (naming, file org, TS patterns, imports, error handling). | DONE | **Completed 2026-11-28:** `docs/CODE-STANDARDS.md`. |
-| M5 | sync-engine-spec.md | Detailed sync engine spec (syncToTarget, merge, transform, errors). | DONE | **Completed 2026-11-28:** split & co-located as `src/core/sync/sync-engine.md` + `src/core/transform/transform-pipeline.md`. |
-| M6 | Config schema `version` + migration | Add `version` to config; validate/handle version upgrades. | TODO | Enables future migrations (ROADMAP F7). |
+| M1 | Config schema `version` + migration ⚑ | Add `version` to `Config` (`types/config.ts`) + `createDefaultConfig`; validate it in `schema.ts` (reject unknown/unsupported versions with a structured error); define the upgrade/migration path for future versions. Carried from v0.8 `M6` / v0.6 `F7`. | TODO | No `version` field exists today. Migration notes currently live in `CHANGELOG.md` (no standalone `MIGRATION.md`). |
+| M2 | Resolve scaffolding modules ⚑ | Decide the fate of the four unused scaffolding modules — **wire, keep, or delete** — so the surface is honest: `core/sync/merger.ts`, `core/sync/manifest.ts`, `utils/fs/atomic.ts`, `utils/fs/operations.ts`. Carried from audit "The Bad" / v0.6 `AD15`, `TD7`. | TODO | Engine uses raw `fs` + inline merge. `manifest.ts` is a leftover of the removed incremental feature (v0.8 `T4`). Leaning: delete `manifest.ts`; decide `merger`/`atomic`/`operations`. |
+| M3 | Performance benchmarks | Add a small benchmark (e.g. `vitest bench` or a script) over a representative agent/skill set; record a baseline; guard against regressions. Carried from ROADMAP (production hardening). | TODO | No benchmarks exist. |
+| M4 | Security & dependency audit refresh ⚑ | Re-run `npm audit`; confirm **0 vulnerabilities**; refresh `docs/dev/SECURITY.md`; verify the `overrides` TS7 peer workaround still holds. Carried from v0.8 `M3` (was 0 vulns) + ROADMAP. | TODO | Last state: 0 vulnerabilities (Vitest 5). Re-verify before release. |
+| M5 | Release checklist (0.9.0) ⚑ | Release pass: bump `version` to `0.9.0`, finalize `CHANGELOG.md` (`[0.9.0]` dated), update `docs/dev/release.md` if needed, tag + GitHub release, bump the self-dependency pin (see S4). | TODO | User drives publish/push; agent prepares code + docs. |
 
 ## 2. Should — High-value DX
 
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
-| S1 | Shell completions | Add bash/zsh/fish completion scripts + install guidance. | TODO | ROADMAP F8. |
-| S2 | ~~Extend `--incremental`~~ | N/A — the `incremental` feature was removed in v0.8.0 (superseded by the conflict policy). | N/A | Removed in `feat(sync): conflict warn=no-wipe, remove incremental`. |
-| S3 | `--check` alias for `doctor` | Add an alias so `agentic-toolbox --check` maps to `doctor`. | DONE | **Completed 2026-11-28:** `alias?: string` on SubcommandDefinition; doctor alias `check`; `--check`/`check`/`doctor` route to doctor (normalized). |
-| S4 | Watch mode (`--watch`) | Re-sync on file changes. | TODO | ROADMAP F6. |
-| PK6 | Avoid duplicating agents/skills content in dist | Currently `copyAssets` copies `agents/`+`skills/` into BOTH `dist/esm` and `dist/cjs` (Markdown duplicated). Copy once to `dist/agents` + `dist/skills` and have `getToolkitDir()` resolve one level up (`..`) from the build dir. Safe for npm-dep usage (relative to module dir). | DONE | **Completed 2026-11-28:** assets copied once to `dist/{agents,skills}`; `getToolkitDir()` resolves `dist` for esm/cjs. Verified: 0 `.md` under esm/cjs, 22 at dist root. |
+| S1 | Shell completions | Add bash/zsh/fish completion scripts + install guidance (commands, flags, subcommands). Carried from v0.8 `S1` / v0.6 `F8`. | TODO | Not started. |
+| S2 | Watch mode (`--watch`) | Re-sync on file changes (debounced). Carried from v0.8 `S4` / v0.6 `F6`. | TODO | Low priority; needs a file-watch dep or `fs.watch`. |
+| S3 | Per-file coverage ratchet | Ratchet the per-file floor from **60% → 70% → 80%** (global stays 80%); raise the currently-low files (`utils/errors/messages`, `cli/commands/{init,diff,sync}`, `core/transform/parser`, `utils/fs/atomic`). Carried from audit "The Bad" + v0.8 `T6`. | TODO | `vitest.config.ts` `thresholds['src/**']` = 60 today. |
+| S4 | Bump self-dependency pin (AD12) | Bump devDep `agentic-toolbox` from `0.7.0` → `0.8.0` (now published); keep the bootstrapping loop healthy. Carried from v0.6 `AD12`. | TODO | `package.json` devDep is `0.7.0`; current release is `0.8.0`. |
+| S5 | Programmatic / `--stdout` API | Small parse→strip→emit API (and/or `--stdout`) so the package `exports` entry is useful without disk writes. Confirm the surface. Carried from v0.6 `F11` (open question B-4). | TODO | Open design question; scope to confirm with user. |
 
-## 3. Documentation (discovered during the sprint)
-
-| # | Item | Description | Status | Notes |
-| --- | --- | --- | --- | --- |
-| D17 | Document `npm run toolbox -- <cmd>` flag caveat | The `toolbox` npm script needs a `--` separator before flags (e.g. `npm run toolbox -- init --force --targets opencode`); without it npm consumes `--force`/mangles `--targets`. Add a note to README (Commands/Installation). | DONE | **Completed 2026-11-28:** README documents the scripts + `--` caveat; added `toolbox:init`/`toolbox:init:force`/`toolbox:sync` scripts (routing via `npm run toolbox -- …`). |
-| D18 | Add SKILL.md for the `git-release` skill | `skills/git-release/` is empty (no `SKILL.md`), yet it's listed in `skills/index.ts` and `SKILL.md.sample`. Add a real `skills/git-release/SKILL.md` (and update the inventory if the name changes). | DONE | **Completed 2026-11-28:** added `skills/git-release/SKILL.md`. |
-
-## 4. v0.8.0 feature work (this sprint)
+## 3. Technical Debt & Code Quality
 
 | # | Item | Description | Status | Notes |
 | --- | --- | --- | --- | --- |
-| T1 | OOP target system | Abstract `BaseTarget` + `OpenCode`/`Claude`/`Agents` subclasses; per-target `includeFields` whitelist (drop unknown). | DONE | `targets/{base-target,opencode,claude,agents,config}`; registry `getTarget()`. |
-| T2 | Per-feature folders | `core/config`, `core/transform`, `core/sync` decomposed into per-file folders + barrels. | DONE | Behavior unchanged; tests colocated. |
-| T3 | Conflict policy ⚑ | `sync.conflict` enum (`overwrite`/`warn`(default)/`backup`) + `--conflict` + `init` radio; per agent/skill. `warn` implies no-wipe. | DONE | Backup inside target (`.bak-<ts>`), preserved across cleanup. |
-| T4 | Remove `incremental` | Drop `--incremental`/`sync.incremental` (superseded by conflict). Manifest left as scaffolding. | DONE | Removed from config/types/flags/schema/routing/tests. |
-| T5 | Non-interactive `init` | Prompt only for missing required info (targets); `--targets`/`--agents`/`--skills`/`--conflict` → fully non-interactive. | DONE | Honors all CLI args. |
-| T6 | Per-file coverage floor | Per-file threshold 60% (ratchet) on top of global 80%; type-only + barrels excluded. | DONE | `vitest.config.ts`. |
-| T7 | E2E tests | `init`/`sync` e2e suites (arg permutations × prompt shown/skipped; on-disk inspection). | DONE | `init.e2e.test.ts`, `sync.e2e.test.ts`. |
+| TD1 | Async execution for large asset blocks | `AGENTS.md` backlog: parallelize/stream large copy blocks instead of sequential `for…of`. | TODO | Perf/robustness; pairs with M3. |
+| TD2 | Low-coverage branch ratchet | Specific sub-80% branches: `init`/`diff`/`sync` command branches, `parser` edge cases, `utils/errors/messages`. | TODO | Overlaps S3; track concrete files here. |
+| TD3 | Error-pattern consistency (CR8) | Confirm no residual raw-string/`console.*` throw paths remain after the E3/E4/CLI6 work. | TODO | Mostly resolved in v0.6; verify-only. |
 
-## 5. Deferred (post-1.0 backlog — not this sprint)
+## 4. Documentation (keep in sync)
+
+| # | Item | Description | Status | Notes |
+| --- | --- | --- | --- | --- |
+| D1 | Refresh audit findings | Update `docs/trackers/audit-findings.md` to v0.9 reality (remove `incremental`/`engine-internal` refs; per-file floor 60%; scaffolding status). | TODO | Audit still references removed `incremental` + old module names. |
+| D2 | CHANGELOG discipline | Maintain `[Unreleased]` → `[0.9.0]` (and onward); keep "Migration Notes (pre-1.0)" accurate (add `version` once M1 lands). | TODO | `[Unreleased]` added at sprint start. |
+| D3 | `docs/index.md` sync | Keep the master index in sync as trackers/docs change (archive links, new files). | TODO | Ongoing. |
+
+## 5. Deferred (later backlog — NOT this sprint)
 
 | # | Item | Notes |
 | --- | --- | --- |
-| F2 | Plugin system (design) | Custom transformers/validators/targets. |
-| F3 | Additional targets (Cursor, etc.) | After "add a target" recipe is exercised. |
-| F4 | Remote configuration | Fetch defs from a registry. |
-| F5 | Web UI / dashboard | Local management UI. |
+| F1 | Plugin system (design) | Custom transformers/validators/targets via plugin API. |
+| F2 | Additional targets | Cursor, Windsurf, Zed, VS Code extensions — after the "add a target" recipe is exercised. |
+| F3 | Remote configuration | Fetch agent/skill definitions from a remote registry. |
+| F4 | Web UI / dashboard | Optional local management UI. |
 
 ---
 
-## Sprint History
-| Version | Theme | Status |
-| --- | --- | --- |
-| v0.6.0 | CLI Architecture & Core Hardening | DONE (see `docs/trackers/TRACKER-v0.6.md`) |
-| v0.7.0 | DX & Release Hardening | DONE |
-| v0.8.0 | Selective Sync, Conflict Policy & OOP Targets | IN PROGRESS |
+## 6. Architecture Decisions Log (carried forward + new)
+| # | Decision | Chosen | Date |
+| --- | --- | --- | --- |
+| AD1 | Modular architecture | `types` → `utils` → `core` → `cli`, one-directional imports | 2026-10-25 |
+| AD4 | YAML parser | `yaml` package (not regex) for frontmatter | 2026-10-25 |
+| AD7 | Bootstrapping | Package depends on an older published copy of itself as a devDependency | 2026-10-25 |
+| AD9 | Manual release flow | Version bump → PR → merge → stage → manual `npm promote` | 2026-10-25 |
+| AD12 | Self-dependency bump cadence | Keep the self-pin; bump every few minors / each major (see S4) | 2026-11-28 |
+| AD15 | Scaffolding modules | Originally "keep & mark planned" — **re-opened for v0.9** (see M2: wire/keep/delete) | 2026-11-28 |
+| AD18 | OOP target system | Abstract `BaseTarget` + per-target subclasses; `includeFields` whitelist (drop unknown) | 2026-11-29 |
+| AD19 | Conflict policy over incremental | `sync.conflict` (`overwrite`/`warn`/`backup`) replaces `--incremental`; `warn` = no-wipe | 2026-11-29 |
+| AD20 | Per-file coverage floor | Global 80% + per-file floor (60% at v0.8, ratchet up) | 2026-11-29 |
 
 ---
-*Completed v0.6 work: [`docs/trackers/TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md). Release history: [CHANGELOG.md](../CHANGELOG.md).*
+
+## 7. Sprint History
+| Version | Theme | Status | Notes |
+| --- | --- | --- | --- |
+| v0.6.0 | CLI Architecture & Core Hardening | DONE | [`TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md) |
+| v0.7.0 | DX & Release Hardening | DONE | Folded into the v0.8 tracker |
+| v0.8.0 | Selective Sync, Conflict Policy & OOP Targets | DONE (published) | [`TRACKER-v0.8.md`](./trackers/TRACKER-v0.8.md) |
+| v0.9.0 | Production Hardening & Release Readiness | IN PROGRESS | This tracker |
+
+---
+*Prior sprints: [`TRACKER-v0.8.md`](./trackers/TRACKER-v0.8.md) · [`TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md). Release history: [`CHANGELOG.md`](../CHANGELOG.md).*
