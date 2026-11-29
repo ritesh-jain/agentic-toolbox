@@ -30,9 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
-
       - name: Format check
         run: npm run format:check
 
@@ -49,3 +46,23 @@ jobs:
       - name: Coverage gate
         # Fails the job if coverage is below the thresholds in vitest.config.ts
         run: npm run test:coverage
+
+  lint:
+    # Dedicated, required "Lint" check — reports only (no --fix); fails the PR.
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (no fix)
+        run: npm run lint
