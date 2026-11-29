@@ -1,12 +1,12 @@
 // Base class for platform targets. Subclasses declare metadata + a whitelist of
 // fields the platform supports; the base implements the transform (keep only
 // includeFields, drop everything else). Empty includeFields = passthrough.
-import type { Target } from '@/types/index.js';
+import type { Target } from '@types';
 import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '@/core/transform/parser/parser.js';
+} from '../../transform/parser/parser';
 
 export abstract class BaseTarget {
   abstract readonly name: Target;

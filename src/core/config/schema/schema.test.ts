@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
-import { validateConfig, createDefaultConfig, migrateConfig, CURRENT_CONFIG_VERSION } from '@/core/config/schema/schema.js';
-import type { Config } from '@/types/index.js';
+import { validateConfig, createDefaultConfig, migrateConfig, CURRENT_CONFIG_VERSION } from './schema';
+import type { Config } from '@types';
 
 describe('validateConfig (schema.ts)', () => {
   it('accepts a fully valid config', () => {

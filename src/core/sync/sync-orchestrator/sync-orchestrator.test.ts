@@ -8,14 +8,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
 import {
   getManifestPath,
   hasFileChanged,
   updateManifestForSync,
   createManifest,
-} from '@/core/sync/index.js';
+} from '../index';
 
 /** Minimal config that targets only the standard `.agents` output. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {

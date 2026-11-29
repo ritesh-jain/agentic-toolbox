@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { printHelp } from './print-help.js';
+import { printHelp } from './print-help';
 
 describe('printHelp', () => {
   it('prints global help without throwing', () => {

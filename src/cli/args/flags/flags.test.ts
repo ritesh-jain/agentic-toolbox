@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { flags } from './flags.js';
+import { flags } from './flags';
 
 describe('flags', () => {
   it('defines the expected flag names', () => {

@@ -16,9 +16,9 @@ import {
   FILE_EXTENSION,
   type ConflictMode,
   type Target,
-} from '@/types/index.js';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
-import { sanitizePath } from '@/utils/fs/sanitization.js';
+} from '@types';
+import { getParentProjectRoot, getToolkitDir } from '@utils';
+import { sanitizePath } from '@utils';
 import {
   exists,
   readDirectory,
@@ -27,20 +27,20 @@ import {
   removeDirectory,
   copyPath,
   readFile,
-} from '@/utils/fs/operations.js';
-import { writeFileAtomic } from '@/utils/fs/atomic.js';
-import { createSelector, type Selector } from '../selection/selection.js';
-import { getTarget } from '../targets/index.js';
-import type { BaseTarget } from '../targets/base-target.js';
-import { decideConflict } from '../conflict.js';
-import { mergeAgents, mergeSkills, type MergeContext, type MergeResult } from '../merger/merger.js';
+} from '@utils';
+import { writeFileAtomic } from '@utils';
+import { createSelector, type Selector } from '../selection/selection';
+import { getTarget } from '../targets/index';
+import type { BaseTarget } from '../targets/base-target';
+import { decideConflict } from '../conflict';
+import { mergeAgents, mergeSkills, type MergeContext, type MergeResult } from '../merger/merger';
 import {
   loadManifest,
   saveManifest,
   createManifest,
   updateManifestForSync,
-} from '../manifest/manifest.js';
-import { log, logger } from '@/utils/logging/index.js';
+} from '../manifest/manifest';
+import { log, logger } from '@utils';
 
 interface SyncContext {
   targetDir: string;

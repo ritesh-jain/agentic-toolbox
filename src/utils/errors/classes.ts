@@ -1,5 +1,5 @@
 // Structured error classes
-import { ERROR_CODES, ErrorCode, ErrorContext } from '@/types/index.js';
+import { ERROR_CODES, ErrorCode, ErrorContext } from '@types';
 
 export class AgenticToolboxError extends Error {
   public readonly code: ErrorCode;

@@ -16,7 +16,7 @@ describe('index entry point', () => {
       .spyOn(process, 'exit')
       .mockImplementation((() => undefined) as unknown as (code?: number) => never);
 
-    const mod = await import('./index.js');
+    const mod = await import('./index');
     expect(mod).toBeDefined();
 
     // Allow the queued main() microtask to run to completion.

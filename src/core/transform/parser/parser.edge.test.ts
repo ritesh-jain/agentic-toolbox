@@ -1,7 +1,7 @@
 // Edge-case branches for the frontmatter parser.
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatter, parseFrontmatterDocument, extractFrontmatterDelimiters, stringifyFrontmatter } from './parser.js';
-import { ParseError } from '@/utils/errors/classes.js';
+import { parseFrontmatter, parseFrontmatterDocument, extractFrontmatterDelimiters, stringifyFrontmatter } from './parser';
+import { ParseError } from '@utils';
 
 describe('parser edge cases', () => {
   it('no frontmatter', () => expect(parseFrontmatter('plain').hasFrontmatter).toBe(false));

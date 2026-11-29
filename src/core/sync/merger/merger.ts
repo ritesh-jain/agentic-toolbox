@@ -5,11 +5,11 @@
 // (opencode/claude) keep their inline transform loop in sync-target because a
 // plain copy would drop the transform.
 import path from 'path';
-import { FILE_EXTENSION, type ConflictMode } from '@/types/index.js';
-import type { Selector } from '../selection/selection.js';
-import { copyFile, copyPath, exists, readDirectory, isDirectory, ensureDirectory } from '@/utils/fs/operations.js';
-import { decideConflict } from '../conflict.js';
-import { log, logger } from '@/utils/logging/index.js';
+import { FILE_EXTENSION, type ConflictMode } from '@types';
+import type { Selector } from '../selection/selection';
+import { copyFile, copyPath, exists, readDirectory, isDirectory, ensureDirectory } from '@utils';
+import { decideConflict } from '../conflict';
+import { log, logger } from '@utils';
 
 export interface MergeResult {
   overwritten: string[];

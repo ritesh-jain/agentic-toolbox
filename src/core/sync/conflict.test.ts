@@ -6,8 +6,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { decideConflict } from '@/core/sync/index.js';
-import { logger } from '@/utils/logging/index.js';
+import { decideConflict } from './index';
+import { logger } from '@utils';
 
 let tempDir: string;
 

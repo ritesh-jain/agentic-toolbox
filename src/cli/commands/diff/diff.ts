@@ -1,12 +1,12 @@
-import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@/types/index.js';
-import { loadConfig } from '@/core/config/index.js';
-import { getTargetConfig } from '@/core/sync/targets/index.js';
-import { transformAgentContent } from '@/core/transform/index.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@types';
+import { loadConfig } from '@core';
+import { getTargetConfig } from '@core';
+import { transformAgentContent } from '@core';
+import { logger } from '@utils';
+import { getPackageVersion } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
+import { getParentProjectRoot, getToolkitDir } from '@utils';
 
 export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
   if (args.verbose) {

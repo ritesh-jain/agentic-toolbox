@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { doctorCommand } from './doctor.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { CliArgs } from '@/types/index.js';
+import { doctorCommand } from './doctor';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { CliArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

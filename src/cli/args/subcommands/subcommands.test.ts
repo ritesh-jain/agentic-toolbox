@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { subcommands } from './subcommands.js';
+import { subcommands } from './subcommands';
 
 describe('subcommands', () => {
   it('defines the expected command names', () => {

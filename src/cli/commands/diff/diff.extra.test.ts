@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { diffCommand } from './diff.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { DiffArgs } from '@/types/index.js';
+import { diffCommand } from './diff';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { DiffArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

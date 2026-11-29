@@ -8,7 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
-import type { SyncManifest, FileManifestEntry, Target } from '@/types/index.js';
+import type { SyncManifest, FileManifestEntry, Target } from '@types';
 
 /** Compute the manifest file path for a target inside the manifest directory. */
 export function getManifestPath(manifestDir: string, target: Target): string {

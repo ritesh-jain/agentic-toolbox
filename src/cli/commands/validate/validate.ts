@@ -1,10 +1,10 @@
-import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@/types/index.js';
-import { loadConfig, validateConfig } from '@/core/config/index.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@types';
+import { loadConfig, validateConfig } from '@core';
+import { logger } from '@utils';
+import { getPackageVersion } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
+import { getParentProjectRoot, getToolkitDir } from '@utils';
 
 export async function validateCommand(args: ValidateArgs): Promise<CommandResult> {
   if (args.verbose) {

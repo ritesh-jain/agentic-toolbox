@@ -3,13 +3,13 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { writeFileAtomic } from '@/utils/fs/atomic.js';
+import { writeFileAtomic } from './atomic';
 import {
   getToolkitDir,
   getPackageVersion,
   getConfigPath,
   resolveTargetDir,
-} from '@/utils/fs/paths.js';
+} from './paths';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];

@@ -10,9 +10,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
-import { getToolkitDir } from '@/utils/fs/paths.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
+import { getToolkitDir } from '@utils';
 
 /** Minimal config; override per-test via the partial. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {

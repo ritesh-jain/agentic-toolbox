@@ -1,6 +1,6 @@
 // Type-surface smoke test for levels.ts (pure types; no runtime logic).
 import { describe, it, expect } from 'vitest';
-import type { LogLevel, LoggerOptions, Logger } from './levels.js';
+import type { LogLevel, LoggerOptions, Logger } from './levels';
 
 describe('logging levels (types)', () => {
   it('enumerates the LogLevel values', () => {

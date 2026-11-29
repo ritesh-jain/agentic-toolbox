@@ -1,9 +1,9 @@
 // Per-file conflict policy — the single source of truth for what happens when a
 // destination already exists. Shared by the transform write path (sync-target)
 // and the copy/merge path (merger) so the rule lives in exactly one place.
-import type { ConflictMode } from '@/types/index.js';
-import { exists } from '@/utils/fs/operations.js';
-import { logger } from '@/utils/logging/index.js';
+import type { ConflictMode } from '@types';
+import { exists } from '@utils';
+import { logger } from '@utils';
 
 /** What to do with a destination after applying the conflict policy. */
 export type ConflictDecision = 'write' | 'skip';

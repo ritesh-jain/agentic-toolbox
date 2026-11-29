@@ -1,5 +1,5 @@
-import type { Target } from '@/types/index.js';
-import { BaseTarget } from '../base-target.js';
+import type { Target } from '@types';
+import { BaseTarget } from '../base-target';
 
 export class OpenCodeTarget extends BaseTarget {
   readonly name: Target = 'opencode';

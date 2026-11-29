@@ -1,4 +1,4 @@
 // Core domain barrel
-export * from './sync/index.js';
-export * from './transform/index.js';
-export * from './config/index.js';
+export * from './sync/index';
+export * from './transform/index';
+export * from './config/index';

@@ -1,6 +1,6 @@
 // Config schema validation (using Zod-like validation without external dependency)
-import { Config, Target, ValidationErrorDetail } from '@/types/index.js';
-import { getTargetNames } from '@/core/sync/targets/index.js';
+import { Config, Target, ValidationErrorDetail } from '@types';
+import { getTargetNames } from '../../sync/targets/index';
 
 export interface ValidationResult {
   valid: boolean;

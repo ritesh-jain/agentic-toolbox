@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { runCli } from '@/cli/run-cli.js';
-import type { CommandResult } from '@/types/index.js';
+import { runCli } from './run-cli';
+import type { CommandResult } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

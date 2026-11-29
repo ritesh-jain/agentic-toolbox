@@ -2,17 +2,17 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { getTargetConfig, getTargetNames } from '@/core/sync/index.js';
-import { getStripFields } from '@/types/index.js';
-import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '@/core/sync/index.js';
+import { getTargetConfig, getTargetNames } from '../index';
+import { getStripFields } from '@types';
+import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
 import {
   createManifest,
   createFileEntry,
   computeFileHash,
   hasFileChanged,
   updateManifestForSync,
-} from '@/core/sync/index.js';
-import type { ConflictMode, Target } from '@/types/index.js';
+} from '../index';
+import type { ConflictMode, Target } from '@types';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];

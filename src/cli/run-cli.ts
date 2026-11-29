@@ -1,10 +1,10 @@
 // Main CLI entry point
-import { parseArgs } from './args/index.js';
-import { printHelp } from './help/print-help/print-help.js';
-import { subcommands } from './args/subcommands/subcommands.js';
-import { getPackageVersion } from '@/utils/fs/index.js';
-import { logger, generateRunId } from '@/utils/logging/index.js';
-import { CommandResult } from '@/types/index.js';
+import { parseArgs } from './args/index';
+import { printHelp } from './help/print-help/print-help';
+import { subcommands } from './args/subcommands/subcommands';
+import { getPackageVersion } from '@utils';
+import { logger, generateRunId } from '@utils';
+import { CommandResult } from '@types';
 
 export async function runCli(argv: string[]): Promise<CommandResult> {
   // Assign a random run/correlation id for this invocation (surfaced in JSON output).

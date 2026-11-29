@@ -1,12 +1,12 @@
 // Config loader
 import * as fs from 'fs';
 import * as path from 'path';
-import { Config, LoadedConfig, Target, validateTargets } from '@/types/index.js';
-import { DEFAULT_CONFIG_NAME, sanitizeConfigPath } from '@/utils/fs/index.js';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
-import { discoverConfig } from '../discovery/discovery.js';
-import { validateConfig } from '../schema/schema.js';
-import { ConfigError, ConfigErrorCode } from '@/utils/errors/classes.js';
+import { Config, LoadedConfig, Target, validateTargets } from '@types';
+import { DEFAULT_CONFIG_NAME, sanitizeConfigPath } from '@utils';
+import { getParentProjectRoot, getToolkitDir } from '@utils';
+import { discoverConfig } from '../discovery/discovery';
+import { validateConfig } from '../schema/schema';
+import { ConfigError, ConfigErrorCode } from '@utils';
 
 export function loadConfig(customConfigPath?: string): LoadedConfig {
   const parentProjectRoot = getParentProjectRoot();

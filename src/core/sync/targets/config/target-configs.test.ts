@@ -5,8 +5,8 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/config/target-configs.js';
-import { getTargetDefinition, TARGET_DEFINITIONS } from '@/types/index.js';
+} from './target-configs';
+import { getTargetDefinition, TARGET_DEFINITIONS } from '@types';
 
 describe('target-configs.ts', () => {
   it('TARGET_CONFIGS mirrors TARGET_DEFINITIONS', () => {

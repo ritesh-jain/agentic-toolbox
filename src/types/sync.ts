@@ -1,5 +1,5 @@
 // Sync types
-import type { LoadedConfig, Target } from './config.js';
+import type { LoadedConfig, Target } from './config';
 
 export interface SyncOptions {
   config: LoadedConfig;
@@ -16,7 +16,7 @@ export interface SyncResult {
   filesSynced?: string[];
 }
 
-export type { TargetConfig } from './targets.js';
+export type { TargetConfig } from './targets';
 
 export interface SyncManifest {
   version: number;

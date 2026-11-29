@@ -30,9 +30,9 @@ vi.mock('@inquirer/prompts', () => ({
   select: selectMock,
 }));
 
-import { initCommand } from './init.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { CliArgs } from '@/types/index.js';
+import { initCommand } from './init';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { CliArgs } from '@types';
 
 /** Shape of the persisted config we care about for assertions. */
 interface WrittenConfig {

@@ -1,6 +1,6 @@
 // Transform barrel
-export * from './parser/parser.js';
-export * from './stripper/stripper.js';
-export * from './reassembler/reassembler.js';
-export * from './pipeline/pipeline.js';
-export * from './transform-agent/transform-agent.js';
+export * from './parser/parser';
+export * from './stripper/stripper';
+export * from './reassembler/reassembler';
+export * from './pipeline/pipeline';
+export * from './transform-agent/transform-agent';

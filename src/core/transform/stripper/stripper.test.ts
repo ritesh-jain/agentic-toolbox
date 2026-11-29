@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
-import { stripFields } from '@/core/transform/stripper/stripper.js';
-import type { FrontmatterData } from '@/types/index.js';
+import { stripFields } from './stripper';
+import type { FrontmatterData } from '@types';
 
 describe('stripFields (stripper.ts)', () => {
   it('removes the listed fields and keeps the rest', () => {

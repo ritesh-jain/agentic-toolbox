@@ -15,9 +15,9 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { Writable } from 'stream';
-import { syncCommand } from '@/cli/commands/sync/sync.js';
-import { logger } from '@/utils/logging/index.js';
-import type { Config, SyncArgs } from '@/types/index.js';
+import { syncCommand } from './sync';
+import { logger } from '@utils';
+import type { Config, SyncArgs } from '@types';
 
 const CONFIG_NAME = 'agentic-toolbox.json';
 

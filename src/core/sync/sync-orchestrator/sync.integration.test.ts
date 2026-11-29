@@ -4,9 +4,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTargets } from '@/core/sync/index.js';
-import { getToolkitDir } from '@/utils/fs/paths.js';
+import type { LoadedConfig } from '@types';
+import { syncToTargets } from '../index';
+import { getToolkitDir } from '@utils';
 
 /** Minimal config that targets only the standard `.agents` output. */
 function makeConfig(): LoadedConfig {

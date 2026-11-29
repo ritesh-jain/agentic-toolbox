@@ -9,7 +9,7 @@ import {
   getToolkitDir,
   getConfigPath,
   resolveTargetDir,
-} from './paths.js';
+} from './paths';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];

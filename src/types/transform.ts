@@ -1,5 +1,5 @@
 // Transform types
-import type { Target } from './config.js';
+import type { Target } from './config';
 
 export interface StripFields {
   opencode: string[];

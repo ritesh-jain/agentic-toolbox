@@ -1,4 +1,4 @@
 // Config barrel
-export * from './loader/loader.js';
-export * from './schema/schema.js';
-export * from './discovery/discovery.js';
+export * from './loader/loader';
+export * from './schema/schema';
+export * from './discovery/discovery';

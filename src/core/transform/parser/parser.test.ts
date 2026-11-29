@@ -7,9 +7,9 @@ import {
   extractFrontmatterDelimiters,
   parseFrontmatterDocument,
   stringifyDocument,
-} from './parser.js';
-import { ParseError } from '@/utils/errors/classes.js';
-import type { FrontmatterData } from '@/types/index.js';
+} from './parser';
+import { ParseError } from '@utils';
+import type { FrontmatterData } from '@types';
 
 describe('parseFrontmatter', () => {
   it('parses valid frontmatter + trims body', () => {

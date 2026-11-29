@@ -24,15 +24,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
 
 // Mutable holder read by the mocked getToolkitDir(). Declared via vi.hoisted so
 // it exists before the hoisted vi.mock factory runs.
 const toolkitState = vi.hoisted(() => ({ dir: '' }));
 
-vi.mock('@/utils/fs/paths.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/utils/fs/paths.js')>();
+vi.mock('@utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils')>();
   return {
     ...actual,
     getToolkitDir: () => toolkitState.dir,

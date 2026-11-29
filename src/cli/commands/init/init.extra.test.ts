@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { initCommand } from './init.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { InitArgs } from '@/types/index.js';
+import { initCommand } from './init';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { InitArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

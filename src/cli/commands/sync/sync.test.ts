@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { syncCommand } from './sync.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { SyncArgs } from '@/types/index.js';
+import { syncCommand } from './sync';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { SyncArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

@@ -9,8 +9,8 @@ import {
   FsError,
   CliError,
   ValidationError,
-} from './classes.js';
-import { ERROR_CODES } from '@/types/index.js';
+} from './classes';
+import { ERROR_CODES } from '@types';
 
 describe('AgenticToolboxError', () => {
   it('is an Error with the message from the context', () => {

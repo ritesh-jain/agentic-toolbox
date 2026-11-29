@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as path from 'path';
 
-import { sanitizePath, sanitizeConfigPath } from './sanitization.js';
-import { ValidationError } from '@/utils/errors/index.js';
+import { sanitizePath, sanitizeConfigPath } from './sanitization';
+import { ValidationError } from '../errors/index';
 
 const ROOT = path.resolve('/project');
 

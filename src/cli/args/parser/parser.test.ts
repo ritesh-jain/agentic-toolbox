@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '@/cli/args/parser/parser.js';
+import { parseArgs } from './parser';
 import {
   getFlagStrategy,
   booleanStrategy,
   stringStrategy,
   stringArrayStrategy,
-} from '@/cli/args/strategies/strategies.js';
-import { subcommands } from '@/cli/args/subcommands/subcommands.js';
-import type { FlagDefinition } from '@/types/index.js';
+} from '../strategies/strategies';
+import { subcommands } from '../subcommands/subcommands';
+import type { FlagDefinition } from '@types';
 
 describe('parseArgs', () => {
   it('parses a command name', () => {

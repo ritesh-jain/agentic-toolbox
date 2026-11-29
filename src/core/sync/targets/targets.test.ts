@@ -7,14 +7,14 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/config/target-configs.js';
+} from './config/target-configs';
 import {
   getStripFields,
   isValidTarget,
   validateTarget,
   validateTargets,
-} from '@/types/targets.js';
-import type { Target } from '@/types/index.js';
+} from '@types';
+import type { Target } from '@types';
 
 describe('getTargetConfig', () => {
   it('returns the config for each known target', () => {

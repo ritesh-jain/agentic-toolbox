@@ -1,12 +1,12 @@
 // Init command implementation
-import { CliArgs, CommandResult, Target, ConflictMode } from '@/types/index.js';
-import { createDefaultConfig } from '@/core/config/schema/schema.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { CliArgs, CommandResult, Target, ConflictMode } from '@types';
+import { createDefaultConfig } from '@core';
+import { logger } from '@utils';
+import { getPackageVersion } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import { TARGET_OPTIONS } from '@/types/index.js';
+import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@utils';
+import { TARGET_OPTIONS } from '@types';
 import { AGENT_OPTIONS } from '@agents';
 import { SKILL_OPTIONS } from '@skills';
 

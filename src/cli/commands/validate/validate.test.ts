@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { validateCommand } from './validate.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import { ConfigError, ConfigErrorCode } from '@/utils/errors/classes.js';
-import type { ValidateArgs } from '@/types/index.js';
+import { validateCommand } from './validate';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import { ConfigError, ConfigErrorCode } from '@utils';
+import type { ValidateArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;

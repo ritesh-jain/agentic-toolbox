@@ -1,5 +1,5 @@
 // Target definitions — single source of truth for target platforms
-import type { Target } from './config.js';
+import type { Target } from './config';
 
 export interface TargetDefinition {
   name: Target;

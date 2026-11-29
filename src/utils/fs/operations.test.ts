@@ -14,7 +14,7 @@ import {
   stat,
   isDirectory,
   isFile,
-} from './operations.js';
+} from './operations';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];

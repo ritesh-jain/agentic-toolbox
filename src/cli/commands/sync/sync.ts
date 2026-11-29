@@ -1,8 +1,8 @@
-import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@/types/index.js';
-import { loadConfig } from '@/core/config/index.js';
-import { syncToTargets } from '@/core/sync/index.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@types';
+import { loadConfig } from '@core';
+import { syncToTargets } from '@core';
+import { logger } from '@utils';
+import { getPackageVersion } from '@utils';
 
 export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
   // Configure logger

@@ -1,7 +1,7 @@
 // Flag parsing strategies - implements the Strategy pattern for FlagDefinition types
-import { FlagDefinition, FlagStrategy, FlagParseResult } from '@/types/index.js';
-import { CliError, CliErrorCode } from '@/utils/errors/classes.js';
-import { MESSAGES } from '@/utils/errors/messages.js';
+import { FlagDefinition, FlagStrategy, FlagParseResult } from '@types';
+import { CliError, CliErrorCode } from '@utils';
+import { MESSAGES } from '@utils';
 
 export const booleanStrategy: FlagStrategy = {
   parse(

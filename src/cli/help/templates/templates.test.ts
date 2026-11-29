@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { generateGlobalHelp, generateCommandHelp } from './templates.js';
+import { generateGlobalHelp, generateCommandHelp } from './templates';
 
 describe('generateGlobalHelp', () => {
   it('contains the key sections', () => {

@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { initCommand } from './init.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { InitArgs } from '@/types/index.js';
+import { initCommand } from './init';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { InitArgs } from '@types';
 
 const promptState = vi.hoisted(() => ({ mode: 'targets' as 'targets' | 'agents' | 'cancel' }));
 vi.mock('@inquirer/prompts', () => ({

@@ -6,7 +6,10 @@ export default defineConfig({
     alias: [
       { find: '@agents', replacement: fileURLToPath(new URL('./agents/index.ts', import.meta.url)) },
       { find: '@skills', replacement: fileURLToPath(new URL('./skills/index.ts', import.meta.url)) },
-      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+      { find: '@types', replacement: fileURLToPath(new URL('./src/types/index.ts', import.meta.url)) },
+      { find: '@core', replacement: fileURLToPath(new URL('./src/core/index.ts', import.meta.url)) },
+      { find: '@utils', replacement: fileURLToPath(new URL('./src/utils/index.ts', import.meta.url)) },
+      { find: '@cli', replacement: fileURLToPath(new URL('./src/cli/index.ts', import.meta.url)) },
     ],
   },
   test: {

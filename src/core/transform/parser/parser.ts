@@ -1,9 +1,9 @@
 // YAML frontmatter parser using yaml package
 import { parse, parseDocument, stringify } from 'yaml';
 import type { Document } from 'yaml';
-import { ParseError, ParseErrorCode } from '@/utils/errors/classes.js';
+import { ParseError, ParseErrorCode } from '@utils';
 
-import type { FrontmatterData, ParsedContent } from '@/types/index.js';
+import type { FrontmatterData, ParsedContent } from '@types';
 
 const FRONTMATTER_REGEX = /^(---\n)([\s\S]*?)(\n---)/;
 

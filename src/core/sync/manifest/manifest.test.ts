@@ -12,8 +12,8 @@ import {
   createFileEntry,
   hasFileChanged,
   updateManifestForSync,
-} from '@/core/sync/index.js';
-import type { SyncManifest } from '@/types/index.js';
+} from '../index';
+import type { SyncManifest } from '@types';
 
 let targetDir: string;
 

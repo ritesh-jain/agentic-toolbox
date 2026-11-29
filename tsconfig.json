@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "lib": ["ES2022"],
     "rootDir": ".",
     "noEmit": true,
@@ -17,15 +17,12 @@
     "isolatedModules": true,
     "types": ["node"],
     "paths": {
-      "@/*": ["./src/*"],
-      "@/types/*": ["./src/types/*"],
-      "@/core/*": ["./src/core/*"],
-      "@/utils/*": ["./src/utils/*"],
-      "@/cli/*": ["./src/cli/*"],
+      "@types": ["./src/types/index.ts"],
+      "@core": ["./src/core/index.ts"],
+      "@utils": ["./src/utils/index.ts"],
+      "@cli": ["./src/cli/index.ts"],
       "@agents": ["./agents/index.ts"],
-      "@agents/*": ["./agents/*"],
-      "@skills": ["./skills/index.ts"],
-      "@skills/*": ["./skills/*"]
+      "@skills": ["./skills/index.ts"]
     }
   },
   "include": ["src/**/*", "agents/**/*.ts", "skills/**/*.ts", "vite.config.ts"],

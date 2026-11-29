@@ -1,11 +1,11 @@
 // Doctor command — read-only pre-flight report of target directories vs tool-managed files
-import { CliArgs, CommandResult, validateTargets, FILE_EXTENSION, Target } from '@/types/index.js';
-import { loadConfig } from '@/core/config/index.js';
-import { getTargetConfig } from '@/core/sync/targets/index.js';
-import { loadManifest } from '@/core/sync/manifest/manifest.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion, getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
-import { sanitizePath } from '@/utils/fs/sanitization.js';
+import { CliArgs, CommandResult, validateTargets, FILE_EXTENSION, Target } from '@types';
+import { loadConfig } from '@core';
+import { getTargetConfig } from '@core';
+import { loadManifest } from '@core';
+import { logger } from '@utils';
+import { getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
+import { sanitizePath } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
 

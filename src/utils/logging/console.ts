@@ -1,6 +1,6 @@
 // Console logger implementation
 import { randomBytes } from 'crypto';
-import { LogLevel, Logger, LoggerOptions } from './levels.js';
+import { LogLevel, Logger, LoggerOptions } from './levels';
 
 export class ConsoleLogger implements Logger {
   private level: LogLevel;
