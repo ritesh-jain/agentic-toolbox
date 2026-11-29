@@ -51,7 +51,10 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('loads an explicit custom config path', () => {
-    fs.writeFileSync(path.join(process.cwd(), 'custom.json'), JSON.stringify({ targets: ['claude'] }));
+    fs.writeFileSync(
+      path.join(process.cwd(), 'custom.json'),
+      JSON.stringify({ targets: ['claude'] }),
+    );
 
     const loaded = loadConfig('custom.json');
 

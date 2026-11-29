@@ -17,9 +17,10 @@ import {
   type ConflictMode,
   type Target,
 } from '@types';
-import { getParentProjectRoot, getToolkitDir } from '@utils';
-import { sanitizePath } from '@utils';
 import {
+  getParentProjectRoot,
+  getToolkitDir,
+  sanitizePath,
   exists,
   readDirectory,
   isDirectory,
@@ -27,8 +28,10 @@ import {
   removeDirectory,
   copyPath,
   readFile,
+  writeFileAtomic,
+  log,
+  logger,
 } from '@utils';
-import { writeFileAtomic } from '@utils';
 import { createSelector, type Selector } from '../selection/selection';
 import { getTarget } from '../targets/index';
 import type { BaseTarget } from '../targets/base-target';
@@ -40,7 +43,6 @@ import {
   createManifest,
   updateManifestForSync,
 } from '../manifest/manifest';
-import { log, logger } from '@utils';
 
 interface SyncContext {
   targetDir: string;
@@ -197,7 +199,8 @@ function syncTransformAgents(ctx: SyncContext): void {
   }
   for (const file of listAgentFiles(ctx.projectAgentsDir)) {
     if (!ctx.selector.agent(file)) continue;
-    if (toolkitNames.has(file)) logger.warn(`Conflict: project agent '${file}' overrides toolkit template`);
+    if (toolkitNames.has(file))
+      logger.warn(`Conflict: project agent '${file}' overrides toolkit template`);
     writeTransformedAgent(ctx, ctx.projectAgentsDir, file);
   }
 }
@@ -207,7 +210,10 @@ function writeTransformedAgent(ctx: SyncContext, srcDir: string, file: string): 
   if (decideConflict(ctx.conflict, destPath, `agent '${file}'`) === 'skip') return;
 
   const content = readFile(path.join(srcDir, file));
-  const output = ctx.target.transform(content, ctx.options.config.transform?.preserveComments ?? false);
+  const output = ctx.target.transform(
+    content,
+    ctx.options.config.transform?.preserveComments ?? false,
+  );
   ensureDirectory(path.dirname(destPath));
   writeFileAtomic(destPath, output);
 

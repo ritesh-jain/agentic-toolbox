@@ -11,7 +11,7 @@ export function transformAgentContent(
   content: string,
   target: Target,
   pipeline: TransformPipeline = defaultTransformPipeline,
-  preserveComments = false
+  preserveComments = false,
 ): string {
   const options: TransformOptions = {
     target,

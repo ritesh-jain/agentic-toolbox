@@ -25,7 +25,7 @@ trusted config object.
   7. Returns `{ ...config, resolvedTargets }`.
 - `schema.ts` — dependency-free validator (no Zod): `validateConfig(config)` checks
   `targets`, `sync.backup/conflict`, `transform.preserveComments`, `paths.agents/
-  skills`, and rejects unknown top-level fields, returning `ValidationResult`
+skills`, and rejects unknown top-level fields, returning `ValidationResult`
   (`{ valid, errors: ValidationErrorDetail[] }`). Also `createDefaultConfig()` used
   by `init`.
 - `discovery.ts` — `discoverConfig(projectRoot)` inspects the project root:

@@ -15,7 +15,7 @@ export async function syncToTargets(options: SyncOptions): Promise<SyncResult[]>
 
 export async function syncToTarget(
   target: TargetConfig['name'],
-  options: SyncOptions
+  options: SyncOptions,
 ): Promise<SyncResult> {
   const targetConfig = getTargetConfig(target);
   return syncTarget(target, targetConfig, options);

@@ -1,7 +1,6 @@
 // Filesystem operations
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
 export function readFile(filePath: string): string {
   return fs.readFileSync(filePath, 'utf8');

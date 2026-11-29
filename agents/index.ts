@@ -11,7 +11,7 @@ export const AGENTS: Record<string, { description: string }> = {
 export type AgentName = keyof typeof AGENTS;
 
 /** Checkbox options (name/value/description) for the `init` agent selection. */
-export const AGENT_OPTIONS = (Object.keys(AGENTS) as AgentName[]).map((name) => ({
+export const AGENT_OPTIONS = Object.keys(AGENTS).map((name) => ({
   name,
   value: name,
   description: AGENTS[name].description,

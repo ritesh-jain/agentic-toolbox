@@ -33,7 +33,7 @@ describe('target-configs.ts', () => {
     const configs = getAllTargetConfigs();
 
     expect(configs).toHaveLength(3);
-    expect(configs.map(c => c.name)).toEqual(['opencode', 'claude', 'agents']);
+    expect(configs.map((c) => c.name)).toEqual(['opencode', 'claude', 'agents']);
   });
 
   it('opencode target has strip fields and agents target does not', () => {

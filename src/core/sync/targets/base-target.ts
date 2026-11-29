@@ -21,6 +21,10 @@ export abstract class BaseTarget {
 
   /** Keep only includeFields; drop all other frontmatter fields. */
   transform(content: string, preserveComments = false): string {
+    // The base (passthrough/whitelist) transform does not differentiate on
+    // comment preservation; the parameter exists for signature compatibility
+    // with subclasses that do. Mark it intentionally unused.
+    void preserveComments;
     if (!this.transforms) return content;
     const parsed = parseFrontmatterDocument(content);
     if (!parsed.hasFrontmatter) return content;

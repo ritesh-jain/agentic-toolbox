@@ -16,7 +16,14 @@ function createCapture(): Capture {
       callback();
     },
   });
-  return { stream, read: () => { const out = data; data = ''; return out; } };
+  return {
+    stream,
+    read: () => {
+      const out = data;
+      data = '';
+      return out;
+    },
+  };
 }
 
 // In-memory writable stream that also reports isTTY = true, enabling the
@@ -30,7 +37,14 @@ function createTtyCapture(): Capture {
     },
   });
   (stream as { isTTY?: boolean }).isTTY = true;
-  return { stream, read: () => { const out = data; data = ''; return out; } };
+  return {
+    stream,
+    read: () => {
+      const out = data;
+      data = '';
+      return out;
+    },
+  };
 }
 
 function createHarness(): {

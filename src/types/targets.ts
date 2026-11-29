@@ -67,7 +67,7 @@ export const TARGET_DEFINITIONS: Record<Target, TargetDefinition> = {
   },
 };
 
-export const TARGET_OPTIONS = Object.values(TARGET_DEFINITIONS).map(t => ({
+export const TARGET_OPTIONS = Object.values(TARGET_DEFINITIONS).map((t) => ({
   name: t.name,
   value: t.value,
   description: t.description,
@@ -94,7 +94,10 @@ export function getStripFields(target: Target): string[] {
 }
 
 export function isValidTarget(target: string): target is Target {
-  return typeof target === 'string' && Object.prototype.hasOwnProperty.call(TARGET_DEFINITIONS, target.trim());
+  return (
+    typeof target === 'string' &&
+    Object.prototype.hasOwnProperty.call(TARGET_DEFINITIONS, target.trim())
+  );
 }
 
 export function validateTarget(target: string): Target {
@@ -103,12 +106,12 @@ export function validateTarget(target: string): Target {
     const validTargets = getTargetNames().join(', ');
     throw new Error(`Invalid target: "${target}". Expected one of: ${validTargets}`);
   }
-  return trimmed as Target;
+  return trimmed;
 }
 
 export function validateTargets(targets: string[]): Target[] {
   if (!Array.isArray(targets)) {
     throw new Error('Targets must be an array of strings');
   }
-  return targets.map(t => validateTarget(t));
+  return targets.map((t) => validateTarget(t));
 }

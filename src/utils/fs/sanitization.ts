@@ -46,7 +46,10 @@ export function sanitizePath(filePath: string, rootDir: string = getParentProjec
  * Sanitizes a config file path. Defaults to `agentic-toolbox.json` in the project root if omitted.
  * Verifies that the path ends with `.json` and does not traverse outside the project root.
  */
-export function sanitizeConfigPath(customPath?: string, rootDir: string = getParentProjectRoot()): string {
+export function sanitizeConfigPath(
+  customPath?: string,
+  rootDir: string = getParentProjectRoot(),
+): string {
   if (!customPath) {
     return path.join(rootDir, DEFAULT_CONFIG_NAME);
   }

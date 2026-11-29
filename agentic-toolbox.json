@@ -1,4 +1,5 @@
 {
+  "version": 1,
   "targets": [
     "opencode"
   ],
@@ -11,14 +12,15 @@
     "skill-creator"
   ],
   "sync": {
-    "incremental": false,
-    "backup": true
+    "backup": true,
+    "conflict": "warn"
   },
   "transform": {
     "preserveComments": false
   },
   "paths": {
     "agents": "agents",
-    "skills": "skills"
+    "skills": "skills",
+    "manifest": ".agentic-toolbox"
   }
 }

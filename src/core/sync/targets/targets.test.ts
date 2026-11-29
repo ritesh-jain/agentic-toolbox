@@ -8,12 +8,7 @@ import {
   getTargetNames,
   getAllTargetConfigs,
 } from './config/target-configs';
-import {
-  getStripFields,
-  isValidTarget,
-  validateTarget,
-  validateTargets,
-} from '@types';
+import { getStripFields, isValidTarget, validateTarget, validateTargets } from '@types';
 import type { Target } from '@types';
 
 describe('getTargetConfig', () => {
@@ -106,6 +101,6 @@ describe('getAllTargetConfigs', () => {
   it('returns a config for every target', () => {
     const configs = getAllTargetConfigs();
     expect(configs).toHaveLength(3);
-    expect(configs.map(c => c.value)).toEqual(['opencode', 'claude', 'agents']);
+    expect(configs.map((c) => c.value)).toEqual(['opencode', 'claude', 'agents']);
   });
 });

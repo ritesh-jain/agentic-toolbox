@@ -30,20 +30,20 @@ Core types (`src/types/`): `SyncOptions`, `SyncResult`, `LoadedConfig`, `Config`
 
 ## 2. Entry points (`sync-orchestrator/sync-orchestrator.ts`)
 
-| Function | Behavior |
-|----------|----------|
-| `syncToTargets(options)` | Iterates `options.targets \|\| options.config.resolvedTargets`, resolves each via `getTargetConfig`, calls `syncTarget` per target, **collects results** (per-target failures captured in `SyncResult`, loop continues). |
-| `syncToTarget(target, options)` | Syncs a single target. |
+| Function                        | Behavior                                                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `syncToTargets(options)`        | Iterates `options.targets \|\| options.config.resolvedTargets`, resolves each via `getTargetConfig`, calls `syncTarget` per target, **collects results** (per-target failures captured in `SyncResult`, loop continues). |
+| `syncToTarget(target, options)` | Syncs a single target.                                                                                                                                                                                                   |
 
 Sequential (`for...of` + `await`); no parallelism. Target metadata comes from
 `targets/config/target-configs.ts`, which re-exports `TARGET_DEFINITIONS` from
 `src/types/targets.ts`.
 
-| Target | Directory | `transforms` | `includeFields` (whitelist; others dropped) |
-|--------|-----------|--------------|---------------------------------------------|
-| `opencode` | `.opencode` | true | name, description, mode, model, color, temperature, steps, disable, prompt, hidden, top_p, permission, reasoningEffort, textVerbosity |
-| `claude` | `.claude` | true | name, description, model, color, tools, disallowedTools, permissionMode, maxTurns, skills, mcpServers, hooks, memory, background, effort, isolation, initialPrompt |
-| `agents` | `.agents` | false | *(empty — passthrough, keeps all fields)* |
+| Target     | Directory   | `transforms` | `includeFields` (whitelist; others dropped)                                                                                                                        |
+| ---------- | ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `opencode` | `.opencode` | true         | name, description, mode, model, color, temperature, steps, disable, prompt, hidden, top_p, permission, reasoningEffort, textVerbosity                              |
+| `claude`   | `.claude`   | true         | name, description, model, color, tools, disallowedTools, permissionMode, maxTurns, skills, mcpServers, hooks, memory, background, effort, isolation, initialPrompt |
+| `agents`   | `.agents`   | false        | _(empty — passthrough, keeps all fields)_                                                                                                                          |
 
 `transforms` is `includeFields.length > 0` (`BaseTarget`).
 
@@ -62,6 +62,7 @@ atomic (`utils/fs/atomic`); the per-file conflict rule is `conflict.ts`
 (`decideConflict`).
 
 **Pre-write (`prepareTarget`, skipped on dryRun):**
+
 1. **Backup** — if `config.sync?.backup || conflict === 'backup'` and the target
    exists, copy every entry (except existing `.bak-*`) into
    `<dir>/.bak-<YYYYMMDD-HHMMSS>`.
@@ -71,6 +72,7 @@ atomic (`utils/fs/atomic`); the per-file conflict rule is `conflict.ts`
 
 **Conflict policy (`config.sync.conflict`, default `warn`), per agent/skill when
 the destination exists:**
+
 - `warn` — **no destructive wipe**; existing files are preserved and the
   conflicting file is skipped with a `logger.warn`.
 - `overwrite` — target was wiped in cleanup, so the file is written fresh.
@@ -84,6 +86,7 @@ the destination exists:**
 with `success: true`; no backup, cleanup, or writes.
 
 **Agents (`syncAgents`):**
+
 - Transform targets (`transformAgents`): for each selected toolkit `.md` then
   project `.md`, read → `target.transform(content, preserveComments)` →
   `writeFileAtomic` to `agents/<file>`. Project files override toolkit (warn on
@@ -123,12 +126,12 @@ file count. This is a record only — there is no incremental skip logic.
 
 ## 7. Quick reference — what gets written
 
-| Source | Transform target (`opencode`/`claude`) | Non-transform target (`agents`) |
-|--------|----------------------------------------|---------------------------------|
-| Toolkit agent (selected) | `transform` + atomic write | copy (`mergeAgents`) |
-| Project agent (selected) | `transform` + atomic write, overrides toolkit (+warn) | copy, overrides toolkit (+warn) |
-| Toolkit skill dir (selected) | recursive copy (`mergeSkills`) | recursive copy (`mergeSkills`) |
-| Project skill dir (selected) | recursive copy, overrides toolkit (+warn) | recursive copy, overrides toolkit (+warn) |
+| Source                       | Transform target (`opencode`/`claude`)                | Non-transform target (`agents`)           |
+| ---------------------------- | ----------------------------------------------------- | ----------------------------------------- |
+| Toolkit agent (selected)     | `transform` + atomic write                            | copy (`mergeAgents`)                      |
+| Project agent (selected)     | `transform` + atomic write, overrides toolkit (+warn) | copy, overrides toolkit (+warn)           |
+| Toolkit skill dir (selected) | recursive copy (`mergeSkills`)                        | recursive copy (`mergeSkills`)            |
+| Project skill dir (selected) | recursive copy, overrides toolkit (+warn)             | recursive copy, overrides toolkit (+warn) |
 
 In all rows, when `conflict === 'warn'` and the destination already exists, the
 file/dir is skipped with a warning instead of being written. After the sync, a

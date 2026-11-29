@@ -21,7 +21,11 @@ const cp = (): string => path.join(tempDir, DEFAULT_CONFIG_NAME);
 
 describe('initCommand extra branches', () => {
   it('verbose + noColor together', async () => {
-    const r = await initCommand({ targets: ['opencode'], verbose: true, noColor: true } satisfies InitArgs);
+    const r = await initCommand({
+      targets: ['opencode'],
+      verbose: true,
+      noColor: true,
+    } satisfies InitArgs);
     expect(r.success).toBe(true);
     expect(fs.existsSync(cp())).toBe(true);
   });
@@ -29,13 +33,17 @@ describe('initCommand extra branches', () => {
   it('empty targets array falls back to [agents]', async () => {
     const r = await initCommand({ targets: [] } satisfies InitArgs);
     expect(r.success).toBe(true);
-    expect((JSON.parse(fs.readFileSync(cp(), 'utf8')) as { targets: string[] }).targets).toEqual(['agents']);
+    expect((JSON.parse(fs.readFileSync(cp(), 'utf8')) as { targets: string[] }).targets).toEqual([
+      'agents',
+    ]);
   });
 
   it('force overwrites existing', async () => {
     fs.writeFileSync(cp(), JSON.stringify({ targets: ['agents'] }));
     const r = await initCommand({ targets: ['claude'], force: true } satisfies InitArgs);
     expect(r.success).toBe(true);
-    expect((JSON.parse(fs.readFileSync(cp(), 'utf8')) as { targets: string[] }).targets).toEqual(['claude']);
+    expect((JSON.parse(fs.readFileSync(cp(), 'utf8')) as { targets: string[] }).targets).toEqual([
+      'claude',
+    ]);
   });
 });

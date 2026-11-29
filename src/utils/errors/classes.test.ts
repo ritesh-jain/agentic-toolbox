@@ -71,7 +71,9 @@ describe('AgenticToolboxError', () => {
 });
 
 describe('error subclasses', () => {
-  const cases: Array<[string, new (ctx: ConstructorParameters<typeof AgenticToolboxError>[0]) => AgenticToolboxError]> = [
+  const cases: Array<
+    [string, new (ctx: ConstructorParameters<typeof AgenticToolboxError>[0]) => AgenticToolboxError]
+  > = [
     ['ConfigError', ConfigError],
     ['SyncError', SyncError],
     ['TransformError', TransformError],

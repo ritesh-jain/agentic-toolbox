@@ -7,9 +7,17 @@
 import path from 'path';
 import { FILE_EXTENSION, type ConflictMode } from '@types';
 import type { Selector } from '../selection/selection';
-import { copyFile, copyPath, exists, readDirectory, isDirectory, ensureDirectory } from '@utils';
+import {
+  copyFile,
+  copyPath,
+  exists,
+  readDirectory,
+  isDirectory,
+  ensureDirectory,
+  log,
+  logger,
+} from '@utils';
 import { decideConflict } from '../conflict';
-import { log, logger } from '@utils';
 
 export interface MergeResult {
   overwritten: string[];
@@ -42,7 +50,9 @@ export function mergeAgents(ctx: MergeContext): MergeResult {
   const toolkitFiles = listAgentFiles(toolkitAgentsDir);
   for (const file of toolkitFiles) {
     if (!ctx.selector.agent(file)) continue;
-    (writeAgent(ctx, toolkitAgentsDir, file) === 'written' ? result.added : result.skipped).push(file);
+    (writeAgent(ctx, toolkitAgentsDir, file) === 'written' ? result.added : result.skipped).push(
+      file,
+    );
   }
 
   if (!exists(ctx.projectDir)) {
@@ -73,7 +83,9 @@ export function mergeSkills(ctx: MergeContext): MergeResult {
   const toolkitDirs = listSkillDirs(toolkitSkillsDir);
   for (const dir of toolkitDirs) {
     if (!ctx.selector.skill(dir)) continue;
-    (writeSkill(ctx, toolkitSkillsDir, dir) === 'written' ? result.added : result.skipped).push(dir);
+    (writeSkill(ctx, toolkitSkillsDir, dir) === 'written' ? result.added : result.skipped).push(
+      dir,
+    );
   }
 
   if (!exists(ctx.projectDir)) {

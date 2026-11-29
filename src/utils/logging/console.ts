@@ -83,8 +83,7 @@ export class ConsoleLogger implements Logger {
       return;
     }
 
-    const target =
-      level === 'warn' || level === 'error' ? this.errorStream : this.stream;
+    const target = level === 'warn' || level === 'error' ? this.errorStream : this.stream;
 
     if (this.json) {
       const entry: Record<string, unknown> = {

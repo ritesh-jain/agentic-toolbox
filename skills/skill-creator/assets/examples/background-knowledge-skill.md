@@ -12,11 +12,13 @@ user-invocable: false
 ## Legacy API Context
 
 The legacy REST API uses these endpoints:
+
 - Users: GET/POST /api/v1/users
 - Orders: GET/POST /api/v1/orders
 - Auth: POST /api/v1/auth/token
 
 Key data structures:
+
 - UserID: Integer (auto-increment)
 - OrderID: UUID format
 - Timestamps: ISO 8601

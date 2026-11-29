@@ -8,15 +8,17 @@
 
 ## 🎯 Current Sprint: v0.8.0 — Selective Sync, Conflict Policy & Release Hardening
 
-*Active work is tracked in [TRACKER.md](TRACKER.md).*
+_Active work is tracked in [TRACKER.md](TRACKER.md)._
 
 **Must (release-blocking toward 1.0):**
+
 - [x] Raise test coverage toward 80% + CI coverage gate
 - [x] Remediate `npm audit` dependency vulnerabilities
 - [x] Finish docs: `CODE-STANDARDS.md`, sync-engine & transform specs (co-located in `src/`)
 - [ ] Config schema `version` field + migration path
 
 **Should (DX):**
+
 - [ ] Shell completions (bash/zsh/fish)
 - [x] `--check` alias for `doctor`
 - [ ] Watch mode (`--watch`)
@@ -55,13 +57,13 @@ All items from the v0.6.x sprint are complete (see [TRACKER.md](TRACKER.md) and 
 
 ## Technical Debt & Ideas (backlog)
 
-| Item | Priority | Effort | Notes |
-|------|----------|--------|-------|
-| Shell completions (bash/zsh/fish) | Medium | Medium | Not started |
-| Watch mode (`--watch`) | Low | Medium | Auto re-sync on change |
-| Schema migration | Low | Low | Handle config version upgrades |
-| `--check` alias for `doctor` | Low | Low | Done in v0.8.0 |
+| Item                              | Priority | Effort | Notes                          |
+| --------------------------------- | -------- | ------ | ------------------------------ |
+| Shell completions (bash/zsh/fish) | Medium   | Medium | Not started                    |
+| Watch mode (`--watch`)            | Low      | Medium | Auto re-sync on change         |
+| Schema migration                  | Low      | Low    | Handle config version upgrades |
+| `--check` alias for `doctor`      | Low      | Low    | Done in v0.8.0                 |
 
 ---
 
-*Completed work is documented in [CHANGELOG.md](../CHANGELOG.md); per-item status in [TRACKER.md](TRACKER.md).*
+_Completed work is documented in [CHANGELOG.md](../CHANGELOG.md); per-item status in [TRACKER.md](TRACKER.md)._

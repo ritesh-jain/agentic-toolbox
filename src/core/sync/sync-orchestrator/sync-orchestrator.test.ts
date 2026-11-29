@@ -9,8 +9,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@types';
-import { syncToTarget } from '../index';
 import {
+  syncToTarget,
   getManifestPath,
   hasFileChanged,
   updateManifestForSync,
@@ -77,9 +77,7 @@ describe('sync engine extra (temp cwd)', () => {
     const backupDir = fs.readdirSync(targetDir).find((e) => e.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     // The backup preserves the pre-existing file.
-    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(
-      true
-    );
+    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(true);
   });
 
   it('succeeds when a project agent would override a toolkit agent', async () => {

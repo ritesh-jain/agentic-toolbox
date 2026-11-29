@@ -2,16 +2,17 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { getTargetConfig, getTargetNames } from '../index';
-import { getStripFields } from '@types';
-import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
 import {
+  getTargetConfig,
+  getTargetNames,
   createManifest,
   createFileEntry,
   computeFileHash,
   hasFileChanged,
   updateManifestForSync,
 } from '../index';
+import { getStripFields } from '@types';
+import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
 import type { ConflictMode, Target } from '@types';
 
 // Track temp directories so every test can clean up deterministically.
@@ -64,7 +65,7 @@ afterEach(() => {
 });
 
 describe('target configs', () => {
-  it("returns the opencode target config with directory and transform flags", () => {
+  it('returns the opencode target config with directory and transform flags', () => {
     const config = getTargetConfig('opencode');
 
     expect(config.name).toBe('opencode');
@@ -74,7 +75,7 @@ describe('target configs', () => {
     expect(config.stripFields).toContain('disallowedTools');
   });
 
-  it("returns the claude target config", () => {
+  it('returns the claude target config', () => {
     const config = getTargetConfig('claude');
 
     expect(config.name).toBe('claude');
@@ -82,7 +83,7 @@ describe('target configs', () => {
     expect(config.transformAgents).toBe(true);
   });
 
-  it("returns the agents target config without transformation", () => {
+  it('returns the agents target config without transformation', () => {
     const config = getTargetConfig('agents');
 
     expect(config.name).toBe('agents');
@@ -147,10 +148,10 @@ describe('mergeAgents', () => {
 
     // Unique files are copied from their respective sources.
     expect(fs.readFileSync(path.join(targetDir, 'agents', 'toolkit-only.md'), 'utf8')).toBe(
-      'toolkit-only'
+      'toolkit-only',
     );
     expect(fs.readFileSync(path.join(targetDir, 'agents', 'project-only.md'), 'utf8')).toBe(
-      'project-only'
+      'project-only',
     );
   });
 
@@ -195,10 +196,10 @@ describe('mergeSkills', () => {
 
     const destSkillsDir = path.join(targetDir, 'skills');
     expect(fs.readFileSync(path.join(destSkillsDir, 'toolkit-skill', 'SKILL.md'), 'utf8')).toBe(
-      'toolkit-skill'
+      'toolkit-skill',
     );
     expect(fs.readFileSync(path.join(destSkillsDir, 'shared', 'SKILL.md'), 'utf8')).toBe(
-      'project version'
+      'project version',
     );
   });
 

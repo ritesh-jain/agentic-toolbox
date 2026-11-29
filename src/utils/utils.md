@@ -13,6 +13,7 @@ touch raw `fs`/`console` directly.
 ## Key files & exports
 
 ### `fs/`
+
 - `index.ts` — barrel over the four files below.
 - `operations.ts` — thin sync wrappers over `fs`: `readFile`, `writeFile` (creates
   parent dirs), `copyFile`, `copyDirectory`, `removeDirectory`, `exists`,
@@ -31,6 +32,7 @@ touch raw `fs`/`console` directly.
   `ValidationError`.
 
 ### `logging/`
+
 - `levels.ts` — `LogLevel` (`debug|info|warn|error|success`), `LoggerOptions`,
   `Logger` interface (includes `raw` for prefix-free output).
 - `console.ts` — `ConsoleLogger` (level filtering, TTY-aware color, separate
@@ -39,6 +41,7 @@ touch raw `fs`/`console` directly.
 - `index.ts` — barrel.
 
 ### `errors/`
+
 - `classes.ts` — `AgenticToolboxError` base (captures `code`, `context`, `path`,
   `target`, has `toJSON`) with subclasses `ConfigError`, `SyncError`,
   `TransformError`, `ParseError`, `FsError`, `CliError`, `ValidationError`; plus

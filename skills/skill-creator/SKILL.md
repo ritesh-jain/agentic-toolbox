@@ -14,6 +14,7 @@ I create new skill definitions that work across multiple AI platforms. I handle 
 ## When to Use Me
 
 Use this skill when:
+
 - Creating a new skill for your project
 - Adding automation capabilities for AI agents
 - Building reusable prompt-based workflows
@@ -24,6 +25,7 @@ Use this skill when:
 ### Step 1: Gather Requirements
 
 Ask the user for:
+
 - **Skill name** (lowercase, hyphens only, 1-64 chars, must match directory name)
 - **Purpose** (what automation it provides)
 - **Trigger conditions** (when to invoke)
@@ -52,6 +54,7 @@ At minimum, create the directory with `SKILL.md`.
 The `SKILL.md` file must contain YAML frontmatter followed by Markdown content.
 
 Read [frontmatter.md](references/frontmatter.md) for the complete field reference, including:
+
 - All available fields with constraints and examples
 - Platform-specific requirements (Specification, Claude, OpenCode)
 - Description format requirements with examples
@@ -60,6 +63,7 @@ Read [frontmatter.md](references/frontmatter.md) for the complete field referenc
 Also read [SKILL_TEMPLATE.md](references/SKILL_TEMPLATE.md) for the canonical skill format.
 
 Based on the target platforms:
+
 - **Single target** (`claude` or `opencode`): Include only fields for that platform
 - **Multiple targets**: Include all fields for all targets (superset)
 
@@ -70,6 +74,7 @@ Follow the reference to select the appropriate fields and write the frontmatter 
 The Markdown body after frontmatter contains the skill instructions. No format restrictions - write whatever helps agents perform the task effectively.
 
 Read [prompt.md](references/prompt.md) for the complete body reference, including:
+
 - Recommended structure (What I Do, When to Use Me, Instructions, etc.)
 - Content types (reference, task, background knowledge)
 - Dynamic context and string substitutions (Claude-specific)
@@ -94,15 +99,16 @@ Keep file references one level deep from `SKILL.md`.
 
 **Directory conventions:**
 
-| Directory | Purpose |
-|-----------|---------|
-| `scripts/` | Executable code (Python, Bash, JavaScript) |
+| Directory     | Purpose                                                 |
+| ------------- | ------------------------------------------------------- |
+| `scripts/`    | Executable code (Python, Bash, JavaScript)              |
 | `references/` | Additional documentation (REFERENCE.md, FORMS.md, etc.) |
-| `assets/` | Static resources (templates, images, data files) |
+| `assets/`     | Static resources (templates, images, data files)        |
 
 ### Step 6: Validate
 
 Read [validation.md](references/validation.md) for the complete validation checklist, including:
+
 - File structure requirements
 - Frontmatter field constraints with valid/invalid examples
 - Body content quality rules
@@ -165,6 +171,7 @@ After returning all file content, provide a brief summary of what was created:
 ## Summary
 
 Created skill: [skill-name]
+
 - SKILL.md: Main skill file with frontmatter and instructions
 - scripts/helper.sh: [brief description]
 - references/guide.md: [brief description]
@@ -173,6 +180,7 @@ Created skill: [skill-name]
 ## Examples
 
 See the [assets/examples/](assets/examples/) directory for complete examples:
+
 - [simple-git-skill.md](assets/examples/simple-git-skill.md) - Simple reference skill
 - [code-generation-skill.md](assets/examples/code-generation-skill.md) - Task-based skill with allowed-tools
 - [background-knowledge-skill.md](assets/examples/background-knowledge-skill.md) - Background knowledge skill (Claude-specific)

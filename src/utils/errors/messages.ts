@@ -9,6 +9,5 @@ export const MESSAGES = {
   configValidationFailed: 'Config validation failed',
   pathTraversal: (p: string, root: string): string =>
     `Path traversal detected: "${p}" resolves outside project root "${root}"`,
-  configMustBeJson: (p: string): string =>
-    `Config file must be a JSON file (.json), got: "${p}"`,
+  configMustBeJson: (p: string): string => `Config file must be a JSON file (.json), got: "${p}"`,
 } as const;

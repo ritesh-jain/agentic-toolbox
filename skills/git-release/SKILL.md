@@ -28,6 +28,7 @@ Use this skill when you are preparing a tagged release and want consistent,
 well-structured release notes generated from merged pull requests.
 
 Ask clarifying questions when:
+
 - The target versioning scheme (SemVer, CalVer, custom) is unclear.
 - The previous release tag cannot be determined.
 - There are merged PRs that lack conventional-commit prefixes or labels.
@@ -80,6 +81,7 @@ version bumps that do not ship release notes.
 ## Output format
 
 When providing results:
+
 - **Current version** and **Proposed version** with the bump type (major/minor/patch).
 - **Changelog** grouped by section, each entry ending with its PR reference.
 - A **ready-to-run `gh release create` command** containing the drafted notes.

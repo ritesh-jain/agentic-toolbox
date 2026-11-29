@@ -11,7 +11,12 @@ export const subcommands: SubcommandDefinition[] = [
     name: 'sync',
     description: 'Sync agents and skills to target directories',
     flags: [
-      { name: 'dryRun', alias: 'd', description: 'Preview changes without applying', type: 'boolean' },
+      {
+        name: 'dryRun',
+        alias: 'd',
+        description: 'Preview changes without applying',
+        type: 'boolean',
+      },
       { name: 'verbose', alias: 'v', description: 'Enable verbose output', type: 'boolean' },
       { name: 'targets', alias: 't', description: 'Comma-separated targets', type: 'string[]' },
       { name: 'config', alias: 'c', description: 'Custom config file', type: 'string' },
@@ -41,8 +46,16 @@ export const subcommands: SubcommandDefinition[] = [
     description: 'Create a new agentic-toolbox.json config file',
     flags: [
       { name: 'force', alias: 'f', description: 'Overwrite existing config', type: 'boolean' },
-      { name: 'agents', description: 'Comma-separated agent names to sync (non-interactive)', type: 'string[]' },
-      { name: 'skills', description: 'Comma-separated skill names to sync (non-interactive)', type: 'string[]' },
+      {
+        name: 'agents',
+        description: 'Comma-separated agent names to sync (non-interactive)',
+        type: 'string[]',
+      },
+      {
+        name: 'skills',
+        description: 'Comma-separated skill names to sync (non-interactive)',
+        type: 'string[]',
+      },
     ],
     handler: initCommand,
   },

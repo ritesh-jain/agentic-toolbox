@@ -9,13 +9,14 @@ description: >
 license: MIT
 metadata:
   author: project-team
-  version: "1.0"
+  version: '1.0'
 allowed-tools: Read Write Edit Bash
 ---
 
 ## What I Do
 
 Generate comprehensive unit tests for code, including:
+
 - Test setup and teardown
 - Happy path tests
 - Edge cases
@@ -39,12 +40,14 @@ Generate comprehensive unit tests for code, including:
 ## Input
 
 The user will specify:
+
 - File path to the source code
 - Testing framework (if not specified, infer from project)
 
 ## Output
 
 A complete test file with:
+
 - Proper imports
 - Test suite structure
 - Individual test cases

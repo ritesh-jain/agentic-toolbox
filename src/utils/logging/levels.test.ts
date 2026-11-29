@@ -22,6 +22,7 @@ describe('logging levels (types)', () => {
       warn: () => undefined,
       error: () => undefined,
       success: () => undefined,
+      raw: () => undefined,
     };
     expect(typeof logger.info).toBe('function');
   });

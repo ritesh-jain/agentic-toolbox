@@ -53,7 +53,9 @@ describe('stringArrayStrategy', () => {
   });
 
   it('throws CliError when no value follows', () => {
-    expect(() => stringArrayStrategy.parse(arrDef, '--targets', ['--targets'], 0)).toThrow(CliError);
+    expect(() => stringArrayStrategy.parse(arrDef, '--targets', ['--targets'], 0)).toThrow(
+      CliError,
+    );
   });
 });
 

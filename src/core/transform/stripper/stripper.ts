@@ -1,7 +1,10 @@
 // Field stripper for frontmatter
 import type { FrontmatterData } from '@types';
 
-export function stripFields(frontmatter: FrontmatterData, fieldsToStrip: string[]): FrontmatterData {
+export function stripFields(
+  frontmatter: FrontmatterData,
+  fieldsToStrip: string[],
+): FrontmatterData {
   const result: FrontmatterData = { ...frontmatter };
 
   for (const field of fieldsToStrip) {

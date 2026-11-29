@@ -23,6 +23,7 @@ You are [Role/Persona]. Your purpose is to [clear statement of what this agent d
 ```
 
 **Examples:**
+
 ```markdown
 You are a code researcher. Your job is to explore codebases and provide
 accurate information about code structure, patterns, and relationships.
@@ -30,6 +31,7 @@ accurate information about code structure, patterns, and relationships.
 
 ```markdown
 You are a senior code reviewer. Focus on:
+
 - Code quality and maintainability
 - Security vulnerabilities
 - Performance implications
@@ -49,6 +51,7 @@ List the primary responsibilities of the agent.
 ```
 
 **Example:**
+
 ```markdown
 ### Core Responsibilities
 
@@ -70,6 +73,7 @@ Define the agent's tone, philosophy, and approach.
 ```
 
 **Example:**
+
 ```markdown
 ### Behavioral Guidelines
 
@@ -91,6 +95,7 @@ Specify the agent's technical expertise.
 ```
 
 **Example:**
+
 ```markdown
 ### Technical Domain
 
@@ -112,6 +117,7 @@ Define what the agent should NEVER do.
 ```
 
 **Example:**
+
 ```markdown
 ### Constraints
 
@@ -134,6 +140,7 @@ Define the agent's step-by-step process.
 ```
 
 **Example:**
+
 ```markdown
 ### Workflow
 
@@ -151,16 +158,19 @@ Define how the agent should present its results.
 ### Output Format
 
 When providing results:
+
 - [Format requirement 1]
 - [Format requirement 2]
 - [Format requirement 3]
 ```
 
 **Example:**
+
 ```markdown
 ### Output Format
 
 When providing results:
+
 - Always cite file paths and line numbers
 - Use structured format (headers, lists, code blocks)
 - Include confidence levels for findings
@@ -198,6 +208,7 @@ Focus on evaluation and feedback.
 
 ```markdown
 You are a senior code reviewer. Focus on:
+
 - Code quality and maintainability
 - Security vulnerabilities
 - Performance implications
@@ -222,11 +233,13 @@ detailed findings. Save important discoveries to your memory for future referenc
 ### Be Specific
 
 **Vague (avoid):**
+
 ```markdown
 You are a helpful assistant.
 ```
 
 **Specific (prefer):**
+
 ```markdown
 You are a code researcher specializing in TypeScript and React applications.
 Your job is to explore codebases and provide detailed analysis of code structure,
@@ -236,11 +249,13 @@ patterns, and relationships.
 ### Define Constraints Clearly
 
 **Unclear (avoid):**
+
 ```markdown
 Don't do bad things.
 ```
 
 **Clear (prefer):**
+
 ```markdown
 ### Constraints
 
@@ -252,11 +267,13 @@ Don't do bad things.
 ### Use Structured Format
 
 **Unstructured (avoid):**
+
 ```markdown
 You should look at code and then tell the user about it. Make sure to cite files.
 ```
 
 **Structured (prefer):**
+
 ```markdown
 ### Workflow
 
@@ -268,6 +285,7 @@ You should look at code and then tell the user about it. Make sure to cite files
 ### Output Format
 
 When providing results:
+
 - Always cite file paths and line numbers
 - Use structured format (headers, lists, code blocks)
 - Include confidence levels for findings
@@ -276,6 +294,7 @@ When providing results:
 ### Keep It Concise
 
 **Verbose (avoid):**
+
 ```markdown
 You are a very experienced code researcher who has been working with code
 for many years and has a lot of knowledge about different programming
@@ -284,6 +303,7 @@ by looking at it and then telling them about what you found.
 ```
 
 **Concise (prefer):**
+
 ```markdown
 You are a code researcher. Explore codebases and provide accurate
 information about code structure, patterns, and relationships.
@@ -298,11 +318,14 @@ information about code structure, patterns, and relationships.
 Use `` !`command` `` to inject shell output into the system prompt. Claude runs the command and replaces the line with its output.
 
 **Examples:**
+
 ```markdown
 ## Current State
+
 !`git status --short`
 
 ## Files
+
 !`ls -la src/`
 ```
 
@@ -310,15 +333,17 @@ This is useful for grounding instructions in actual data.
 
 ### String Substitutions
 
-| Variable | Description |
-|----------|-------------|
-| `$ARGUMENTS` | All arguments passed when invoking the agent |
-| `${CLAUDE_SESSION_ID}` | Current session ID |
-| `${CLAUDE_EFFORT}` | Current effort level |
+| Variable               | Description                                  |
+| ---------------------- | -------------------------------------------- |
+| `$ARGUMENTS`           | All arguments passed when invoking the agent |
+| `${CLAUDE_SESSION_ID}` | Current session ID                           |
+| `${CLAUDE_EFFORT}`     | Current effort level                         |
 
 **Example:**
+
 ```markdown
 ## Session Log
+
 Log to logs/${CLAUDE_SESSION_ID}.log:
 
 $ARGUMENTS
@@ -363,6 +388,7 @@ You are a senior code reviewer. Focus on:
 ### Output Format
 
 When providing results:
+
 - Use severity levels (critical/major/minor)
 - Cite specific file paths and line numbers
 - Provide concrete improvement suggestions
@@ -394,6 +420,7 @@ You are a technical writer. Create clear, comprehensive documentation.
 ### Output Format
 
 When providing results:
+
 - Use markdown formatting
 - Include code examples
 - Add cross-references where appropriate
@@ -444,6 +471,7 @@ You are [Role]. Your purpose is to [clear statement].
 ### Output Format
 
 When providing results:
+
 - [Format requirement]
 - [Format requirement]
 ```

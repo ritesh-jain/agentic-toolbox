@@ -2,8 +2,7 @@
 // destination already exists. Shared by the transform write path (sync-target)
 // and the copy/merge path (merger) so the rule lives in exactly one place.
 import type { ConflictMode } from '@types';
-import { exists } from '@utils';
-import { logger } from '@utils';
+import { exists, logger } from '@utils';
 
 /** What to do with a destination after applying the conflict policy. */
 export type ConflictDecision = 'write' | 'skip';
@@ -19,7 +18,11 @@ export type ConflictDecision = 'write' | 'skip';
  * @param destPath  Destination path (used only to check existence when needed).
  * @param label     Human label for the warning, e.g. `agent 'foo.md'`.
  */
-export function decideConflict(conflict: ConflictMode, destPath: string, label: string): ConflictDecision {
+export function decideConflict(
+  conflict: ConflictMode,
+  destPath: string,
+  label: string,
+): ConflictDecision {
   if (conflict === 'warn' && exists(destPath)) {
     logger.warn(`Conflict: ${label} already exists — skipped (conflict=warn)`);
     return 'skip';

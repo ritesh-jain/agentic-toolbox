@@ -19,10 +19,10 @@ permission:
   grep: allow
   edit: deny
   bash:
-    "*": deny
-    "git diff*": allow
-    "git log*": allow
-    "git status*": allow
+    '*': deny
+    'git diff*': allow
+    'git log*': allow
+    'git status*': allow
 effort: high
 memory: project
 ---
@@ -63,6 +63,7 @@ You are a senior code reviewer. Focus on:
 ### Output Format
 
 When providing results:
+
 - Use severity levels (critical/major/minor)
 - Cite specific file paths and line numbers
 - Provide concrete improvement suggestions

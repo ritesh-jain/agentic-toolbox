@@ -2,10 +2,7 @@
 import { ParsedContent } from '@types';
 import { stringifyFrontmatter, extractFrontmatterDelimiters } from '../parser/parser';
 
-export function reassembleContent(
-  parsed: ParsedContent,
-  originalContent: string
-): string {
+export function reassembleContent(parsed: ParsedContent, originalContent: string): string {
   if (!parsed.hasFrontmatter) {
     return originalContent;
   }

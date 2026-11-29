@@ -23,7 +23,7 @@ export interface ParsedContent {
 }
 
 export interface TransformPipeline {
-  parse(content: string): ParsedContent;
-  strip(frontmatter: FrontmatterData, fields: string[]): FrontmatterData;
-  reassemble(parsed: ParsedContent, originalContent: string): string;
+  parse: (content: string) => ParsedContent;
+  strip: (frontmatter: FrontmatterData, fields: string[]) => FrontmatterData;
+  reassemble: (parsed: ParsedContent, originalContent: string) => string;
 }

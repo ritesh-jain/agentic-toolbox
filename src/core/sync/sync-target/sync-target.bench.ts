@@ -94,7 +94,7 @@ describe('sync engine performance (temp cwd)', () => {
       name: string,
       target: Target,
       agentCount: number,
-      skillCount: number
+      skillCount: number,
     ): BenchRegistration<string> => {
       let originalCwd = process.cwd();
       let tempDir = '';
@@ -117,7 +117,7 @@ describe('sync engine performance (temp cwd)', () => {
         async () => {
           const config = makeConfig(target, agentCount, skillCount);
           await syncToTarget(target, { config, dryRun: false, verbose: false });
-        }
+        },
       );
     };
 
@@ -125,7 +125,7 @@ describe('sync engine performance (temp cwd)', () => {
     await bench.compare(
       register('small set (5 agents + 1 skill) → opencode (transform)', 'opencode', 5, 1),
       register('large set (20 agents + 5 skills) → agents (passthrough)', 'agents', 20, 5),
-      register('large set (20 agents + 5 skills) → opencode (transform)', 'opencode', 20, 5)
+      register('large set (20 agents + 5 skills) → opencode (transform)', 'opencode', 20, 5),
     );
   });
 });

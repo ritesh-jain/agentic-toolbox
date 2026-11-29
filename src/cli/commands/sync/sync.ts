@@ -1,8 +1,6 @@
 import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@types';
-import { loadConfig } from '@core';
-import { syncToTargets } from '@core';
-import { logger } from '@utils';
-import { getPackageVersion } from '@utils';
+import { loadConfig, syncToTargets } from '@core';
+import { logger, getPackageVersion } from '@utils';
 
 export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
   // Configure logger
@@ -24,7 +22,12 @@ export async function syncCommand(args: SyncArgs): Promise<CommandResult> {
 
     const targets = args.targets ? validateTargets(args.targets) : undefined;
 
-    const results = await syncToTargets({ config, dryRun: args.dryRun, verbose: args.verbose, targets });
+    const results = await syncToTargets({
+      config,
+      dryRun: args.dryRun,
+      verbose: args.verbose,
+      targets,
+    });
 
     let allSuccess = true;
     for (const result of results) {

@@ -23,6 +23,7 @@ trusted publishing and provenance; promotion to public is a manual step.
    ## [0.5.4] - 2026-11-28
 
    ### Added
+
    - ...
    ```
 

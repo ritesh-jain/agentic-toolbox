@@ -2,8 +2,7 @@
 import { parseArgs } from './args/index';
 import { printHelp } from './help/print-help/print-help';
 import { subcommands } from './args/subcommands/subcommands';
-import { getPackageVersion } from '@utils';
-import { logger, generateRunId } from '@utils';
+import { getPackageVersion, logger, generateRunId } from '@utils';
 import { CommandResult } from '@types';
 
 export async function runCli(argv: string[]): Promise<CommandResult> {
@@ -26,7 +25,7 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
 
     // Handle help
     if (args.help) {
-      if (args.command && subcommands.some(c => c.name === args.command)) {
+      if (args.command && subcommands.some((c) => c.name === args.command)) {
         printHelp(args.command);
       } else {
         printHelp();
@@ -47,14 +46,14 @@ export async function runCli(argv: string[]): Promise<CommandResult> {
     }
 
     // Unknown command: report and show usage.
-    if (!subcommands.some(c => c.name === args.command)) {
+    if (!subcommands.some((c) => c.name === args.command)) {
       logger.error(`Unknown command: ${args.command}`);
       printHelp();
       return { success: false, exitCode: 1 };
     }
 
     // Route to command handler
-    const cmd = subcommands.find(c => c.name === args.command)!;
+    const cmd = subcommands.find((c) => c.name === args.command)!;
     return cmd.handler(args);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

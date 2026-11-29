@@ -1,5 +1,5 @@
 // Config schema validation (using Zod-like validation without external dependency)
-import { Config, Target, ValidationErrorDetail } from '@types';
+import { Config, ValidationErrorDetail } from '@types';
 import { getTargetNames } from '../../sync/targets/index';
 
 export interface ValidationResult {
@@ -15,7 +15,11 @@ export function validateConfig(config: Config): ValidationResult {
 
   // Validate config version
   if (config.version !== undefined) {
-    if (typeof config.version !== 'number' || !Number.isInteger(config.version) || config.version < 1) {
+    if (
+      typeof config.version !== 'number' ||
+      !Number.isInteger(config.version) ||
+      config.version < 1
+    ) {
       errors.push({
         field: 'version',
         message: `version must be a positive integer (got: ${String(config.version)})`,
@@ -61,7 +65,10 @@ export function validateConfig(config: Config): ValidationResult {
         value: config.sync,
       });
     } else {
-      if (config.sync.conflict !== undefined && !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)) {
+      if (
+        config.sync.conflict !== undefined &&
+        !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)
+      ) {
         errors.push({
           field: 'sync.conflict',
           message: 'sync.conflict must be one of: overwrite, warn, backup',
@@ -87,7 +94,10 @@ export function validateConfig(config: Config): ValidationResult {
         value: config.transform,
       });
     } else {
-      if (config.transform.preserveComments !== undefined && typeof config.transform.preserveComments !== 'boolean') {
+      if (
+        config.transform.preserveComments !== undefined &&
+        typeof config.transform.preserveComments !== 'boolean'
+      ) {
         errors.push({
           field: 'transform.preserveComments',
           message: 'transform.preserveComments must be a boolean',
@@ -134,7 +144,7 @@ export function validateConfig(config: Config): ValidationResult {
   for (const field of ['agents', 'skills'] as const) {
     const value = config[field];
     if (value !== undefined) {
-      if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) {
+      if (!Array.isArray(value) || value.some((v) => typeof v !== 'string')) {
         errors.push({
           field,
           message: `${field} must be an array of strings`,

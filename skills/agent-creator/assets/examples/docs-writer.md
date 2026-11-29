@@ -18,9 +18,9 @@ permission:
   glob: allow
   grep: allow
   bash:
-    "*": deny
-    "git status*": allow
-    "git log*": allow
+    '*': deny
+    'git status*': allow
+    'git log*': allow
 maxTurns: 10
 steps: 10
 background: false
@@ -62,6 +62,7 @@ You are a technical writer. Create clear, comprehensive documentation.
 ### Output Format
 
 When providing results:
+
 - Use markdown formatting
 - Include code examples
 - Add cross-references where appropriate

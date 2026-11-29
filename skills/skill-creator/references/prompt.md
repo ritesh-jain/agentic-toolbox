@@ -60,6 +60,7 @@ Expected output structure. This helps agents understand what to return.
 ## Output Format
 
 When providing results:
+
 - [Format requirement 1]
 - [Format requirement 2]
 - [Format requirement 3]
@@ -93,6 +94,7 @@ Adds knowledge agents apply to your current work. Conventions, patterns, style g
 ## API Conventions
 
 When writing API endpoints:
+
 - Use RESTful naming conventions
 - Return consistent error formats
 - Include request validation
@@ -106,6 +108,7 @@ Gives agents step-by-step instructions for a specific action. These are often ac
 ## Instructions
 
 Deploy the application:
+
 1. Run the test suite
 2. Build the application
 3. Push to the deployment target
@@ -119,6 +122,7 @@ Context information that should be available when working in specific areas. Use
 ## Legacy System Context
 
 The legacy payment system uses SOAP XML endpoints at:
+
 - Processing: https://legacy-pay.example.com/soap/process
 - Refunds: https://legacy-pay.example.com/soap/refund
 ```
@@ -144,11 +148,14 @@ Keep your main `SKILL.md` under 500 lines. Move detailed reference material to s
 Use `` !`command` `` to inject shell output into skill content. Claude runs the command and replaces the line with its output.
 
 **Examples:**
+
 ```markdown
 ## Current State
+
 !`git status --short`
 
 ## Files
+
 !`ls -la src/`
 ```
 
@@ -156,19 +163,21 @@ This is useful for grounding instructions in actual data rather than what agents
 
 ### String Substitutions
 
-| Variable | Description |
-|----------|-------------|
-| `$ARGUMENTS` | All arguments passed when invoking the skill |
-| `$0`, `$1`, `$2` | Specific arguments by index |
-| `$name` | Named argument from `arguments` field |
-| `${CLAUDE_SESSION_ID}` | Current session ID |
-| `${CLAUDE_EFFORT}` | Current effort level |
-| `${CLAUDE_SKILL_DIR}` | Directory containing this SKILL.md |
-| `${CLAUDE_PROJECT_DIR}` | Project root directory |
+| Variable                | Description                                  |
+| ----------------------- | -------------------------------------------- |
+| `$ARGUMENTS`            | All arguments passed when invoking the skill |
+| `$0`, `$1`, `$2`        | Specific arguments by index                  |
+| `$name`                 | Named argument from `arguments` field        |
+| `${CLAUDE_SESSION_ID}`  | Current session ID                           |
+| `${CLAUDE_EFFORT}`      | Current effort level                         |
+| `${CLAUDE_SKILL_DIR}`   | Directory containing this SKILL.md           |
+| `${CLAUDE_PROJECT_DIR}` | Project root directory                       |
 
 **Examples:**
+
 ```markdown
 ## Session Log
+
 Log to logs/${CLAUDE_SESSION_ID}.log:
 
 $ARGUMENTS
@@ -176,6 +185,7 @@ $ARGUMENTS
 
 ```markdown
 ## Script Execution
+
 Run `${CLAUDE_SKILL_DIR}/scripts/helper.sh` to process data.
 ```
 
@@ -207,11 +217,13 @@ The body content stays in context across turns, so every line is a recurring tok
 - Use bullet points instead of prose when possible
 
 **Verbose (avoid):**
+
 ```markdown
 You should first make sure to read the file that the user is asking about, and then you should analyze its contents carefully.
 ```
 
 **Concise (prefer):**
+
 ```markdown
 1. Read the file
 2. Analyze contents
@@ -227,6 +239,7 @@ You should first make sure to read the file that the user is asking about, and t
 ## What I Do
 
 Display git log in a clean, readable format with:
+
 - Commit hash (abbreviated)
 - Author name
 - Relative date
@@ -253,6 +266,7 @@ Format the output for readability and highlight any merge commits.
 ## What I Do
 
 Generate comprehensive unit tests for code, including:
+
 - Test setup and teardown
 - Happy path tests
 - Edge cases
@@ -290,12 +304,14 @@ Generate comprehensive unit tests for code, including:
 ## Input
 
 The user will specify:
+
 - File path to the source code
 - Testing framework (if not specified, infer from project)
 
 ## Output
 
 A complete test file with:
+
 - Proper imports
 - Test suite structure
 - Individual test cases
@@ -308,11 +324,13 @@ A complete test file with:
 ## Legacy API Context
 
 The legacy REST API uses these endpoints:
+
 - Users: GET/POST /api/v1/users
 - Orders: GET/POST /api/v1/orders
 - Auth: POST /api/v1/auth/token
 
 Key data structures:
+
 - UserID: Integer (auto-increment)
 - OrderID: UUID format
 - Timestamps: ISO 8601
@@ -373,12 +391,14 @@ Format the output for readability.
 ## Input
 
 The user will provide:
+
 - [Input item 1]
 - [Input item 2]
 
 ## Output
 
 Return:
+
 - [Output item 1]
 - [Output item 2]
 ```

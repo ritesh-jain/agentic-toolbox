@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 
-import { validateConfig, createDefaultConfig, migrateConfig, CURRENT_CONFIG_VERSION } from './schema';
+import {
+  validateConfig,
+  createDefaultConfig,
+  migrateConfig,
+  CURRENT_CONFIG_VERSION,
+} from './schema';
 import type { Config } from '@types';
 
 describe('validateConfig (schema.ts)', () => {
@@ -34,9 +39,7 @@ describe('validateConfig (schema.ts)', () => {
 
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ field: 'targets', value: 'bogus' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ field: 'targets', value: 'bogus' })]),
     );
   });
 
@@ -123,8 +126,10 @@ describe('validateConfig (schema.ts)', () => {
     const result = validateConfig(config);
 
     expect(result.valid).toBe(false);
-    const fields = result.errors.map(e => e.field);
-    expect(fields).toEqual(expect.arrayContaining(['targets', 'transform.preserveComments', 'extra']));
+    const fields = result.errors.map((e) => e.field);
+    expect(fields).toEqual(
+      expect.arrayContaining(['targets', 'transform.preserveComments', 'extra']),
+    );
   });
 });
 
@@ -137,7 +142,11 @@ describe('createDefaultConfig (schema.ts)', () => {
     expect(config.skills).toEqual([]);
     expect(config.sync).toEqual({ backup: true, conflict: 'warn' });
     expect(config.transform).toEqual({ preserveComments: false });
-    expect(config.paths).toEqual({ agents: 'agents', skills: 'skills', manifest: '.agentic-toolbox' });
+    expect(config.paths).toEqual({
+      agents: 'agents',
+      skills: 'skills',
+      manifest: '.agentic-toolbox',
+    });
     expect(config.version).toBe(CURRENT_CONFIG_VERSION);
   });
 

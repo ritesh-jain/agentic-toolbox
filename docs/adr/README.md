@@ -7,15 +7,15 @@ sequentially.
 
 ## Index
 
-| # | Title | Status |
-|---|-------|--------|
-| [0001](0001-modular-architecture.md) | Modular Architecture (One-Directional Layering) | Accepted |
-| [0002](0002-yaml-frontmatter-parser.md) | YAML Frontmatter Parser | Accepted |
-| [0003](0003-structured-errors.md) | Structured Errors | Accepted |
-| [0004](0004-superset-master-files.md) | Superset Master Files with Per-Target Strip | Accepted |
-| [0005](0005-project-level-merge.md) | Project-Level Merge Overrides Package Templates | Accepted |
-| [0006](0006-esm-only-publish.md) | ESM-Only Package | Accepted |
-| [0007](0007-vitest-testing.md) | Vitest Testing | Accepted |
+| #                                       | Title                                           | Status   |
+| --------------------------------------- | ----------------------------------------------- | -------- |
+| [0001](0001-modular-architecture.md)    | Modular Architecture (One-Directional Layering) | Accepted |
+| [0002](0002-yaml-frontmatter-parser.md) | YAML Frontmatter Parser                         | Accepted |
+| [0003](0003-structured-errors.md)       | Structured Errors                               | Accepted |
+| [0004](0004-superset-master-files.md)   | Superset Master Files with Per-Target Strip     | Accepted |
+| [0005](0005-project-level-merge.md)     | Project-Level Merge Overrides Package Templates | Accepted |
+| [0006](0006-esm-only-publish.md)        | ESM-Only Package                                | Accepted |
+| [0007](0007-vitest-testing.md)          | Vitest Testing                                  | Accepted |
 
 ## Template
 
@@ -26,7 +26,9 @@ sequentially.
 - **Date:** YYYY-MM-DD
 
 ## Context
+
 ## Decision
+
 ## Consequences
 ```
 

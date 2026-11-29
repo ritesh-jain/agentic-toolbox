@@ -18,7 +18,11 @@ afterEach(() => {
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 const writeConfig = (): void =>
-  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), JSON.stringify({ targets: ['agents'] }, null, 2), 'utf8');
+  fs.writeFileSync(
+    path.join(tempDir, DEFAULT_CONFIG_NAME),
+    JSON.stringify({ targets: ['agents'] }, null, 2),
+    'utf8',
+  );
 
 describe('doctorCommand', () => {
   it('reports not-present when the target dir is absent', async () => {

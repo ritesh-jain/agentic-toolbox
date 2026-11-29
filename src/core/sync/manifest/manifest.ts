@@ -45,7 +45,11 @@ export function computeFileHash(filePath: string): string {
 }
 
 /** Build a manifest entry describing a file on disk. */
-export function createFileEntry(filePath: string, targetDir: string, target: Target): FileManifestEntry {
+export function createFileEntry(
+  filePath: string,
+  targetDir: string,
+  target: Target,
+): FileManifestEntry {
   const stats = fs.statSync(filePath);
   return {
     hash: computeFileHash(filePath),

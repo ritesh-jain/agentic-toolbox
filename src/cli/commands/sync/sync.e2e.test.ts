@@ -17,7 +17,7 @@ import * as path from 'path';
 import { Writable } from 'stream';
 import { syncCommand } from './sync';
 import { logger } from '@utils';
-import type { Config, SyncArgs } from '@types';
+import type { Config } from '@types';
 
 const CONFIG_NAME = 'agentic-toolbox.json';
 
@@ -36,7 +36,7 @@ function createCapture(): Capture {
     write(
       chunk: Buffer | string,
       _encoding: BufferEncoding,
-      callback: (error?: Error | null) => void
+      callback: (error?: Error | null) => void,
     ): void {
       buffer += chunk.toString();
       callback();

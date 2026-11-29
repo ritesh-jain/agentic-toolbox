@@ -1,5 +1,5 @@
 // Help text templates
-import { FlagDefinition, SubcommandDefinition } from '@types';
+import { FlagDefinition } from '@types';
 import { flags } from '../../args/flags/flags';
 import { subcommands } from '../../args/subcommands/subcommands';
 
@@ -62,7 +62,7 @@ Auto-discovery (when config file is missing):
 }
 
 export function generateCommandHelp(commandName: string): string {
-  const cmd = subcommands.find(c => c.name === commandName);
+  const cmd = subcommands.find((c) => c.name === commandName);
   if (!cmd) {
     return `Unknown command: ${commandName}`;
   }
@@ -82,11 +82,13 @@ Options:
   }
 
   // Add global flags that aren't already defined in command flags
-  const commandFlagNames = new Set(cmd.flags.map(f => f.name));
-  const globalFlagsToShow = ['config', 'verbose', 'help'].filter(name => !commandFlagNames.has(name));
-  
+  const commandFlagNames = new Set(cmd.flags.map((f) => f.name));
+  const globalFlagsToShow = ['config', 'verbose', 'help'].filter(
+    (name) => !commandFlagNames.has(name),
+  );
+
   for (const flagName of globalFlagsToShow) {
-    const flag = flags.find(f => f.name === flagName);
+    const flag = flags.find((f) => f.name === flagName);
     if (flag) {
       help += renderFlagLine(flag);
     }

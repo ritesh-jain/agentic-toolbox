@@ -3,8 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { validateCommand } from './validate';
-import { DEFAULT_CONFIG_NAME } from '@utils';
-import { ConfigError, ConfigErrorCode } from '@utils';
+import { DEFAULT_CONFIG_NAME, ConfigError, ConfigErrorCode } from '@utils';
 import type { ValidateArgs } from '@types';
 
 let originalCwd: string;
@@ -18,7 +17,8 @@ afterEach(() => {
   process.chdir(originalCwd);
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
-const writeConfig = (c: string): void => fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), c, 'utf8');
+const writeConfig = (c: string): void =>
+  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), c, 'utf8');
 
 describe('validateCommand', () => {
   it('succeeds for a valid config', async () => {

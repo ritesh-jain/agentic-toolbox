@@ -4,7 +4,7 @@ import { subcommands } from './subcommands';
 
 describe('subcommands', () => {
   it('defines the expected command names', () => {
-    const names = subcommands.map(c => c.name);
+    const names = subcommands.map((c) => c.name);
     expect(names).toEqual(['sync', 'validate', 'diff', 'init', 'doctor']);
   });
 
@@ -18,7 +18,7 @@ describe('subcommands', () => {
   });
 
   it('exposes the doctor alias "check"', () => {
-    const doctor = subcommands.find(c => c.name === 'doctor');
+    const doctor = subcommands.find((c) => c.name === 'doctor');
     expect(doctor?.alias).toBe('check');
   });
 });

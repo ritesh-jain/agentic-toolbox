@@ -49,7 +49,7 @@ export function parseFrontmatter(content: string): ParsedContent {
     };
   }
 
-  const [, opening, frontmatter, closing] = match;
+  const [, , frontmatter] = match;
   let parsed: FrontmatterData;
 
   try {
@@ -93,7 +93,9 @@ export function stringifyFrontmatter(frontmatter: FrontmatterData): string {
   }
 }
 
-export function extractFrontmatterDelimiters(content: string): { opening: string; closing: string } | null {
+export function extractFrontmatterDelimiters(
+  content: string,
+): { opening: string; closing: string } | null {
   const match = content.match(FRONTMATTER_REGEX);
   if (!match) {
     return null;

@@ -28,7 +28,7 @@ per-target transforms and merge precedence (project overrides toolkit).
     `transformAgents = target.transforms`, `filesSynced`).
   - **prepareTarget** (skipped on dry-run): backup (if enabled) → cleanup
     (unless `conflict === 'warn'`) → mkdir `agents/` + `skills/`.
-  - **Dry run** lists what *would* sync and returns without writing/deleting.
+  - **Dry run** lists what _would_ sync and returns without writing/deleting.
   - **Agents**: transform targets (`target.transforms`) read each `.md`,
     transform, and atomic-write; non-transform targets are delegated to `merger`.
   - **Skills**: delegated to `merger` (recursive copy of selected dirs).
@@ -79,7 +79,7 @@ per-target transforms and merge precedence (project overrides toolkit).
   existing files (no wipe) and skips+warns per file; `overwrite`/`backup` wipe
   the target first, then write.
 - **Backup** (when `config.sync.backup` or `conflict === 'backup'`) is created
-  *inside* the target at `<dir>/.bak-<YYYYMMDD-HHMMSS>` and preserved across
+  _inside_ the target at `<dir>/.bak-<YYYYMMDD-HHMMSS>` and preserved across
   cleanup (cleanup removes everything except `.bak-*`).
 - Dry run is strictly read-only (no backup, cleanup, or writes).
 

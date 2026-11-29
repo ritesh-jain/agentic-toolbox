@@ -9,7 +9,9 @@ import * as fs from 'fs';
 //   `import.meta` with an empty object, but that branch is guarded out.
 const baseDir: string =
   typeof __dirname !== 'undefined'
-    ? (typeof __dirname === 'string' ? __dirname : '')
+    ? typeof __dirname === 'string'
+      ? __dirname
+      : ''
     : path.dirname(fileURLToPath(import.meta.url));
 
 export const DEFAULT_CONFIG_NAME = 'agentic-toolbox.json';
@@ -35,7 +37,7 @@ export function getPackageVersion(): string {
   for (const packageJsonPath of possiblePaths) {
     try {
       const content = fs.readFileSync(packageJsonPath, 'utf8');
-      const pkg = JSON.parse(content);
+      const pkg = JSON.parse(content) as { version?: string };
       if (pkg.version) {
         cachedVersion = pkg.version;
         return cachedVersion;

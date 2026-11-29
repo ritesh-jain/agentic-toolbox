@@ -1,11 +1,13 @@
 // Doctor command — read-only pre-flight report of target directories vs tool-managed files
 import { CliArgs, CommandResult, validateTargets, FILE_EXTENSION, Target } from '@types';
-import { loadConfig } from '@core';
-import { getTargetConfig } from '@core';
-import { loadManifest } from '@core';
-import { logger } from '@utils';
-import { getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
-import { sanitizePath } from '@utils';
+import { loadConfig, getTargetConfig, loadManifest } from '@core';
+import {
+  logger,
+  getPackageVersion,
+  getParentProjectRoot,
+  getToolkitDir,
+  sanitizePath,
+} from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -43,7 +45,9 @@ export async function doctorCommand(args: CliArgs): Promise<CommandResult> {
       const manifest = loadManifest(manifestDir, targetName);
       if (manifest) {
         const count = Object.keys(manifest.files).length;
-        logger.info(`last sync: ${count} file(s) recorded in ${path.join(manifestDir, `${targetName}.json`)}`);
+        logger.info(
+          `last sync: ${count} file(s) recorded in ${path.join(manifestDir, `${targetName}.json`)}`,
+        );
       } else {
         logger.info('last sync: no manifest recorded yet');
       }
@@ -53,8 +57,18 @@ export async function doctorCommand(args: CliArgs): Promise<CommandResult> {
         continue;
       }
 
-      reportManagedDir('agents', path.join(targetDir, 'agents'), managedAgents, targetConfig.directory);
-      reportManagedDir('skills', path.join(targetDir, 'skills'), managedSkills, targetConfig.directory);
+      reportManagedDir(
+        'agents',
+        path.join(targetDir, 'agents'),
+        managedAgents,
+        targetConfig.directory,
+      );
+      reportManagedDir(
+        'skills',
+        path.join(targetDir, 'skills'),
+        managedSkills,
+        targetConfig.directory,
+      );
     }
 
     logger.success('\nDoctor complete - no changes made');
@@ -74,7 +88,7 @@ function reportManagedDir(
   label: string,
   managedDir: string,
   managedNames: Set<string>,
-  targetDirLabel: string
+  targetDirLabel: string,
 ): void {
   if (!fs.existsSync(managedDir)) {
     logger.info(`${targetDirLabel}/${label}: not present`);
@@ -92,7 +106,7 @@ function reportManagedDir(
   const foreign = entries.filter((entry) => !managedNames.has(entry));
 
   logger.info(
-    `${targetDirLabel}/${label}: ${managedPresent.length} managed file(s)/dir(s) present, ${entries.length} total`
+    `${targetDirLabel}/${label}: ${managedPresent.length} managed file(s)/dir(s) present, ${entries.length} total`,
   );
 
   for (const entry of managedPresent) {
@@ -100,7 +114,9 @@ function reportManagedDir(
   }
 
   for (const entry of foreign) {
-    logger.warn(`  ! ${targetDirLabel}/${label}/${entry} (not managed by toolkit+project — at risk on next sync wipe)`);
+    logger.warn(
+      `  ! ${targetDirLabel}/${label}/${entry} (not managed by toolkit+project — at risk on next sync wipe)`,
+    );
   }
 }
 
@@ -108,10 +124,13 @@ function reportManagedDir(
 function collectManagedAgents(
   toolkitDir: string,
   projectRoot: string,
-  projectAgentsPath?: string
+  projectAgentsPath?: string,
 ): Set<string> {
   const names = new Set<string>();
-  const dirs = [path.join(toolkitDir, 'agents'), path.join(projectRoot, projectAgentsPath || 'agents')];
+  const dirs = [
+    path.join(toolkitDir, 'agents'),
+    path.join(projectRoot, projectAgentsPath || 'agents'),
+  ];
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) {
       continue;
@@ -129,10 +148,13 @@ function collectManagedAgents(
 function collectManagedSkills(
   toolkitDir: string,
   projectRoot: string,
-  projectSkillsPath?: string
+  projectSkillsPath?: string,
 ): Set<string> {
   const names = new Set<string>();
-  const dirs = [path.join(toolkitDir, 'skills'), path.join(projectRoot, projectSkillsPath || 'skills')];
+  const dirs = [
+    path.join(toolkitDir, 'skills'),
+    path.join(projectRoot, projectSkillsPath || 'skills'),
+  ];
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) {
       continue;

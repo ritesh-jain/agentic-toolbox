@@ -6,7 +6,7 @@ import { initCommand } from './init';
 import { DEFAULT_CONFIG_NAME } from '@utils';
 import type { InitArgs } from '@types';
 
-const promptState = vi.hoisted(() => ({ mode: 'targets' as 'targets' | 'agents' | 'cancel' }));
+const promptState = vi.hoisted(() => ({ mode: 'targets' }));
 vi.mock('@inquirer/prompts', () => ({
   checkbox: async (opts: { message: string }) => {
     if (promptState.mode === 'cancel') {
@@ -40,7 +40,11 @@ describe('initCommand', () => {
   it('writes a config with provided targets (prompts skipped)', async () => {
     const r = await initCommand({ targets: ['opencode', 'claude'] } satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as { targets: string[]; agents: string[]; skills: string[] };
+    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as {
+      targets: string[];
+      agents: string[];
+      skills: string[];
+    };
     expect(w.targets).toEqual(['opencode', 'claude']);
     expect(w.agents).toEqual([]);
     expect(w.skills).toEqual([]);
@@ -69,14 +73,26 @@ describe('initCommand', () => {
   });
 
   it('applies verbose and noColor flags', async () => {
-    expect((await initCommand({ targets: ['opencode'], verbose: true, noColor: true } satisfies InitArgs)).success).toBe(true);
+    expect(
+      (
+        await initCommand({
+          targets: ['opencode'],
+          verbose: true,
+          noColor: true,
+        } satisfies InitArgs)
+      ).success,
+    ).toBe(true);
   });
 
   it('interactive: prompts for targets, agents, skills (no args.targets)', async () => {
     promptState.mode = 'targets';
     const r = await initCommand({} satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as { targets: string[]; agents: string[]; skills: string[] };
+    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as {
+      targets: string[];
+      agents: string[];
+      skills: string[];
+    };
     expect(w.targets).toEqual(['opencode']);
     expect(w.agents).toEqual(['agent-creator']);
     expect(w.skills).toEqual(['skill-creator']);

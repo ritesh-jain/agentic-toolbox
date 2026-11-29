@@ -1,19 +1,23 @@
 ## Requirements
 
 ### Type
+
 Skill
 
 ### Basic Information
+
 - **Name**: git-status-formatter
 - **Purpose**: Format git status output in a readable, structured way with categorized file changes
 - **Trigger**: When user asks to see git status, check repository state, or view working tree changes
 
 ### Technical Requirements
+
 - **Technologies**: Git, Bash
 - **Capabilities**: Parse git status output, categorize changes, format output
 - **Platform**: Claude, OpenCode
 
 ### Clarified Requirements
+
 - **Exclusions**: Not for viewing diffs, commit history, or branch listings
 - **Input**: Git repository path
 - **Output**: Formatted status summary with sections
@@ -38,6 +42,7 @@ Skill
    - Relevance: Medium
 
 ### Suggested Patterns
+
 - Use `git status --porcelain` for machine-readable output
 - Categorize files by status (staged, modified, untracked)
 - Include summary statistics
@@ -47,6 +52,7 @@ Skill
 ## Summary
 
 Gathered requirements for: git-status-formatter
+
 - Type: Skill
 - References found: 3
 - Key patterns: Git status parsing, categorization, formatting

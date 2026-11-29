@@ -3,19 +3,22 @@ import { CliArgs, FlagDefinition, SubcommandDefinition } from '@types';
 import { flags } from '../flags/flags';
 import { subcommands } from '../subcommands/subcommands';
 import { getFlagStrategy } from '../strategies/strategies';
-import { CliError, CliErrorCode } from '@utils';
-import { MESSAGES } from '@utils';
+import { CliError, CliErrorCode, MESSAGES } from '@utils';
 
 function kebabToCamel(str: string): string {
-  return str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+  return str.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 function findFlagDef(allFlags: FlagDefinition[], flagName: string): FlagDefinition | undefined {
   const camelFlagName = kebabToCamel(flagName);
-  return allFlags.find(f => f.name === camelFlagName || f.alias === flagName);
+  return allFlags.find((f) => f.name === camelFlagName || f.alias === flagName);
 }
 
-function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition[]): { args: CliArgs; nextIndex: number } {
+function parseFlags(
+  argv: string[],
+  startIndex: number,
+  allFlags: FlagDefinition[],
+): { args: CliArgs; nextIndex: number } {
   const args: Record<string, unknown> = {};
   let i = startIndex;
 
@@ -27,7 +30,10 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
       const flagDef = findFlagDef(allFlags, flagName);
 
       if (!flagDef) {
-        throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.unknownFlag(`--${flagName}`) });
+        throw new CliError({
+          code: CliErrorCode.CLI_INVALID_ARGS,
+          message: MESSAGES.unknownFlag(`--${flagName}`),
+        });
       }
 
       const targetName = flagDef.name === 'config' ? 'configPath' : flagDef.name;
@@ -38,10 +44,13 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
     } else if (arg.startsWith('-') && arg.length === 2) {
       // Short flag
       const shortFlag = arg[1];
-      const flagDef = allFlags.find(f => f.alias === shortFlag);
+      const flagDef = allFlags.find((f) => f.alias === shortFlag);
 
       if (!flagDef) {
-        throw new CliError({ code: CliErrorCode.CLI_INVALID_ARGS, message: MESSAGES.unknownFlag(`-${shortFlag}`) });
+        throw new CliError({
+          code: CliErrorCode.CLI_INVALID_ARGS,
+          message: MESSAGES.unknownFlag(`-${shortFlag}`),
+        });
       }
 
       const targetName = flagDef.name === 'config' ? 'configPath' : flagDef.name;
@@ -59,16 +68,16 @@ function parseFlags(argv: string[], startIndex: number, allFlags: FlagDefinition
     i++;
   }
 
-  return { args: args as unknown as CliArgs, nextIndex: i };
+  return { args: args, nextIndex: i };
 }
 
 export function parseArgs(argv: string[]): CliArgs {
   // Normalize alias tokens passed in flag form (e.g. `--check`) into positional
   // command tokens so they resolve to their canonical subcommand below.
-  const normalizedArgv = argv.map(arg => {
+  const normalizedArgv = argv.map((arg) => {
     if (arg.startsWith('--')) {
       const name = arg.slice(2);
-      if (subcommands.some(c => c.alias === name)) return name;
+      if (subcommands.some((c) => c.alias === name)) return name;
     }
     return arg;
   });
@@ -87,7 +96,9 @@ export function parseArgs(argv: string[]): CliArgs {
   }
 
   // Get subcommand definition if command exists (match canonical name or alias)
-  const subcommand = command ? subcommands.find(c => c.name === command || c.alias === command) : undefined;
+  const subcommand = command
+    ? subcommands.find((c) => c.name === command || c.alias === command)
+    : undefined;
 
   // Combine global flags with subcommand-specific flags
   const allFlags = subcommand ? [...flags, ...subcommand.flags] : flags;
@@ -116,9 +127,9 @@ export function parseArgs(argv: string[]): CliArgs {
 }
 
 export function getFlagDefinition(name: string): FlagDefinition | undefined {
-  return flags.find(f => f.name === name || f.alias === name);
+  return flags.find((f) => f.name === name || f.alias === name);
 }
 
 export function getSubcommandDefinition(name: string): SubcommandDefinition | undefined {
-  return subcommands.find(c => c.name === name || c.alias === name);
+  return subcommands.find((c) => c.name === name || c.alias === name);
 }

@@ -42,8 +42,12 @@ describe('syncCommand', () => {
 
   it('honors quiet and verbose', async () => {
     defaultConfig();
-    expect((await syncCommand({ dryRun: true, quiet: true } satisfies SyncArgs)).success).toBe(true);
-    expect((await syncCommand({ dryRun: true, verbose: true } satisfies SyncArgs)).success).toBe(true);
+    expect((await syncCommand({ dryRun: true, quiet: true } satisfies SyncArgs)).success).toBe(
+      true,
+    );
+    expect((await syncCommand({ dryRun: true, verbose: true } satisfies SyncArgs)).success).toBe(
+      true,
+    );
   });
 
   it('validates targets provided via args', async () => {

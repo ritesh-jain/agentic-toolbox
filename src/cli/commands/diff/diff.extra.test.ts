@@ -18,7 +18,11 @@ afterEach(() => {
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 const wc = (t: string[]): void =>
-  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), JSON.stringify({ targets: t }, null, 2), 'utf8');
+  fs.writeFileSync(
+    path.join(tempDir, DEFAULT_CONFIG_NAME),
+    JSON.stringify({ targets: t }, null, 2),
+    'utf8',
+  );
 
 describe('diffCommand extra branches', () => {
   it('verbose printDiff: old-undefined (target longer) and new-undefined (toolkit longer)', async () => {

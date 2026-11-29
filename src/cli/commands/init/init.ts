@@ -1,12 +1,9 @@
 // Init command implementation
-import { CliArgs, CommandResult, Target, ConflictMode } from '@types';
+import { CliArgs, CommandResult, Target, ConflictMode, TARGET_OPTIONS } from '@types';
 import { createDefaultConfig } from '@core';
-import { logger } from '@utils';
-import { getPackageVersion } from '@utils';
+import { logger, getPackageVersion, getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@utils';
-import { TARGET_OPTIONS } from '@types';
 import { AGENT_OPTIONS } from '@agents';
 import { SKILL_OPTIONS } from '@skills';
 
@@ -19,11 +16,11 @@ async function promptForTargets(): Promise<Target[]> {
     choices: TARGET_OPTIONS,
     required: true,
     validate: (choices: readonly { value: string; checked: boolean }[]) => {
-      const selected = choices.filter(c => c.checked).map(c => c.value);
+      const selected = choices.filter((c) => c.checked).map((c) => c.value);
       return selected.length > 0 || 'Select at least one target';
     },
   });
-  return answers as Target[];
+  return answers;
 }
 
 // Optional multi-select (empty selection = sync none). Returns the chosen values.
@@ -35,13 +32,13 @@ async function promptOptional(label: string, options: Option[]): Promise<string[
     choices: options,
     required: false,
   });
-  return answers as string[];
+  return answers;
 }
 
 // Single-select (radio) for the conflict mode.
 async function promptConflict(): Promise<ConflictMode> {
   const { select } = await import('@inquirer/prompts');
-  return (await select({
+  return select<ConflictMode>({
     message: 'When a file already exists, what should sync do?',
     choices: [
       { name: 'Overwrite', value: 'overwrite' },
@@ -49,7 +46,7 @@ async function promptConflict(): Promise<ConflictMode> {
       { name: 'Backup & overwrite', value: 'backup' },
     ],
     default: 'warn',
-  })) as ConflictMode;
+  });
 }
 
 export async function initCommand(args: CliArgs): Promise<CommandResult> {
@@ -74,7 +71,7 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
 
     // Interactivity is driven by the required field (targets): if --targets is
     // provided, everything required is known → non-interactive (optional fields
-  // use flags or defaults). Otherwise prompt for the missing required info.
+    // use flags or defaults). Otherwise prompt for the missing required info.
     const needTargets = !args.targets;
 
     let targets: Target[] = [];
@@ -85,9 +82,14 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
     }
 
     // Optional fields: flags when provided; else prompt (interactive) or default.
-    const agents = args.agents ?? (needTargets ? await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS) : []);
-    const skills = args.skills ?? (needTargets ? await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS) : []);
-    const conflict = (args.conflict as ConflictMode) ?? (needTargets ? await promptConflict() : 'warn');
+    const agents =
+      args.agents ??
+      (needTargets ? await promptOptional('Select agents to sync (optional):', AGENT_OPTIONS) : []);
+    const skills =
+      args.skills ??
+      (needTargets ? await promptOptional('Select skills to sync (optional):', SKILL_OPTIONS) : []);
+    const conflict =
+      (args.conflict as ConflictMode) ?? (needTargets ? await promptConflict() : 'warn');
 
     const config = createDefaultConfig();
     config.targets = targets.length > 0 ? targets : ['agents'];

@@ -15,6 +15,7 @@ I create new agent definitions that work across multiple AI platforms (Claude an
 ## When to Use Me
 
 Use this skill when:
+
 - Creating a new agent for your project
 - Building specialized AI assistants
 - Adding new personas with specific capabilities
@@ -25,6 +26,7 @@ Use this skill when:
 ### Step 1: Gather Requirements
 
 Ask the user for:
+
 - **Agent name** (lowercase, hyphens only, must match file name)
 - **Purpose** (what this agent does)
 - **Trigger conditions** (when to call it)
@@ -43,6 +45,7 @@ Read [AGENT_TEMPLATE.md](references/AGENT_TEMPLATE.md) for the complete agent fo
 Read [frontmatter.md](references/frontmatter.md) for detailed field constraints and validation rules.
 
 Based on the target platforms:
+
 - **Single target** (`claude` or `opencode`): Include only fields for that platform
 - **Multiple targets**: Include all fields for all targets (superset)
 
@@ -53,6 +56,7 @@ Follow the template to write the frontmatter for your agent.
 The Markdown body after frontmatter contains the system prompt. This defines the agent's persona, responsibilities, and behavioral guidelines.
 
 Read [prompt.md](references/prompt.md) for the complete system prompt reference, including:
+
 - Recommended structure (Role, Responsibilities, Constraints, etc.)
 - Behavioral guidelines and technical domain
 - Workflow and output format
@@ -97,6 +101,7 @@ After returning the file content, provide a brief summary of what was created:
 ## Summary
 
 Created agent: [agent-name]
+
 - [AgentName].md: Agent file with frontmatter and system prompt
 - Platforms: [list of supported platforms]
 - Mode: [primary/subagent/all]
@@ -105,6 +110,7 @@ Created agent: [agent-name]
 ## Examples
 
 See the [assets/examples/](assets/examples/) directory for complete examples:
+
 - [read-only-researcher.md](assets/examples/read-only-researcher.md) - Read-only code analysis agent
 - [code-reviewer.md](assets/examples/code-reviewer.md) - Code review agent with specific tools
 - [docs-writer.md](assets/examples/docs-writer.md) - Documentation generation agent

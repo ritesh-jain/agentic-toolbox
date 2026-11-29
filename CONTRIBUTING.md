@@ -36,12 +36,14 @@ npm run dev
 ### 1. Reporting Issues
 
 Before starting work on a bug or a new feature, please check if an issue already exists. If not, open a new issue with the following:
+
 - **Bugs**: A clear description of the bug, steps to reproduce it, and the expected vs. actual behavior.
 - **Feature Requests**: A detailed explanation of the proposed feature, the problem it solves, and how it fits into the product vision.
 
 ### 2. Branching Strategy
 
 We use a structured branching model to keep the git history clean. Please use the following prefixes for your branch names:
+
 - `feat/` → New features (e.g., `feat/yaml-frontmatter-parser`)
 - `fix/` → Bug fixes (e.g., `fix/transform-multiline-strings`)
 - `docs/` → Documentation updates (e.g., `docs/update-cli-help`)
@@ -54,6 +56,7 @@ Agentic Toolbox follows the [Conventional Commits](https://www.conventionalcommi
 **Format**: `<type>(<scope>): <description>`
 
 **Common Types**:
+
 - `feat`: A new feature
 - `fix`: A bug fix
 - `docs`: Documentation only changes
@@ -68,6 +71,7 @@ Agentic Toolbox follows the [Conventional Commits](https://www.conventionalcommi
 ### 4. Pull Request Process
 
 When you are ready to submit your changes, open a Pull Request (PR) against the `main` branch. A high-quality PR should include:
+
 - **Context**: A summary of what was changed and why.
 - **Link**: Reference to the issue it resolves (e.g., `Closes #123`).
 - **Verification**: Evidence that the changes were tested (e.g., build output, manual test results).
@@ -91,6 +95,7 @@ Before submitting your PR, please ensure you have completed the following:
 ## 🧐 Review Process
 
 All PRs undergo a review process to ensure architectural alignment and code quality.
+
 - **Feedback**: You may receive requests for changes. This is a normal part of the collaborative process.
 - **Iterative Improvements**: Please address feedback promptly and push updated commits to your branch.
 - **Approval**: Once the reviewer is satisfied, the PR will be merged into the main branch.

@@ -80,9 +80,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    const backupDir = fs
-      .readdirSync(targetDir)
-      .find((entry) => entry.startsWith('.bak-'));
+    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk3-agent.md'))).toBe(true);
@@ -104,9 +102,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
 
     // No .bak-<ts> directory should exist inside the target.
-    const backupDir = fs
-      .readdirSync(targetDir)
-      .find((entry) => entry.startsWith('.bak-'));
+    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeUndefined();
 
     // overwrite mode runs cleanup, wiping the stale file and writing the selected one.
@@ -134,9 +130,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain(`agents/${fileName}`);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
   });
 
   it('honors a custom config.paths.agents directory', async () => {
@@ -152,9 +146,9 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom3-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom3-agent.md'))).toBe(
+      true,
+    );
   });
 
   it('syncs nothing for an empty selection (agents:[] skills:[])', async () => {
@@ -169,7 +163,7 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual([]);
     expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'ignored3-agent.md'))
+      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'ignored3-agent.md')),
     ).toBe(false);
   });
 
