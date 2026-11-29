@@ -24,6 +24,23 @@ npm run build
 `agents/` and `skills/` assets are copied once into `dist/{agents,skills}` so they
 ship with the package.
 
+## Lint & format
+
+```bash
+npm run lint          # ESLint (typescript-eslint, type-aware)
+npm run lint:fix      # auto-fix safe issues
+npm run format        # Prettier --write
+npm run format:check  # Prettier --check (used in CI)
+```
+
+ESLint (flat config in `eslint.config.mjs`) enforces: no `any`, no import
+extensions, barrel-only cross-layer imports, and type-aware rules. typescript-eslint
+runs on the **TypeScript 7.1 native backend** (`projectService.EXPERIMENTAL_backend:
+'tsgo'`) — the `typescript` package is 6.x only as the classic-API peer, while the
+`tsc` you run is **7.1** via `@typescript/native`. Prettier handles formatting
+(`.prettierrc`); `eslint-config-prettier` disables conflicting ESLint rules. Both run
+in CI (`.github/workflows/validate.yml`).
+
 ## Dev loop
 
 ```bash

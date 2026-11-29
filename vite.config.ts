@@ -35,13 +35,24 @@ const entries = {
   'skills/index': resolve(import.meta.dirname, 'skills/index.ts'),
 };
 
-const external = ['yaml', '@inquirer/prompts', /^node:/, 'fs', 'path', 'url', 'crypto', 'os', 'module'];
+const external = [
+  'yaml',
+  '@inquirer/prompts',
+  /^node:/,
+  'fs',
+  'path',
+  'url',
+  'crypto',
+  'os',
+  'module',
+];
 
 export default defineConfig({
   plugins: [
     dts({
       entryRoot: 'src',
       include: ['src/**/*'],
+      exclude: ['**/*.test.ts'],
       outDirs: [
         { dir: 'dist/esm', moduleFormat: 'esm' },
         { dir: 'dist/cjs', moduleFormat: 'cjs' },
