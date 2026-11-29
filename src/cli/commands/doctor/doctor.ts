@@ -2,8 +2,10 @@
 import { CliArgs, CommandResult, validateTargets, FILE_EXTENSION, Target } from '@/types/index.js';
 import { loadConfig } from '@/core/config/index.js';
 import { getTargetConfig } from '@/core/sync/targets/index.js';
+import { loadManifest } from '@/core/sync/manifest/manifest.js';
 import { logger } from '@/utils/logging/index.js';
 import { getPackageVersion, getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
+import { sanitizePath } from '@/utils/fs/sanitization.js';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -29,12 +31,22 @@ export async function doctorCommand(args: CliArgs): Promise<CommandResult> {
     // Compute the names the tool would manage (toolkit + project overrides).
     const managedAgents = collectManagedAgents(toolkitDir, projectRoot, config.paths?.agents);
     const managedSkills = collectManagedSkills(toolkitDir, projectRoot, config.paths?.skills);
+    const manifestDir = sanitizePath(config.paths?.manifest || '.agentic-toolbox', projectRoot);
 
     for (const targetName of targets) {
       const targetConfig = getTargetConfig(targetName);
       const targetDir = path.join(projectRoot, targetConfig.directory);
 
       logger.info(`\n--- Doctor for ${targetConfig.directory} ---`);
+
+      // Report the last-sync manifest (written by `sync`), if any.
+      const manifest = loadManifest(manifestDir, targetName);
+      if (manifest) {
+        const count = Object.keys(manifest.files).length;
+        logger.info(`last sync: ${count} file(s) recorded in ${path.join(manifestDir, `${targetName}.json`)}`);
+      } else {
+        logger.info('last sync: no manifest recorded yet');
+      }
 
       if (!fs.existsSync(targetDir)) {
         logger.info(`${targetConfig.directory}: not present (nothing to back up)`);

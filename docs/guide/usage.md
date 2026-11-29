@@ -41,6 +41,7 @@ All fields are optional.
 | `transform.preserveComments` | `boolean` | `false` | Wired | Preserves YAML comments (via `parseDocument`). |
 | `paths.agents` | `string` | `"agents"` | Wired | Master agent dir (relative to project root). |
 | `paths.skills` | `string` | `"skills"` | Wired | Master skill dir (relative to project root). |
+| `paths.manifest` | `string` | `".agentic-toolbox"` | Wired | Directory (relative to project root) for per-target sync manifests (`<dir>/<target>.json`). |
 
 ## How It Works
 

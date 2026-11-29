@@ -137,7 +137,7 @@ describe('createDefaultConfig (schema.ts)', () => {
     expect(config.skills).toEqual([]);
     expect(config.sync).toEqual({ backup: true, conflict: 'warn' });
     expect(config.transform).toEqual({ preserveComments: false });
-    expect(config.paths).toEqual({ agents: 'agents', skills: 'skills' });
+    expect(config.paths).toEqual({ agents: 'agents', skills: 'skills', manifest: '.agentic-toolbox' });
     expect(config.version).toBe(CURRENT_CONFIG_VERSION);
   });
 

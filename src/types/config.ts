@@ -29,6 +29,8 @@ export interface TransformConfig {
 export interface PathsConfig {
   agents?: string;
   skills?: string;
+  /** Directory (relative to project root) for per-target sync manifests. Default: ".agentic-toolbox". */
+  manifest?: string;
 }
 
 export interface LoadedConfig extends Config {

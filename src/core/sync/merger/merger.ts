@@ -1,8 +1,15 @@
-// Project merge logic
-import { LoadedConfig, FILE_EXTENSION } from '@/types/index.js';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
-import * as fs from 'fs';
-import * as path from 'path';
+// Project merge logic — the copy/merge orchestrator for non-transform agents and
+// for skills (recursive directory copy). Selection- and conflict-aware: it honors
+// the config selection (empty = none) and the per-file conflict policy, and emits
+// the same `[OK]`/override warnings as the transform path. Transform targets
+// (opencode/claude) keep their inline transform loop in sync-target because a
+// plain copy would drop the transform.
+import path from 'path';
+import { FILE_EXTENSION, type ConflictMode } from '@/types/index.js';
+import type { Selector } from '../selection/selection.js';
+import { copyFile, copyPath, exists, readDirectory, isDirectory, ensureDirectory } from '@/utils/fs/operations.js';
+import { decideConflict } from '../conflict.js';
+import { log, logger } from '@/utils/logging/index.js';
 
 export interface MergeResult {
   overwritten: string[];
@@ -10,84 +17,104 @@ export interface MergeResult {
   skipped: string[];
 }
 
-export async function mergeAgents(
-  targetDir: string,
-  toolkitDir: string,
-  projectDir: string,
-  config: LoadedConfig
-): Promise<MergeResult> {
+/** Everything the merge loops need. `toolkitDir` contains `agents/` and `skills/`. */
+export interface MergeContext {
+  targetDir: string;
+  /** Target directory label used in logs, e.g. `.opencode`. */
+  targetLabel: string;
+  toolkitDir: string;
+  projectDir: string;
+  selector: Selector;
+  conflict: ConflictMode;
+  verbose: boolean;
+}
+
+type WriteOutcome = 'written' | 'skipped';
+
+/** Merge toolkit + project agents (project overrides toolkit) with conflict policy. */
+export function mergeAgents(ctx: MergeContext): MergeResult {
   const result: MergeResult = { overwritten: [], added: [], skipped: [] };
+  const toolkitAgentsDir = path.join(ctx.toolkitDir, 'agents');
 
-  const toolkitAgentsDir = path.join(toolkitDir, 'agents');
-  const projectAgentsDir = projectDir;
-
-  if (!fs.existsSync(toolkitAgentsDir) && !fs.existsSync(projectAgentsDir)) {
-    return result;
+  if (!exists(toolkitAgentsDir)) {
+    log(`    Toolkit agents directory not found: ${toolkitAgentsDir}`, ctx.verbose);
+  }
+  const toolkitFiles = listAgentFiles(toolkitAgentsDir);
+  for (const file of toolkitFiles) {
+    if (!ctx.selector.agent(file)) continue;
+    (writeAgent(ctx, toolkitAgentsDir, file) === 'written' ? result.added : result.skipped).push(file);
   }
 
-  const toolkitFiles = new Set(fs.existsSync(toolkitAgentsDir)
-    ? fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION))
-    : []);
-  const projectFiles = new Set(fs.existsSync(projectAgentsDir)
-    ? fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION))
-    : []);
-
-  const allFiles = new Set([...toolkitFiles, ...projectFiles]);
-
-  for (const file of allFiles) {
-    const destPath = path.join(targetDir, 'agents', file);
-    const isInToolkit = toolkitFiles.has(file);
-    const isInProject = projectFiles.has(file);
-
-    if (isInProject) {
-      // Project file takes precedence
-      const srcPath = path.join(projectAgentsDir, file);
-      fs.copyFileSync(srcPath, destPath);
-      if (isInToolkit) {
-        result.overwritten.push(file);
-      } else {
-        result.added.push(file);
-      }
-    } else if (isInToolkit) {
-      // Only in toolkit
-      const srcPath = path.join(toolkitAgentsDir, file);
-      fs.copyFileSync(srcPath, destPath);
-      result.added.push(file);
-    }
+  if (!exists(ctx.projectDir)) {
+    log(`    Project agents directory not found: ${ctx.projectDir}`, ctx.verbose);
+  }
+  const projectFiles = listAgentFiles(ctx.projectDir);
+  const toolkitSet = new Set(toolkitFiles);
+  for (const file of projectFiles) {
+    if (!ctx.selector.agent(file)) continue;
+    const overrides = toolkitSet.has(file);
+    if (overrides) logger.warn(`Conflict: project agent '${file}' overrides toolkit template`);
+    const outcome = writeAgent(ctx, ctx.projectDir, file);
+    if (outcome === 'skipped') result.skipped.push(file);
+    else (overrides ? result.overwritten : result.added).push(file);
   }
 
   return result;
 }
 
-export async function mergeSkills(
-  targetDir: string,
-  toolkitDir: string,
-  projectDir: string
-): Promise<MergeResult> {
+/** Merge toolkit + project skills (project overrides toolkit) with conflict policy. */
+export function mergeSkills(ctx: MergeContext): MergeResult {
   const result: MergeResult = { overwritten: [], added: [], skipped: [] };
+  const toolkitSkillsDir = path.join(ctx.toolkitDir, 'skills');
 
-  const toolkitSkillsDir = path.join(toolkitDir, 'skills');
-  const projectSkillsDir = projectDir;
-
-  if (!fs.existsSync(toolkitSkillsDir) && !fs.existsSync(projectSkillsDir)) {
-    return result;
+  if (!exists(toolkitSkillsDir)) {
+    log(`    Toolkit skills directory not found: ${toolkitSkillsDir}`, ctx.verbose);
+  }
+  const toolkitDirs = listSkillDirs(toolkitSkillsDir);
+  for (const dir of toolkitDirs) {
+    if (!ctx.selector.skill(dir)) continue;
+    (writeSkill(ctx, toolkitSkillsDir, dir) === 'written' ? result.added : result.skipped).push(dir);
   }
 
-  // For skills, we do recursive directory merge
-  // Project skills overwrite toolkit skills
-  if (fs.existsSync(toolkitSkillsDir)) {
-    copyDirectoryRecursive(toolkitSkillsDir, path.join(targetDir, 'skills'));
-    result.added.push('skills/ (toolkit)');
+  if (!exists(ctx.projectDir)) {
+    log(`    Project skills directory not found: ${ctx.projectDir}`, ctx.verbose);
   }
-
-  if (fs.existsSync(projectSkillsDir)) {
-    copyDirectoryRecursive(projectSkillsDir, path.join(targetDir, 'skills'));
-    result.overwritten.push('skills/ (project)');
+  const projectDirs = listSkillDirs(ctx.projectDir);
+  const toolkitSet = new Set(toolkitDirs);
+  for (const dir of projectDirs) {
+    if (!ctx.selector.skill(dir)) continue;
+    const overrides = toolkitSet.has(dir);
+    if (overrides) logger.warn(`Conflict: project skill '${dir}' overrides toolkit template`);
+    const outcome = writeSkill(ctx, ctx.projectDir, dir);
+    if (outcome === 'skipped') result.skipped.push(dir);
+    else (overrides ? result.overwritten : result.added).push(dir);
   }
 
   return result;
 }
 
-function copyDirectoryRecursive(src: string, dest: string): void {
-  fs.cpSync(src, dest, { recursive: true });
+function writeAgent(ctx: MergeContext, srcDir: string, file: string): WriteOutcome {
+  const destPath = path.join(ctx.targetDir, 'agents', file);
+  if (decideConflict(ctx.conflict, destPath, `agent '${file}'`) === 'skip') return 'skipped';
+  ensureDirectory(path.dirname(destPath));
+  copyFile(path.join(srcDir, file), destPath);
+  log(`[OK]   '${file.replace(/\.md$/, '')}' Agent Synced to ${ctx.targetLabel}`, true);
+  return 'written';
+}
+
+function writeSkill(ctx: MergeContext, srcDir: string, dir: string): WriteOutcome {
+  const destPath = path.join(ctx.targetDir, 'skills', dir);
+  if (decideConflict(ctx.conflict, destPath, `skill '${dir}'`) === 'skip') return 'skipped';
+  ensureDirectory(path.dirname(destPath));
+  copyPath(path.join(srcDir, dir), destPath);
+  log(`[OK]   '${dir}' Skill Synced to ${ctx.targetLabel}`, true);
+  return 'written';
+}
+
+function listAgentFiles(dir: string): string[] {
+  return exists(dir) ? readDirectory(dir).filter((f) => f.endsWith(FILE_EXTENSION)) : [];
+}
+
+function listSkillDirs(dir: string): string[] {
+  return exists(dir) ? readDirectory(dir).filter((f) => isDirectory(path.join(dir, f))) : [];
 }

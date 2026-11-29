@@ -120,6 +120,13 @@ export function validateConfig(config: Config): ValidationResult {
           value: config.paths.skills,
         });
       }
+      if (config.paths.manifest !== undefined && typeof config.paths.manifest !== 'string') {
+        errors.push({
+          field: 'paths.manifest',
+          message: 'paths.manifest must be a string',
+          value: config.paths.manifest,
+        });
+      }
     }
   }
 
@@ -171,6 +178,7 @@ export function createDefaultConfig(): Config {
     paths: {
       agents: 'agents',
       skills: 'skills',
+      manifest: '.agentic-toolbox',
     },
   };
 }

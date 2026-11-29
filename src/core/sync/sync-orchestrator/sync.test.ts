@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { getTargetConfig, getTargetNames } from '@/core/sync/index.js';
 import { getStripFields } from '@/types/index.js';
-import { mergeAgents, mergeSkills } from '@/core/sync/index.js';
+import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '@/core/sync/index.js';
 import {
   createManifest,
   createFileEntry,
@@ -12,7 +12,7 @@ import {
   hasFileChanged,
   updateManifestForSync,
 } from '@/core/sync/index.js';
-import type { LoadedConfig, Target } from '@/types/index.js';
+import type { ConflictMode, Target } from '@/types/index.js';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];
@@ -23,8 +23,35 @@ function makeTempDir(): string {
   return dir;
 }
 
-function makeConfig(): LoadedConfig {
-  return { targets: ['agents'], resolvedTargets: ['agents'] };
+/** Build a MergeContext with a selector derived from the given selection. */
+function makeContext(opts: {
+  targetDir: string;
+  toolkitDir: string;
+  projectDir: string;
+  agents?: string[];
+  skills?: string[];
+  conflict?: ConflictMode;
+}): MergeContext {
+  return {
+    targetDir: opts.targetDir,
+    targetLabel: '.agents',
+    toolkitDir: opts.toolkitDir,
+    projectDir: opts.projectDir,
+    selector: createSelector({
+      resolvedTargets: ['agents'],
+      agents: opts.agents ?? [],
+      skills: opts.skills ?? [],
+    }),
+    conflict: opts.conflict ?? 'warn',
+    verbose: false,
+  };
+}
+
+/** Write a skill directory (with a SKILL.md) under `dir`. */
+function writeSkillDir(dir: string, name: string, content = name): void {
+  const skillDir = path.join(dir, name);
+  fs.mkdirSync(skillDir, { recursive: true });
+  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), content, 'utf8');
 }
 
 afterEach(() => {
@@ -83,7 +110,7 @@ describe('target configs', () => {
 });
 
 describe('mergeAgents', () => {
-  it('copies toolkit and project agents with project taking precedence', async () => {
+  it('copies toolkit and project agents with project taking precedence', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     const projectDir = makeTempDir();
@@ -98,10 +125,15 @@ describe('mergeAgents', () => {
     fs.writeFileSync(path.join(projectDir, 'overlap.md'), 'project-overlap');
     fs.writeFileSync(path.join(projectDir, 'project-only.md'), 'project-only');
 
-    // Destination agents directory must exist for copyFileSync.
-    fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
-
-    const result = await mergeAgents(targetDir, toolkitDir, projectDir, makeConfig());
+    const result = mergeAgents(
+      makeContext({
+        targetDir,
+        toolkitDir,
+        projectDir,
+        agents: ['overlap', 'toolkit-only', 'project-only'],
+        conflict: 'overwrite',
+      }),
+    );
 
     // Overlapping file is recorded as overwritten; unique files as added.
     expect(result.overwritten).toContain('overlap.md');
@@ -122,52 +154,61 @@ describe('mergeAgents', () => {
     );
   });
 
-  it('returns an empty result when neither source exists', async () => {
+  it('returns an empty result when neither source exists', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     // A path that does not exist, so the early-return guard is exercised.
     const projectDir = path.join(makeTempDir(), 'missing');
 
-    const result = await mergeAgents(targetDir, toolkitDir, projectDir, makeConfig());
+    const result = mergeAgents(makeContext({ targetDir, toolkitDir, projectDir }));
 
     expect(result).toEqual({ overwritten: [], added: [], skipped: [] });
   });
 });
 
 describe('mergeSkills', () => {
-  it('merges toolkit and project skills recording added and overwritten entries', async () => {
+  it('merges toolkit and project skills recording added and overwritten entries', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     const projectDir = makeTempDir();
 
     const toolkitSkillsDir = path.join(toolkitDir, 'skills');
-    fs.mkdirSync(toolkitSkillsDir, { recursive: true });
-    fs.writeFileSync(path.join(toolkitSkillsDir, 'toolkit-skill.md'), 'toolkit-skill');
+    // A toolkit-only skill (added) and a shared skill (overwritten by the project).
+    writeSkillDir(toolkitSkillsDir, 'toolkit-skill', 'toolkit-skill');
+    writeSkillDir(toolkitSkillsDir, 'shared', 'toolkit version');
 
     // For skills the project directory itself is the source root.
-    fs.writeFileSync(path.join(projectDir, 'project-skill.md'), 'project-skill');
+    writeSkillDir(projectDir, 'shared', 'project version');
 
-    const result = await mergeSkills(targetDir, toolkitDir, projectDir);
+    const result = mergeSkills(
+      makeContext({
+        targetDir,
+        toolkitDir,
+        projectDir,
+        skills: ['toolkit-skill', 'shared'],
+        conflict: 'overwrite',
+      }),
+    );
 
-    expect(result.added).toContain('skills/ (toolkit)');
-    expect(result.overwritten).toContain('skills/ (project)');
+    expect(result.added).toContain('toolkit-skill');
+    expect(result.overwritten).toContain('shared');
 
     const destSkillsDir = path.join(targetDir, 'skills');
-    expect(fs.readFileSync(path.join(destSkillsDir, 'toolkit-skill.md'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(destSkillsDir, 'toolkit-skill', 'SKILL.md'), 'utf8')).toBe(
       'toolkit-skill'
     );
-    expect(fs.readFileSync(path.join(destSkillsDir, 'project-skill.md'), 'utf8')).toBe(
-      'project-skill'
+    expect(fs.readFileSync(path.join(destSkillsDir, 'shared', 'SKILL.md'), 'utf8')).toBe(
+      'project version'
     );
   });
 
-  it('returns an empty result when neither source exists', async () => {
+  it('returns an empty result when neither source exists', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     // A path that does not exist, so the early-return guard is exercised.
     const projectDir = path.join(makeTempDir(), 'missing');
 
-    const result = await mergeSkills(targetDir, toolkitDir, projectDir);
+    const result = mergeSkills(makeContext({ targetDir, toolkitDir, projectDir }));
 
     expect(result).toEqual({ overwritten: [], added: [], skipped: [] });
   });
