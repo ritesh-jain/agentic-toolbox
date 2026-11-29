@@ -25,8 +25,9 @@ npm install
 # Build the project
 npm run build
 
-# Run in watch mode (for development)
-npm run dev
+# Lint & format (ESLint type-aware + Prettier)
+npm run lint
+npm run format
 ```
 
 ---
@@ -84,7 +85,7 @@ When you are ready to submit your changes, open a Pull Request (PR) against the 
 Before submitting your PR, please ensure you have completed the following:
 
 - [ ] **Follow Standards**: Your code adheres to the project's TypeScript conventions (strict mode, ESM, proper types).
-- [ ] **Linting**: Linting is not yet configured in this project; ensure your code follows the project's TypeScript conventions and formatting.
+- [ ] **Linting**: Run `npm run lint` (ESLint, type-aware) and `npm run format` (Prettier); both must pass (CI enforces).
 - [ ] **Build Check**: You have run `npm run build` and confirmed there are no TypeScript errors.
 - [ ] **No Secrets**: You have verified that no API keys or secrets are committed.
 - [ ] **Tests**: You have run `npm test` (Vitest) and added tests for new functionality.
@@ -104,11 +105,12 @@ All PRs undergo a review process to ensure architectural alignment and code qual
 
 ## 🎯 Code Standards (Summary)
 
-- **Strict TypeScript** — No `any`, explicit types, ESM imports with `.js` extension
+- **Strict TypeScript** — No `any`, explicit types, ESM imports with **no file extensions** (barrel imports cross-layer)
 - **Naming** — `camelCase` variables/functions, `PascalCase` types/interfaces, `UPPER_SNAKE` constants
 - **Error Handling** — Structured result types, early returns, no bare throws
 - **Async** — `async/await` preferred, structured concurrency with `Promise.all`
-- **File Organization** — Single responsibility per module, barrel exports avoided
+- **File Organization** — Single responsibility per module; cross-layer imports via layer barrels (`@types`/`@utils`/`@core`/`@cli`), relative within a layer
+- **Lint & Format** — ESLint (flat, typescript-eslint TS7.1 tsgo backend) + Prettier; `npm run lint` / `npm run format`
 
 ---
 

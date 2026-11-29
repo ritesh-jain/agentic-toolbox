@@ -10,14 +10,14 @@ The earlier `vitest` → `tinypool`/`esbuild` findings (previously 10 vulns) are
 
 ## Posture
 
-| Area                   | Detail                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Runtime `dependencies` | `@inquirer/prompts` (`^8.8.1`), `yaml` (`^2.9.1`) — minimal, actively maintained                                    |
-| `devDependencies`      | `vitest` `^5.1.2`, `vite` `^8.4.0`, `typescript` `^7.0.2`, `unplugin-dts`, `husky`, coverage tooling                |
-| Node engine            | `engines.node` `>=20.0.0`                                                                                           |
-| Module system          | ESM-only (`"type": "module"`); no `require()` — `import` only                                                       |
-| TS7 peer workaround    | `overrides` pins `@volar/typescript` → `typescript` (`$typescript`) so TS7 satisfies the peer without a second copy |
-| Self-pin (dev)         | `agentic-toolbox` `0.7.0` devDependency used to exercise the published binary locally                               |
+| Area                   | Detail                                                                                                                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime `dependencies` | `@inquirer/prompts` (`^8.8.1`), `yaml` (`^2.9.1`) — minimal, actively maintained                                                                                                                     |
+| `devDependencies`      | `vitest` `^5.1.2`, `vite` `^8.4.0`, `typescript` `^6.0.2` (classic-API peer), `@typescript/native` (tsc 7.1), `eslint` + `typescript-eslint` + `prettier`, `unplugin-dts`, `husky`, coverage tooling |
+| Node engine            | `engines.node` `>=20.0.0`                                                                                                                                                                            |
+| Module system          | ESM-only (`"type": "module"`); no `require()` — `import` only                                                                                                                                        |
+| TS7 peer workaround    | `overrides` pins `@volar/typescript` → `typescript` (`$typescript`) so TS7 satisfies the peer without a second copy                                                                                  |
+| Self-pin (dev)         | `agentic-toolbox` `0.7.0` devDependency used to exercise the published binary locally                                                                                                                |
 
 ## Findings
 

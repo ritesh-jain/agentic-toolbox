@@ -104,7 +104,7 @@ throw new SyncError({
 
 - **Single responsibility** per file; split by concern (see `utils/` split into
   `fs`, `logging`, `errors`).
-- **Barrels are thin** — `index.ts` only `export * from './x.js'`. No logic.
+- **Barrels are thin** — `index.ts` only `export * from './x'`. No logic.
 - **Feature-local constants** live next to their feature, not in a global grab-bag.
 - Keep type-only modules free of runtime logic (excluded from coverage).
 
@@ -112,14 +112,14 @@ throw new SyncError({
 
 ## 7. Testing
 
-| Rule            | Detail                                                                                             |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| Framework       | **Vitest** (`vitest run`).                                                                         |
-| Location        | Co-located: `src/**/*.test.ts`.                                                                    |
-| Imports         | Use `@` / `@/…` aliases (configured in `vitest.config.ts`).                                        |
-| Build exclusion | Tests are excluded from the build (`tsconfig.json` `exclude: ["**/*.test.ts"]`); Vitest runs them. |
-| Coverage gate   | Global 80% lines / functions / branches / statements + per-file floor 60% (`vitest.config.ts`).    |
-| Isolation       | Use temp dirs + `afterEach` cleanup; no shared mutable state.                                      |
+| Rule            | Detail                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| Framework       | **Vitest** (`vitest run`).                                                                       |
+| Location        | Co-located: `src/**/*.test.ts`.                                                                  |
+| Imports         | Use layer barrels (`@types`/`@utils`/`@core`/`@cli`) or relative paths — no `@/`, no extensions. |
+| Build exclusion | Tests are typechecked but excluded from `.d.ts` emit (`unplugin-dts` `exclude`); never bundled.  |
+| Coverage gate   | Global 80% lines / functions / branches / statements + per-file floor 60% (`vitest.config.ts`).  |
+| Isolation       | Use temp dirs + `afterEach` cleanup; no shared mutable state.                                    |
 
 ```bash
 npm test             # run once

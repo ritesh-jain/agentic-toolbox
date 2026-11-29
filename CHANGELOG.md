@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Config `version`**: optional `version` field (default `1`) with validation (rejects newer-than-supported) + a `migrateConfig` hook for future migrations.
 - **Performance benchmarks**: `npm run bench` (`vitest bench`) over representative sync workloads.
 - **Per-target sync manifest**: after each sync, a record is written to `<paths.manifest>/<target>.json` (default `.agentic-toolbox/`); `doctor` reports it.
+- **Lint & format tooling**: ESLint (flat, typescript-eslint on the TS7.1 `tsgo` backend) + Prettier; `npm run lint` / `npm run format`; CI gates. Enforces no `any`, no import extensions, barrel-only imports.
 - (v0.9.0 sprint — Production Hardening & Release Readiness; see `docs/TRACKER.md`.)
 
 ### Changed

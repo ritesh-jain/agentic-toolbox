@@ -201,6 +201,18 @@ node dist/esm/index.js sync --verbose
 
 This syncs the toolkit contents to the target directories configured in `agentic-toolbox.json`.
 
+## Lint & Format
+
+Before committing, run the quality gates (both must pass; CI enforces them):
+
+```bash
+npm run lint          # ESLint (typescript-eslint, TS7.1 tsgo backend)
+npm run format        # Prettier --write
+```
+
+Imports are **barrel-only** (`@types`/`@utils`/`@core`/`@cli`/`@agents`/`@skills`)
+and **extensionless**; cross-layer via barrels, relative within a layer.
+
 Users run:
 
 ```bash

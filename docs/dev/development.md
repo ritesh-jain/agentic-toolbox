@@ -81,7 +81,7 @@ skills/     # skill definitions (copied to dist on build)
 ```
 
 The import hierarchy is one-directional: `types` → `utils` → `core` → `cli`.
-Path aliases (`@/`, `@agents`, `@skills`) are configured in `tsconfig.json` (and
+Path aliases (`@types`, `@utils`, `@core`, `@cli`, `@agents`, `@skills`) are configured in `tsconfig.json` (and
 mirrored in `vitest.config.ts`) and resolved at build time by Vite.
 
 ## Sync after changes
