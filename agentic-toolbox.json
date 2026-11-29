@@ -1,16 +1,8 @@
 {
   "version": 1,
-  "targets": [
-    "opencode"
-  ],
-  "agents": [
-    "agentic-tools-creator"
-  ],
-  "skills": [
-    "agent-creator",
-    "agentic-resource-gatherer",
-    "skill-creator"
-  ],
+  "targets": ["opencode"],
+  "agents": ["agentic-tools-creator"],
+  "skills": ["agent-creator", "agentic-resource-gatherer", "skill-creator"],
   "sync": {
     "backup": true,
     "conflict": "warn"
