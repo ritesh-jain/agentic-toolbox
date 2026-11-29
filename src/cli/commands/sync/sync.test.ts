@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { syncCommand } from './sync.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { SyncArgs } from '@/types/index.js';
+import { syncCommand } from './sync';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { SyncArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;
@@ -42,8 +42,12 @@ describe('syncCommand', () => {
 
   it('honors quiet and verbose', async () => {
     defaultConfig();
-    expect((await syncCommand({ dryRun: true, quiet: true } satisfies SyncArgs)).success).toBe(true);
-    expect((await syncCommand({ dryRun: true, verbose: true } satisfies SyncArgs)).success).toBe(true);
+    expect((await syncCommand({ dryRun: true, quiet: true } satisfies SyncArgs)).success).toBe(
+      true,
+    );
+    expect((await syncCommand({ dryRun: true, verbose: true } satisfies SyncArgs)).success).toBe(
+      true,
+    );
   });
 
   it('validates targets provided via args', async () => {

@@ -24,15 +24,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
 
 // Mutable holder read by the mocked getToolkitDir(). Declared via vi.hoisted so
 // it exists before the hoisted vi.mock factory runs.
 const toolkitState = vi.hoisted(() => ({ dir: '' }));
 
-vi.mock('@/utils/fs/paths.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/utils/fs/paths.js')>();
+vi.mock('@utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils')>();
   return {
     ...actual,
     getToolkitDir: () => toolkitState.dir,
@@ -119,9 +119,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain('agents/shared-agent.md');
-    expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'shared-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'shared-agent.md'))).toBe(true);
   });
 
   it('copies a toolkit skill (project skills dir absent)', async () => {
@@ -135,9 +133,9 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual(['skills/tk-skill/']);
-    expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'skills', 'tk-skill', 'SKILL.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(tempDir, '.opencode', 'skills', 'tk-skill', 'SKILL.md'))).toBe(
+      true,
+    );
   });
 
   it('warns and lets a project skill override a toolkit skill (conflict branch)', async () => {
@@ -153,7 +151,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain('skills/shared-skill/');
     expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'skills', 'shared-skill', 'SKILL.md'))
+      fs.existsSync(path.join(tempDir, '.opencode', 'skills', 'shared-skill', 'SKILL.md')),
     ).toBe(true);
   });
 
@@ -169,9 +167,9 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual([]);
-    expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'ignored-agent.md'))
-    ).toBe(false);
+    expect(fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'ignored-agent.md'))).toBe(
+      false,
+    );
   });
 
   it('creates a timestamped backup when sync.backup is true and the target exists', async () => {
@@ -188,9 +186,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     });
 
     expect(result.success).toBe(true);
-    const backupDir = fs
-      .readdirSync(targetDir)
-      .find((entry) => entry.startsWith('.bak-'));
+    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk-agent.md'))).toBe(true);
@@ -209,9 +205,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     });
 
     expect(result.success).toBe(true);
-    expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'custom-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'custom-agent.md'))).toBe(true);
   });
 
   it('dryRun previews toolkit + project files but writes/deletes nothing', async () => {
@@ -256,9 +250,9 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain('agents/proj-only-agent.md');
     expect(result.filesSynced).toContain('skills/proj-only-skill/');
-    expect(
-      fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'proj-only-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(tempDir, '.opencode', 'agents', 'proj-only-agent.md'))).toBe(
+      true,
+    );
   });
 
   it("non-transform 'agents' target: toolkit copy, project override conflict, project skills absent", async () => {
@@ -300,9 +294,7 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual(['agents/proj-agent.md']);
-    expect(
-      fs.existsSync(path.join(tempDir, '.agents', 'agents', 'proj-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(tempDir, '.agents', 'agents', 'proj-agent.md'))).toBe(true);
   });
 
   it("non-transform 'agents' target: project agents + skills dirs absent (not-found logs)", async () => {

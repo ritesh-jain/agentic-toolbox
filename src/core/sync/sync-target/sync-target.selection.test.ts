@@ -10,9 +10,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
-import { getToolkitDir } from '@/utils/fs/paths.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
+import { getToolkitDir } from '@utils';
 
 /** Minimal config; override per-test via the partial. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
@@ -67,9 +67,7 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    const backupDir = fs
-      .readdirSync(targetDir)
-      .find((entry) => entry.startsWith('.bak-'));
+    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
 
@@ -98,9 +96,7 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain(`agents/${fileName}`);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
   });
 
   it('honors a custom config.paths.agents directory', async () => {
@@ -116,9 +112,9 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))).toBe(
+      true,
+    );
   });
 
   it('syncs nothing for an empty selection (agents:[] skills:[])', async () => {
@@ -133,9 +129,9 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual([]);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'ignored-agent.md'))
-    ).toBe(false);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'ignored-agent.md'))).toBe(
+      false,
+    );
   });
 
   it("non-transform 'agents' target copies only the selected subset", async () => {

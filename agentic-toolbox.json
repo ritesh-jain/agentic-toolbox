@@ -1,24 +1,18 @@
 {
-  "targets": [
-    "opencode"
-  ],
-  "agents": [
-    "agentic-tools-creator"
-  ],
-  "skills": [
-    "agent-creator",
-    "agentic-resource-gatherer",
-    "skill-creator"
-  ],
+  "version": 1,
+  "targets": ["opencode"],
+  "agents": ["agentic-tools-creator"],
+  "skills": ["agent-creator", "agentic-resource-gatherer", "skill-creator"],
   "sync": {
-    "incremental": false,
-    "backup": true
+    "backup": true,
+    "conflict": "warn"
   },
   "transform": {
     "preserveComments": false
   },
   "paths": {
     "agents": "agents",
-    "skills": "skills"
+    "skills": "skills",
+    "manifest": ".agentic-toolbox"
   }
 }

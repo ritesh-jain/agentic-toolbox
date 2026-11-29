@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Writable } from 'node:stream';
-import { ConsoleLogger } from './console.js';
+import { ConsoleLogger } from './console';
 
 interface Capture {
   stream: NodeJS.WritableStream;

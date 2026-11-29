@@ -8,14 +8,14 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
+import type { LoadedConfig } from '@types';
 import {
+  syncToTarget,
   getManifestPath,
   hasFileChanged,
   updateManifestForSync,
   createManifest,
-} from '@/core/sync/index.js';
+} from '../index';
 
 /** Minimal config that targets only the standard `.agents` output. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
@@ -77,9 +77,7 @@ describe('sync engine extra (temp cwd)', () => {
     const backupDir = fs.readdirSync(targetDir).find((e) => e.startsWith('.bak-'));
     expect(backupDir).toBeDefined();
     // The backup preserves the pre-existing file.
-    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(
-      true
-    );
+    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(true);
   });
 
   it('succeeds when a project agent would override a toolkit agent', async () => {
@@ -133,11 +131,11 @@ describe('manifest extra helpers', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('builds the manifest path from the target directory', () => {
-    const targetDir = path.join(process.cwd(), '.agents');
-    const manifestPath = getManifestPath(targetDir);
+  it('builds the manifest path from the manifest directory and target', () => {
+    const manifestDir = path.join(process.cwd(), '.agentic-toolbox');
+    const manifestPath = getManifestPath(manifestDir, 'agents');
 
-    expect(manifestPath).toBe(path.join(targetDir, '.agentic-toolbox-manifest.json'));
+    expect(manifestPath).toBe(path.join(manifestDir, 'agents.json'));
   });
 
   it('reports a file as changed when its content differs from the recorded hash', () => {

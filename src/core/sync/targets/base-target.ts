@@ -1,12 +1,12 @@
 // Base class for platform targets. Subclasses declare metadata + a whitelist of
 // fields the platform supports; the base implements the transform (keep only
 // includeFields, drop everything else). Empty includeFields = passthrough.
-import type { Target } from '@/types/index.js';
+import type { Target } from '@types';
 import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '@/core/transform/parser/parser.js';
+} from '../../transform/parser/parser';
 
 export abstract class BaseTarget {
   abstract readonly name: Target;
@@ -21,6 +21,10 @@ export abstract class BaseTarget {
 
   /** Keep only includeFields; drop all other frontmatter fields. */
   transform(content: string, preserveComments = false): string {
+    // The base (passthrough/whitelist) transform does not differentiate on
+    // comment preservation; the parameter exists for signature compatibility
+    // with subclasses that do. Mark it intentionally unused.
+    void preserveComments;
     if (!this.transforms) return content;
     const parsed = parseFrontmatterDocument(content);
     if (!parsed.hasFrontmatter) return content;

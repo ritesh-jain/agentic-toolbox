@@ -1,7 +1,6 @@
 // Filesystem operations
 import * as fs from 'fs';
 import * as path from 'path';
-import { fileURLToPath } from 'url';
 
 export function readFile(filePath: string): string {
   return fs.readFileSync(filePath, 'utf8');
@@ -30,9 +29,22 @@ export function copyDirectory(src: string, dest: string): void {
   fs.cpSync(src, dest, { recursive: true });
 }
 
+/** Copy a file or directory tree (creating the destination's parent dir). */
+export function copyPath(src: string, dest: string): void {
+  ensureDirectory(path.dirname(dest));
+  fs.cpSync(src, dest, { recursive: true });
+}
+
 export function removeDirectory(dirPath: string): void {
   if (fs.existsSync(dirPath)) {
     fs.rmSync(dirPath, { recursive: true, force: true });
+  }
+}
+
+/** Ensure a directory exists (recursive mkdir, no-op if present). */
+export function ensureDirectory(dirPath: string): void {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
   }
 }
 

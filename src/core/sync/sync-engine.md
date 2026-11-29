@@ -1,8 +1,8 @@
 # Sync Engine (implementation spec)
 
 > Co-located with `src/core/sync/`. Grounded in the actual source
-> (`sync-orchestrator.ts`, `sync-target.ts`, `selection.ts`, `targets/`). Paths
-> are source (`.ts`).
+> (`sync-orchestrator.ts`, `sync-target.ts`, `selection.ts`, `conflict.ts`,
+> `merger/`, `manifest/`, `targets/`). Paths are source (`.ts`).
 
 ## 1. Data flow
 
@@ -19,8 +19,9 @@ syncTarget(target, targetConfig, options)   sync-target/sync-target.ts
    ├─ build SyncContext (selector, target, transformAgents, filesSynced)
    ├─ [non-dry-run] prepareTarget: backup → cleanup (unless warn) → mkdir
    ├─ [dry-run] plan what *would* sync, return early
-   ├─ syncAgents (transform targets: transform+write; else copy)
-   ├─ syncSkills (recursive copy of selected dirs)
+   ├─ syncAgents (transform targets: transform+atomic write; else merger)
+   ├─ syncSkills (merger: recursive copy of selected dirs)
+   ├─ recordManifest (per-target <manifestDir>/<target>.json)
    └─ return SyncResult
 ```
 
@@ -29,35 +30,39 @@ Core types (`src/types/`): `SyncOptions`, `SyncResult`, `LoadedConfig`, `Config`
 
 ## 2. Entry points (`sync-orchestrator/sync-orchestrator.ts`)
 
-| Function | Behavior |
-|----------|----------|
-| `syncToTargets(options)` | Iterates `options.targets \|\| options.config.resolvedTargets`, resolves each via `getTargetConfig`, calls `syncTarget` per target, **collects results** (per-target failures captured in `SyncResult`, loop continues). |
-| `syncToTarget(target, options)` | Syncs a single target. |
+| Function                        | Behavior                                                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `syncToTargets(options)`        | Iterates `options.targets \|\| options.config.resolvedTargets`, resolves each via `getTargetConfig`, calls `syncTarget` per target, **collects results** (per-target failures captured in `SyncResult`, loop continues). |
+| `syncToTarget(target, options)` | Syncs a single target.                                                                                                                                                                                                   |
 
 Sequential (`for...of` + `await`); no parallelism. Target metadata comes from
 `targets/config/target-configs.ts`, which re-exports `TARGET_DEFINITIONS` from
 `src/types/targets.ts`.
 
-| Target | Directory | `transforms` | `includeFields` (whitelist; others dropped) |
-|--------|-----------|--------------|---------------------------------------------|
-| `opencode` | `.opencode` | true | name, description, mode, model, color, temperature, steps, disable, prompt, hidden, top_p, permission, reasoningEffort, textVerbosity |
-| `claude` | `.claude` | true | name, description, model, color, tools, disallowedTools, permissionMode, maxTurns, skills, mcpServers, hooks, memory, background, effort, isolation, initialPrompt |
-| `agents` | `.agents` | false | *(empty — passthrough, keeps all fields)* |
+| Target     | Directory   | `transforms` | `includeFields` (whitelist; others dropped)                                                                                                                        |
+| ---------- | ----------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `opencode` | `.opencode` | true         | name, description, mode, model, color, temperature, steps, disable, prompt, hidden, top_p, permission, reasoningEffort, textVerbosity                              |
+| `claude`   | `.claude`   | true         | name, description, model, color, tools, disallowedTools, permissionMode, maxTurns, skills, mcpServers, hooks, memory, background, effort, isolation, initialPrompt |
+| `agents`   | `.agents`   | false        | _(empty — passthrough, keeps all fields)_                                                                                                                          |
 
 `transforms` is `includeFields.length > 0` (`BaseTarget`).
 
 ## 3. `syncTarget` steps (`sync-target/sync-target.ts`)
 
-**Paths:** `targetDir = sanitizePath(targetConfig.directory, parentProjectRoot)`;
-toolkit dirs `path.join(getToolkitDir(), 'agents'|'skills')`; project dirs
-`sanitizePath(config.paths?.agents|skills || 'agents'|'skills', parentProjectRoot)`.
+**Paths:** `targetDir = sanitizePath(targetConfig.directory, parentRoot)`;
+toolkit dir `getToolkitDir()`; project dirs
+`sanitizePath(config.paths?.agents|skills || 'agents'|'skills', parentRoot)`;
+manifest dir `sanitizePath(config.paths?.manifest || '.agentic-toolbox', parentRoot)`.
 
-**SyncContext fields:** `targetDir`, `toolkitAgentsDir`, `toolkitSkillsDir`,
-`projectAgentsDir`, `projectSkillsDir`, `selector`, `filesSynced`, `targetName`,
-`targetConfig`, `target` (the `BaseTarget` instance), `options`, `conflict`,
-`transformAgents`.
+**SyncContext fields:** `targetDir`, `targetName`, `targetLabel`, `target`
+(`BaseTarget`), `toolkitDir`, `projectAgentsDir`, `projectSkillsDir`,
+`manifestDir`, `selector`, `conflict`, `transformAgents`, `options`,
+`filesSynced`. All fs access goes through `utils/fs/operations`; agent writes are
+atomic (`utils/fs/atomic`); the per-file conflict rule is `conflict.ts`
+(`decideConflict`).
 
 **Pre-write (`prepareTarget`, skipped on dryRun):**
+
 1. **Backup** — if `config.sync?.backup || conflict === 'backup'` and the target
    exists, copy every entry (except existing `.bak-*`) into
    `<dir>/.bak-<YYYYMMDD-HHMMSS>`.
@@ -67,6 +72,7 @@ toolkit dirs `path.join(getToolkitDir(), 'agents'|'skills')`; project dirs
 
 **Conflict policy (`config.sync.conflict`, default `warn`), per agent/skill when
 the destination exists:**
+
 - `warn` — **no destructive wipe**; existing files are preserved and the
   conflicting file is skipped with a `logger.warn`.
 - `overwrite` — target was wiped in cleanup, so the file is written fresh.
@@ -80,18 +86,20 @@ the destination exists:**
 with `success: true`; no backup, cleanup, or writes.
 
 **Agents (`syncAgents`):**
-- Transform targets (`transformAgents`): for each selected toolkit `.md` then
-  project `.md`, `writeAgent` reads the file, runs
-  `target.transform(content, config.transform?.preserveComments ?? false)`, and
-  writes to `agents/<file>`. Project files override toolkit (warn on clash).
-- Non-transform targets: `copyAgent` does a plain `copyFileSync` (same
-  project-over-toolkit precedence and warn).
-- Both `writeAgent` and `copyAgent` honor the `warn` skip branch: if
-  `conflict === 'warn'` and the destination exists, warn + skip.
 
-**Skills (`syncSkills`):** never transformed; `copySkill` recursively `cpSync`s
-each selected dir into `skills/<dir>`, with the same `warn` skip branch and
-project-over-toolkit precedence (warn on clash).
+- Transform targets (`transformAgents`): for each selected toolkit `.md` then
+  project `.md`, read → `target.transform(content, preserveComments)` →
+  `writeFileAtomic` to `agents/<file>`. Project files override toolkit (warn on
+  clash). Honors the `warn` skip via `decideConflict`.
+- Non-transform targets: delegated to `mergeAgents(ctx)` (plain copy, same
+  precedence + conflict policy).
+
+**Skills (`syncSkills`):** delegated to `mergeSkills(ctx)` — recursive copy of
+selected dirs into `skills/<dir>`, same precedence + conflict policy.
+
+**Manifest (`recordManifest`):** after a successful sync, load-or-create the
+per-target manifest and `updateManifestForSync(filesSynced)` → `saveManifest` at
+`<manifestDir>/<target>.json`.
 
 **Errors:** whole body in try/catch → failed `SyncResult` (loop continues).
 
@@ -102,24 +110,29 @@ project-over-toolkit precedence (warn on clash).
 
 ## 5. Merge precedence
 
-Project overrides toolkit (agents & skills), with conflict warnings. This is
-implemented inline in `sync-target.ts` (transform-aware); `merger/merger.ts`
-encodes a similar rule but is **unused scaffolding**.
+Project overrides toolkit (agents & skills), with conflict warnings. The
+**copy path** (non-transform agents + skills) is delegated to `merger/merger.ts`
+(`mergeAgents`/`mergeSkills`, selection- and conflict-aware); the **transform
+path** (opencode/claude) stays inline in `sync-target.ts` (a plain copy would drop
+the transform). Both share `conflict.ts` for the per-file rule.
 
-## 6. Unused scaffolding
+## 6. Manifest (`manifest/manifest.ts`)
 
-`manifest/manifest.ts` (incremental manifest helpers) and `merger/merger.ts` are
-exported from the barrel but **not called by the live path**. There is no
-incremental sync, no `--incremental`, and no manifest in the live flow.
+A per-target record of the last sync, stored at
+`<config.paths.manifest || '.agentic-toolbox'>/<target>.json` (one file per
+target, so targets don't clobber each other and the project root stays clean).
+Written after each successful sync; `doctor` reads it to report the last-sync
+file count. This is a record only — there is no incremental skip logic.
 
 ## 7. Quick reference — what gets written
 
-| Source | Transform target (`opencode`/`claude`) | Non-transform target (`agents`) |
-|--------|----------------------------------------|---------------------------------|
-| Toolkit agent (selected) | `transform` + write (`writeAgent`) | copy (`copyAgent`) |
-| Project agent (selected) | `transform` + write, overrides toolkit (+warn) | copy, overrides toolkit (+warn) |
-| Toolkit skill dir (selected) | recursive copy (`copySkill`) | recursive copy (`copySkill`) |
-| Project skill dir (selected) | recursive copy, overrides toolkit (+warn) | recursive copy, overrides toolkit (+warn) |
+| Source                       | Transform target (`opencode`/`claude`)                | Non-transform target (`agents`)           |
+| ---------------------------- | ----------------------------------------------------- | ----------------------------------------- |
+| Toolkit agent (selected)     | `transform` + atomic write                            | copy (`mergeAgents`)                      |
+| Project agent (selected)     | `transform` + atomic write, overrides toolkit (+warn) | copy, overrides toolkit (+warn)           |
+| Toolkit skill dir (selected) | recursive copy (`mergeSkills`)                        | recursive copy (`mergeSkills`)            |
+| Project skill dir (selected) | recursive copy, overrides toolkit (+warn)             | recursive copy, overrides toolkit (+warn) |
 
 In all rows, when `conflict === 'warn'` and the destination already exists, the
-file/dir is skipped with a warning instead of being written.
+file/dir is skipped with a warning instead of being written. After the sync, a
+per-target manifest is written to `<manifestDir>/<target>.json`.

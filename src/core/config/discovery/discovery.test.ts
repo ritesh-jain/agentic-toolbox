@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { discoverConfig, getDiscoveredTargets } from '@/core/config/discovery/discovery.js';
+import { discoverConfig, getDiscoveredTargets } from './discovery';
 
 let projectRoot: string;
 

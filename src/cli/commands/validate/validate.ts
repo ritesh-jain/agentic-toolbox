@@ -1,10 +1,8 @@
-import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@/types/index.js';
-import { loadConfig, validateConfig } from '@/core/config/index.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@types';
+import { loadConfig } from '@core';
+import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 
 export async function validateCommand(args: ValidateArgs): Promise<CommandResult> {
   if (args.verbose) {
@@ -22,7 +20,7 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     const toolkitDir = getToolkitDir();
     const toolkitAgentsDir = path.join(toolkitDir, 'agents');
     if (fs.existsSync(toolkitAgentsDir)) {
-      const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
+      const agentFiles = fs.readdirSync(toolkitAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
       logger.info(`Toolkit agents: ${agentFiles.length} file(s)`);
       for (const file of agentFiles) {
         logger.debug(`  ${file}`);
@@ -32,7 +30,7 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     // Validate toolkit skills
     const toolkitSkillsDir = path.join(toolkitDir, 'skills');
     if (fs.existsSync(toolkitSkillsDir)) {
-      const skillDirs = fs.readdirSync(toolkitSkillsDir).filter(f => {
+      const skillDirs = fs.readdirSync(toolkitSkillsDir).filter((f) => {
         const fullPath = path.join(toolkitSkillsDir, f);
         return fs.statSync(fullPath).isDirectory();
       });
@@ -45,14 +43,14 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     // Validate project agents
     const projectAgentsDir = path.join(getParentProjectRoot(), config.paths?.agents || 'agents');
     if (fs.existsSync(projectAgentsDir)) {
-      const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
+      const agentFiles = fs.readdirSync(projectAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
       logger.info(`Project agents: ${agentFiles.length} file(s)`);
     }
 
     // Validate project skills
     const projectSkillsDir = path.join(getParentProjectRoot(), config.paths?.skills || 'skills');
     if (fs.existsSync(projectSkillsDir)) {
-      const skillDirs = fs.readdirSync(projectSkillsDir).filter(f => {
+      const skillDirs = fs.readdirSync(projectSkillsDir).filter((f) => {
         const fullPath = path.join(projectSkillsDir, f);
         return fs.statSync(fullPath).isDirectory();
       });
@@ -66,11 +64,15 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     logger.success('\nValidation complete - all checks passed');
     return { success: true, exitCode: 0 };
   } catch (error) {
-    const err = error as Error & { context?: { errors?: Array<{ field: string; message: string; value?: unknown }> } };
+    const err = error as Error & {
+      context?: { errors?: Array<{ field: string; message: string; value?: unknown }> };
+    };
     logger.error(`Validation failed: ${err.message}`);
     if (err.context?.errors) {
       for (const e of err.context.errors) {
-        logger.error(`  ${e.field}: ${e.message}${e.value !== undefined ? ` (got: ${JSON.stringify(e.value)})` : ''}`);
+        logger.error(
+          `  ${e.field}: ${e.message}${e.value !== undefined ? ` (got: ${JSON.stringify(e.value)})` : ''}`,
+        );
       }
     }
     return { success: false, exitCode: 1, error: error as Error };

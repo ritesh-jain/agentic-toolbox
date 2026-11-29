@@ -7,17 +7,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## Migration Notes (pre-1.0)
 
 > Pre-1.0: no backward-compatibility guarantees. Key breaking changes:
+
 - **Package rename** `agentic-toolkit` → `agentic-toolbox` (binary + `agentic-toolbox.json`).
 - **ESM-only** — no `require()`; use `import`; Node ≥ 20.
 - **Modular `src/`** (`types → utils → core → cli`) — internal; fix deep imports if you vendor source.
 - **Config additions** (optional): `sync.backup`, `sync.conflict`, `transform.preserveComments`.
 
+## [Unreleased]
+
+## [0.9.0] - 2026-11-29
+
+### Added
+
+- **Config `version`**: optional `version` field (default `1`) with validation (rejects newer-than-supported) + a `migrateConfig` hook for future migrations.
+- **Performance benchmarks**: `npm run bench` (`vitest bench`) over representative sync workloads.
+- **Per-target sync manifest**: after each sync, a record is written to `<paths.manifest>/<target>.json` (default `.agentic-toolbox/`); `doctor` reports it.
+- **Lint & format tooling**: ESLint (flat, typescript-eslint on the TS7.1 `tsgo` backend) + Prettier; `npm run lint` / `npm run format`; pre-commit + CI gates. Enforces no `any`, no import extensions, barrel-only imports.
+
+### Changed
+
+- **Security posture**: `npm audit` clean (0 vulnerabilities); `docs/dev/SECURITY.md` refreshed.
+- **Sync internals rewired**: all fs access via `utils/fs/operations`, atomic agent writes, a shared `conflict` policy, and a selection/conflict-aware `merger` for non-transform agents + skills (behavior preserved).
+- **Imports standardized**: barrel-only (`@types`/`@utils`/`@core`/`@cli`/`@agents`/`@skills`), extensionless; `moduleResolution: Bundler`.
+
 ## [0.8.0] - 2026-11-29
 
 ### Added
+
 - **Conflict Policy**: `sync.conflict` enum (`overwrite` | `warn` (default) | `backup`) + `--conflict <mode>` flag + an `init` radio prompt; applied per agent/skill when the destination exists. `warn` preserves existing files (no destructive wipe) and skips them with a warning.
 - **Selective Sync**: `agents`/`skills` config selections + interactive `init` prompts; sync only selected (empty = none)
-- **Non-Interactive Init**: `init` now prompts only for missing *required* info (targets); passing `--targets` / `--agents` / `--skills` / `--conflict` makes it fully non-interactive
+- **Non-Interactive Init**: `init` now prompts only for missing _required_ info (targets); passing `--targets` / `--agents` / `--skills` / `--conflict` makes it fully non-interactive
 - **OOP Target System**: abstract `BaseTarget` with `OpenCode` / `Claude` / `Agents` subclasses; per-target `includeFields` whitelist (unknown frontmatter fields dropped)
 - **Per-Feature Layout**: `core/config`, `core/transform`, and `core/sync` decomposed into per-file folders with barrel `index.ts` re-exports
 - **Per-File Coverage Gate**: per-file threshold floor (60%, to ratchet up) on top of the global 80%; type-only modules and barrel `index.ts` files excluded
@@ -26,19 +45,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Vitest 5** (0 vulnerabilities); `overrides` for the TS7 peer; clean `npm install`
 
 ### Changed
+
 - **Backup Location**: backups now live inside the target (`<dir>/.bak-<timestamp>`) and are preserved across cleanup
 
 ### Removed
+
 - **Incremental Sync**: removed `--incremental` / `sync.incremental` (superseded by the conflict policy); the manifest module remains as unused scaffolding
 
 ## [0.7.0] - 2026-11-28
 
 ### Added
+
 - **Vite Build Pipeline**: Replaced the `tsc` build with Vite 8 (Rolldown) producing segregated outputs — `dist/esm/*.js` (ESM) and `dist/cjs/*.cjs` (CommonJS) — with declarations via `unplugin-dts` (`dist/esm/*.d.mts`, `dist/cjs/*.d.cts`)
 - **Inventory Barrels**: `agents/index.ts` and `skills/index.ts` (`as const satisfies` + `keyof typeof`) as the single source of truth for available agents/skills, consumed by the `init` selection flow
 - **Husky Coverage Gate**: Pre-commit hook runs `npm run test:coverage`; CI runs a coverage gate step (thresholds in `vitest.config.ts`)
 
 ### Changed
+
 - **Node Requirement**: `engines.node` `>=20`
 - **Package Entry Points**: `main`→`dist/cjs/index.cjs`, `module`→`dist/esm/index.js`, `types`→`dist/esm/index.d.mts`, conditional `exports` (import/require)
 - **Docs**: module docs co-located with source (`src/**`), trackers archived under `docs/trackers/`
@@ -46,6 +69,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.6.0] - 2026-11-28
 
 ### Added
+
 - **Test Infrastructure**: Added Vitest with 71 tests covering args parsing, config, transform, sync (unit + integration), logging, and a smoke test
 - **Backup on Sync**: New `sync.backup` option creates a timestamped `.bak-<timestamp>` copy of the target directory before syncing
 - **Comment Preservation**: New `transform.preserveComments` option retains comments when reassembling frontmatter
@@ -56,6 +80,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **JSON Output**: `--json` emits JSONL events (`ts`/`level`/`runId`/`message`) for tooling; includes a per-run correlation id
 
 ### Changed
+
 - **Type Deduplication**: Consolidated shared types into single definitions — `ErrorCode`, `ValidationErrorDetail`, and `SyncManifest`
 - **Real Dry-Run Preview**: `--dry-run` now performs an actual preview of changes (files that would be written) without applying them
 - **Lazy Prompt Import**: `@inquirer/prompts` is now imported dynamically only when `init` needs interactive input, reducing startup cost
@@ -64,42 +89,51 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Node Requirement**: `engines.node` bumped to `>=20`
 
 ### Fixed
+
 - **Documentation**: Corrected inaccuracies across project docs
 
 ### Security
+
 - **Path Traversal Sanitization**: Config and file paths are now validated to reject `..` segments and absolute paths, preventing writes outside the intended directory
 
 ## [0.5.3] - 2026-10-30
 
 ### Fixed
+
 - **Toolkit Directory Resolution**: Corrected `getToolkitDir()` so the toolkit resolves its bundled `agents/` and `skills/` correctly when installed as a dependency (not only when run from source)
 
 ## [0.5.2] - 2026-10-30
 
 ### Added
+
 - **Detailed Sync Logging**: Per-agent and per-skill sync output now includes the target platform, making multi-target syncs easier to follow
 
 ## [0.5.1] - 2026-10-29
 
 ### Added
+
 - **Postbuild Hook for Asset Copying**: Added `postbuild` lifecycle script that automatically copies `agents/` and `skills/` directories to `dist/` after build
 - **Assets in Dist for Distribution**: Agents and skills directories are now copied to `dist/` during build, ensuring they're available when the package is consumed as a dependency
 
 ### Changed
+
 - **Build Pipeline**: Refactored build pipeline to use `postbuild` lifecycle hook (`postbuild` → `copy-assets`) for automatic asset copying
 - **Package Contents**: Removed root-level `agents/` and `skills/` from published package; now only `dist/` (with `agents/` and `skills/` inside) is published
 - **Build Pipeline**: Refactored build pipeline to use `postbuild` lifecycle hook (`postbuild` → `copy-assets`) for automatic asset copying
 
 ### Fixed
+
 - **Toolkit Directory Resolution**: Fixed `getToolkitDir()` to correctly resolve to `dist/` when installed as a dependency (goes up 3 levels from `dist/utils/fs`)
 
 ## [0.5.0] - 2026-10-29
 
 ### Added
+
 - **Command-Specific Argument Types**: Defined dedicated interfaces (`SyncArgs`, `InitArgs`, `ValidateArgs`, `DiffArgs`) extending `BaseCommandArgs`
 - **Target Definitions Consolidation**: Consolidated target definitions, target options, and strip fields into `src/types/targets.ts` as the single source of truth
 
 ### Changed
+
 - **Type Safety Hardening**: Removed catch-all index signature `[key: string]: unknown` from CLI argument interfaces
 - **Directory Consolidation**: Merged `src/shared` into `src/types` and eliminated `src/shared` directory
 - **One-Directional Import Hierarchy**: Strictly enforced `types` → `utils` → `core` → `cli` dependency structure
@@ -107,11 +141,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Version**: Bumped to 0.5.0 (minor) for CLI type safety and target consolidation milestone
 
 ### Removed
+
 - **Color Flags**: Removed non-core `--color` and `--no-color` flags from CLI options
 
 ## [0.4.0] - 2026-10-25
 
 ### Added
+
 - **Interactive Init Command**: `agentic-toolbox init` now prompts for target platforms via interactive checkbox
 - **Force Flag for Init**: `init --force` overwrites existing config with interactive target selection
 - **Targets Flag**: `init --targets opencode,claude` skips prompt and uses specified targets
@@ -119,18 +155,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Structured Error Display**: `validate` command now shows field-level errors with received values
 
 ### Changed
+
 - **Init Command**: Always prompts for targets unless `--targets` flag provided; `--force` enables overwrite with prompt
 - **Config Validation**: Enhanced error messages show field, message, and received value
 - **Sync Reliability**: Verified across all targets (opencode, claude, agents) with field transformation
 - **Version**: Bumped to 0.4.0 (minor) for MVP consolidation milestone
 
 ### Fixed
+
 - **Init Command**: Now properly handles existing config with --force flag
 - **Validation Errors**: Now display field name, error message, and received value for clarity
 
 ## [0.3.0] - 2026-10-25
 
 ### Added
+
 - **Modular CLI Architecture**: Subcommands (`sync`, `validate`, `diff`, `init`) with dedicated implementations
 - **Config Schema Validation**: Zod-like validation for `agentic-toolbox.json` with unknown field detection
 - **YAML Frontmatter Parser**: Replaced regex-based parsing with `yaml` package for robust frontmatter handling
@@ -140,6 +179,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **tsc-alias Integration**: Runtime path alias resolution for compiled output
 
 ### Changed
+
 - **Complete Architecture Restructure**: `src/` reorganized into `core/`, `utils/`, `cli/`, `types/` with clear separation of concerns
 - **Barrel Export Pattern**: All `index.ts` files are now pure re-exports (no implementation)
 - **CLI Refactor**: Argument parsing supports kebab-case flags, subcommand-specific flags, and proper flag merging
@@ -150,16 +190,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Version**: Bumped to 0.3.0 (minor) for architecture milestone
 
 ### Fixed
+
 - **Binary Execution**: Added shebang to `src/index.ts` for proper npm bin wrapper
 - **Path Resolution**: Robust toolkit directory detection for both source and installed contexts
 
 ## [0.2.0] - 2026-10-25
 
 ### Added
+
 - **Bootstrapping**: Package now depends on itself (`agentic-toolbox@0.1.8` as devDependency) — the toolkit uses its own published version for development
 - **Self-Hosting**: Published npm package can be used to develop the toolkit itself, creating a recursive improvement loop via bootstrapping
 
 ### Changed
+
 - **Package Rename**: `agentic-toolkit` → `agentic-toolbox` across entire codebase
   - Binary name: `agentic-toolkit` → `agentic-toolbox`
   - Config file: `agentic-toolkit.json` → `agentic-toolbox.json`
@@ -168,11 +211,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Version**: Bumped to 0.2.0 (minor) for bootstrapping milestone
 
 ### Fixed
+
 - **Repository URLs**: Updated to `ritesh-jain/agentic-toolbox` consistently
 
 ## [0.1.8] - 2026-10-24
 
 ### Added
+
 - **CI/CD Pipeline**: GitHub Actions workflows for validation and npm staging
   - `validate.yml`: Runs on PR — build, test, package.json validation
   - `publish.yml`: Runs on merge to main — stages to npm via OIDC
@@ -180,24 +225,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Manual Release Flow**: Version bump via `npm version`, PR validation, merge, stage, manual promote
 
 ### Changed
+
 - **Release Process**: Reverted from semantic-release to simple manual flow
 - **Workflows**: Removed semantic-release automation; kept `validate.yml` and `publish.yml`
 
 ## [0.1.5] - 2026-10-18
 
 ### Added
+
 - **npm Publishing**: Package published to npm registry as `agentic-toolbox`
 - **GitHub Actions CI**: Automated validation on PR (build, test, package.json check)
 - **npm Staging**: Automated `npm stage publish` on merge with OIDC provenance
 - **Manual Promote**: `npm promote` for controlled public release
 
 ### Changed
+
 - **Distribution**: npm-only (removed git submodule support)
 - **Package Name**: `@riteshjain/agentic-toolkit` → `agentic-toolbox` (bare name)
 
 ## [0.1.0] - 2026-09-27
 
 ### Added
+
 - **Modular TypeScript Architecture**: Split `start.js` into 7 modules (`index`, `cli`, `config`, `constants`, `transform`, `sync`, `types`) with strict TypeScript
 - **Project-Level Merge**: Sync now merges `./agents/` and `./skills/` from consuming project, overriding package templates
 - **CLI Flags**: `--config`, `--dry-run`, `--verbose`, `--help`
@@ -209,6 +258,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **npm Dependency**: Supports npm package consumption from GitHub (package name: `agentic-toolbox`)
 
 ### Changed
+
 - **Sync Engine**: Rewritten in TypeScript with modular architecture
 - **Field Stripping**: Moved to `constants.ts` with `STRIP_FIELDS` map
 - **Config Loading**: Extracted to `config.ts` with auto-discovery
@@ -217,11 +267,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Distribution**: npm-only (removed git submodule support)
 
 ### Removed
+
 - **Reverse sync**: `--save` flag and `saveFromTarget()` functionality
 - **Legacy entry point**: `start.js` removed (replaced by `src/index.ts` → `dist/index.js`)
 - **Git submodule support**: Documentation and code paths removed
 
 ### Fixed
+
 - **Project Merge Order**: Package agents/skills copied first, then project files override
 - **Path Resolution**: Uses `process.cwd()` for parent, `import.meta.url` for toolkit dir
 
@@ -232,19 +284,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### [X.Y.Z] - YYYY-MM-DD
 
 #### Added
+
 - Feature descriptions
 
 #### Changed
+
 - Changes to existing functionality
 
 #### Deprecated
+
 - Soon-to-removed features
 
 #### Removed
+
 - Removed features
 
 #### Fixed
+
 - Bug fixes
 
 #### Security
+
 - Vulnerability fixes

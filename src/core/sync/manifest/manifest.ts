@@ -1,53 +1,56 @@
-// Incremental sync manifest
+// Sync manifest — a durable, per-target record of the files the tool manages.
+//
+// Manifests live in a dedicated directory (default `.agentic-toolbox/`, relative
+// to the project root) with one file per target (`<target>.json`). This keeps
+// the project root clean and prevents one target's sync from clobbering another's
+// record. The manifest is written after each successful sync and read by
+// `doctor` to report what the last sync managed.
 import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
-import { getParentProjectRoot } from '@/utils/fs/paths.js';
-import type { SyncManifest, FileManifestEntry, Target } from '@/types/index.js';
+import type { SyncManifest, FileManifestEntry, Target } from '@types';
 
-const MANIFEST_FILENAME = '.agentic-toolbox-manifest.json';
-
-export function getManifestPath(targetDir: string): string {
-  return path.join(targetDir, MANIFEST_FILENAME);
+/** Compute the manifest file path for a target inside the manifest directory. */
+export function getManifestPath(manifestDir: string, target: Target): string {
+  return path.join(manifestDir, `${target}.json`);
 }
 
-export function loadManifest(targetDir: string): SyncManifest | null {
-  const manifestPath = getManifestPath(targetDir);
+/** Load a target's manifest, or `null` if it does not exist / is unreadable. */
+export function loadManifest(manifestDir: string, target: Target): SyncManifest | null {
+  const manifestPath = getManifestPath(manifestDir, target);
   if (!fs.existsSync(manifestPath)) {
     return null;
   }
   try {
-    const content = fs.readFileSync(manifestPath, 'utf8');
-    return JSON.parse(content) as SyncManifest;
+    return JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as SyncManifest;
   } catch {
     return null;
   }
 }
 
-export function saveManifest(targetDir: string, manifest: SyncManifest): void {
-  const manifestPath = getManifestPath(targetDir);
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+/** Persist a target's manifest (creating the manifest directory if needed). */
+export function saveManifest(manifestDir: string, target: Target, manifest: SyncManifest): void {
+  fs.mkdirSync(manifestDir, { recursive: true });
+  fs.writeFileSync(getManifestPath(manifestDir, target), JSON.stringify(manifest, null, 2));
 }
 
+/** A fresh, empty manifest. */
 export function createManifest(): SyncManifest {
-  return {
-    version: 1,
-    files: {},
-  };
+  return { version: 1, files: {} };
 }
 
+/** Short (16-char) content hash for change detection. */
 export function computeFileHash(filePath: string): string {
-  const content = fs.readFileSync(filePath);
-  return createHash('sha256').update(content).digest('hex').substring(0, 16);
+  return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').substring(0, 16);
 }
 
+/** Build a manifest entry describing a file on disk. */
 export function createFileEntry(
   filePath: string,
   targetDir: string,
-  target: Target
+  target: Target,
 ): FileManifestEntry {
   const stats = fs.statSync(filePath);
-  const relativePath = path.relative(targetDir, filePath);
   return {
     hash: computeFileHash(filePath),
     size: stats.size,
@@ -56,37 +59,41 @@ export function createFileEntry(
   };
 }
 
+/** Whether a file's current hash differs from the recorded entry (missing = changed). */
 export function hasFileChanged(
   manifest: SyncManifest,
   filePath: string,
   targetDir: string,
-  target: Target
+  target: Target,
 ): boolean {
-  const relativePath = path.relative(targetDir, filePath);
-  const entry = manifest.files[relativePath];
+  const entry = manifest.files[path.relative(targetDir, filePath)];
   if (!entry) {
-    return true; // New file
+    return true;
   }
-  const currentEntry = createFileEntry(filePath, targetDir, target);
-  return currentEntry.hash !== entry.hash;
+  return createFileEntry(filePath, targetDir, target).hash !== entry.hash;
 }
 
+/**
+ * Return a new manifest with `syncedFiles` (paths relative to `targetDir`)
+ * refreshed: entries are added/updated for files that exist and removed for
+ * files that no longer do.
+ */
 export function updateManifestForSync(
   manifest: SyncManifest,
   targetDir: string,
   target: Target,
-  syncedFiles: string[]
+  syncedFiles: string[],
 ): SyncManifest {
-  const newManifest = { ...manifest, files: { ...manifest.files } };
-
+  const files = { ...manifest.files };
   for (const file of syncedFiles) {
     const filePath = path.join(targetDir, file);
-    if (fs.existsSync(filePath)) {
-      newManifest.files[file] = createFileEntry(filePath, targetDir, target);
+    // Only regular files are hashed into the manifest; directories (e.g. skill
+    // dirs recorded as `skills/<name>/`) are skipped rather than read as files.
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      files[file] = createFileEntry(filePath, targetDir, target);
     } else {
-      delete newManifest.files[file];
+      delete files[file];
     }
   }
-
-  return newManifest;
+  return { ...manifest, files };
 }

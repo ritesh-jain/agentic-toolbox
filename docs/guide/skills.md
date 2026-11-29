@@ -1,6 +1,7 @@
 # Creating New Skills
 
 ## Option A — Creation pipeline
+
 Use the `agentic-tools-creator` agent with type="skill" (same pipeline as agents).
 
 ## Option B — Manual
@@ -32,6 +33,7 @@ skills/my-skill/
 ## Description format
 
 Every skill `description` MUST be a free-flowing paragraph covering:
+
 - What it does (purpose)
 - When to invoke it (triggers)
 - What NOT to use it for (exclusions)

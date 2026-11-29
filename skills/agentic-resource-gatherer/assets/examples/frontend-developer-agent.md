@@ -1,19 +1,23 @@
 ## Requirements
 
 ### Type
+
 Agent
 
 ### Basic Information
+
 - **Name**: frontend-developer-react
 - **Purpose**: Frontend development with React and TypeScript, including component architecture, testing, and build processes
 - **Trigger**: When user asks to create React components, debug frontend issues, or implement UI features
 
 ### Technical Requirements
+
 - **Technologies**: React, TypeScript, JavaScript, HTML, CSS
 - **Capabilities**: Component development, state management, testing, build optimization
 - **Platform**: Claude, OpenCode
 
 ### Clarified Requirements
+
 - **Exclusions**: Not for backend development, database operations, or DevOps tasks
 - **Input**: Component specifications, design requirements, bug reports
 - **Output**: React components, tests, documentation
@@ -38,6 +42,7 @@ Agent
    - Relevance: Medium
 
 ### Suggested Patterns
+
 - Use component-based architecture
 - Include testing capabilities (Jest, React Testing Library)
 - Add build tool integration (Vite, Webpack)
@@ -47,6 +52,7 @@ Agent
 ## Summary
 
 Gathered requirements for: frontend-developer-react
+
 - Type: Agent
 - References found: 3
 - Key patterns: Component architecture, testing, build optimization

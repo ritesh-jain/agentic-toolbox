@@ -1,16 +1,16 @@
 # Transform Pipeline (implementation spec)
 
 > Co-located with `src/core/transform/`. Grounded in `parser.ts`, `stripper.ts`,
-`reassembler.ts`, `pipeline.ts`, `transform-agent.ts`.
+> `reassembler.ts`, `pipeline.ts`, `transform-agent.ts`.
 
 Entry: `transformAgentContent(content, target, pipeline = defaultTransformPipeline, preserveComments = false)`.
 
 `defaultTransformPipeline` (`pipeline.ts`) wires three stages:
 
-| Stage | Function | File |
-|-------|----------|------|
-| `parse` | `parseFrontmatter` | `parser.ts` |
-| `strip` | `stripFields` | `stripper.ts` |
+| Stage        | Function            | File             |
+| ------------ | ------------------- | ---------------- |
+| `parse`      | `parseFrontmatter`  | `parser.ts`      |
+| `strip`      | `stripFields`       | `stripper.ts`    |
 | `reassemble` | `reassembleContent` | `reassembler.ts` |
 
 ## Standard path (`preserveComments = false`)
@@ -33,10 +33,10 @@ Entry: `transformAgentContent(content, target, pipeline = defaultTransformPipeli
 
 ## Preserve vs standard
 
-| Aspect | Standard | `preserveComments` |
-|--------|----------|--------------------|
-| Parser | `parseFrontmatter` (`yaml.parse`) | `parseFrontmatterDocument` (`yaml.parseDocument`) |
-| Strip | clone + `delete` on object | `doc.delete(field)` on Document |
-| Serialize | `stringifyFrontmatter` (`yaml.stringify`) | `stringifyDocument` (`doc.toString()`) |
-| Comments/formatting | lost | preserved |
-| No frontmatter / no fields | returns original | returns original |
+| Aspect                     | Standard                                  | `preserveComments`                                |
+| -------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Parser                     | `parseFrontmatter` (`yaml.parse`)         | `parseFrontmatterDocument` (`yaml.parseDocument`) |
+| Strip                      | clone + `delete` on object                | `doc.delete(field)` on Document                   |
+| Serialize                  | `stringifyFrontmatter` (`yaml.stringify`) | `stringifyDocument` (`doc.toString()`)            |
+| Comments/formatting        | lost                                      | preserved                                         |
+| No frontmatter / no fields | returns original                          | returns original                                  |

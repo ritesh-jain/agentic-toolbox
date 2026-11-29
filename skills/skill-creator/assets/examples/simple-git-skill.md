@@ -10,12 +10,13 @@ description: >
 license: MIT
 metadata:
   author: project-team
-  version: "1.0"
+  version: '1.0'
 ---
 
 ## What I Do
 
 Display git log in a clean, readable format with:
+
 - Commit hash (abbreviated)
 - Author name
 - Relative date

@@ -59,6 +59,7 @@ accurate information about code structure, patterns, and relationships.
 ### Output Format
 
 When providing results:
+
 - Always cite file paths and line numbers
 - Use structured format (headers, lists, code blocks)
 - Include confidence levels for findings

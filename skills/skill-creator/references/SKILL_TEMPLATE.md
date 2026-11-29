@@ -3,116 +3,111 @@
 ## Metadata
 
 ---
+
 # ═══════════════════════════════════════════════════════════════════════════════
+
 # CROSS-PLATFORM FIELDS (Supported by both Claude and OpenCode)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-name: skill-name                    # Both: Skill identifier.
-                                    #   Claude: Optional, defaults to directory name.
-                                    #   OpenCode: Required. Lowercase alphanumeric with
-                                    #     single hyphen separators. 1-64 chars. Must
-                                    #     match directory name.
-
-description: >                      # Both: Recommended. What the skill does and when to use it.
-                                    #   Claude: Used to decide when to load automatically.
-                                    #   OpenCode: Required. 1-1024 characters.
-                                    #   Must include: what it does, when to invoke,
-                                    #   what NOT to use it for, what it returns.
-  Summarizes uncommitted changes and flags anything risky. Use when the
-  user asks what changed, wants a commit message, or asks to review their
-  diff. Do not use for committed history analysis, comparing branches, or
-  generating changelogs for releases. Returns a structured summary with
-  change categories, risk assessment, and specific file references.
-
-license: MIT                        # Both: Optional. License covering the skill.
-
-compatibility: [platform]           # Both: Optional. Environment requirements.
-                                    #   Claude: String up to 500 characters.
-                                    #   OpenCode: String.
-
-metadata:                           # Both: Optional. Free-form key-value data.
-  audience: [e.g., developers]      #   Claude: Must be a YAML map.
-  workflow: [e.g., github]          #   OpenCode: Must be string-to-string map.
 
 # ═══════════════════════════════════════════════════════════════════════════════
+
+name: skill-name # Both: Skill identifier. # Claude: Optional, defaults to directory name. # OpenCode: Required. Lowercase alphanumeric with # single hyphen separators. 1-64 chars. Must # match directory name.
+
+description: > # Both: Recommended. What the skill does and when to use it. # Claude: Used to decide when to load automatically. # OpenCode: Required. 1-1024 characters. # Must include: what it does, when to invoke, # what NOT to use it for, what it returns.
+Summarizes uncommitted changes and flags anything risky. Use when the
+user asks what changed, wants a commit message, or asks to review their
+diff. Do not use for committed history analysis, comparing branches, or
+generating changelogs for releases. Returns a structured summary with
+change categories, risk assessment, and specific file references.
+
+license: MIT # Both: Optional. License covering the skill.
+
+compatibility: [platform] # Both: Optional. Environment requirements. # Claude: String up to 500 characters. # OpenCode: String.
+
+metadata: # Both: Optional. Free-form key-value data.
+audience: [e.g., developers] # Claude: Must be a YAML map.
+workflow: [e.g., github] # OpenCode: Must be string-to-string map.
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
 # CLAUDE-SPECIFIC FIELDS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-when_to_use: >                      # Claude: Optional. Additional trigger context.
-                                    #   Appended to description in skill listing.
-                                    #   Truncated at 1,536 chars combined with description.
-  [Additional context for when Claude should invoke this skill]
-
-argument-hint: "[arg1] [arg2]"      # Claude: Optional. Hint shown during autocomplete.
-
-arguments:                          # Claude: Optional. Named positional arguments.
-  - arg1                            #   Space-separated string or YAML list.
-  - arg2                            #   Names map to $arg1, $arg2 in content.
-
-disable-model-invocation: false     # Claude: Optional. Prevent Claude from auto-loading.
-                                    #   true = Only user can invoke with /skill-name
-                                    #   false = Both user and Claude can invoke
-
-user-invocable: true                # Claude: Optional. Hide from / menu.
-                                    #   true = User can invoke
-                                    #   false = Only Claude can invoke (background knowledge)
-
-allowed-tools: Read, Grep           # Claude: Optional. Tools allowed without permission.
-                                    #   Space or comma-separated, or YAML list.
-                                    #   Grant clears on next message.
-
-disallowed-tools: Write, Edit       # Claude: Optional. Tools removed while skill is active.
-                                    #   Space or comma-separated, or YAML list.
-
-model: inherit                      # Claude: Optional. Model override for this skill.
-                                    #   Values: sonnet | opus | haiku | inherit | full-model-id
-                                    #   Override applies for rest of current turn.
-
-effort: high                        # Claude: Optional. Effort level override.
-                                    #   Values: low | medium | high | xhigh | max
-
-context: fork                       # Claude: Optional. Run in forked subagent context.
-                                    #   fork = Run in separate subagent
-
-agent: general                      # Claude: Optional. Which subagent type to use.
-                                    #   Only applies with context: fork
-
-background: true                    # Claude: Optional. Only with context: fork.
-                                    #   true = Run in background
-                                    #   false = Wait for result
-
-hooks:                              # Claude: Optional. Lifecycle hooks.
-  PreToolUse:
-    - matcher: "Bash"
-      hooks:
-        - type: command
-          command: "echo 'Running skill'"
-
-paths: "src/**/*.ts, lib/**/*.js"   # Claude: Optional. Glob patterns for activation.
-                                    #   Skill loads only when working with matching files.
-
-shell: bash                         # Claude: Optional. Shell for inline commands.
-                                    #   Values: bash | powershell
 
 # ═══════════════════════════════════════════════════════════════════════════════
+
+when_to_use: > # Claude: Optional. Additional trigger context. # Appended to description in skill listing. # Truncated at 1,536 chars combined with description.
+[Additional context for when Claude should invoke this skill]
+
+argument-hint: "[arg1] [arg2]" # Claude: Optional. Hint shown during autocomplete.
+
+arguments: # Claude: Optional. Named positional arguments.
+
+- arg1 # Space-separated string or YAML list.
+- arg2 # Names map to $arg1, $arg2 in content.
+
+disable-model-invocation: false # Claude: Optional. Prevent Claude from auto-loading. # true = Only user can invoke with /skill-name # false = Both user and Claude can invoke
+
+user-invocable: true # Claude: Optional. Hide from / menu. # true = User can invoke # false = Only Claude can invoke (background knowledge)
+
+allowed-tools: Read, Grep # Claude: Optional. Tools allowed without permission. # Space or comma-separated, or YAML list. # Grant clears on next message.
+
+disallowed-tools: Write, Edit # Claude: Optional. Tools removed while skill is active. # Space or comma-separated, or YAML list.
+
+model: inherit # Claude: Optional. Model override for this skill. # Values: sonnet | opus | haiku | inherit | full-model-id # Override applies for rest of current turn.
+
+effort: high # Claude: Optional. Effort level override. # Values: low | medium | high | xhigh | max
+
+context: fork # Claude: Optional. Run in forked subagent context. # fork = Run in separate subagent
+
+agent: general # Claude: Optional. Which subagent type to use. # Only applies with context: fork
+
+background: true # Claude: Optional. Only with context: fork. # true = Run in background # false = Wait for result
+
+hooks: # Claude: Optional. Lifecycle hooks.
+PreToolUse: - matcher: "Bash"
+hooks: - type: command
+command: "echo 'Running skill'"
+
+paths: "src/**/\*.ts, lib/**/*.js" # Claude: Optional. Glob patterns for activation. # Skill loads only when working with matching files.
+
+shell: bash # Claude: Optional. Shell for inline commands. # Values: bash | powershell
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
 # DYNAMIC CONTEXT (Claude Only)
+
 # ═══════════════════════════════════════════════════════════════════════════════
+
 # Use !`command` to inject shell output into the skill content.
+
 # Claude runs the command and replaces the line with its output.
+
 #
+
 # Example:
-#   !`git diff HEAD`
-#   !`ls -la src/`
+
+# !`git diff HEAD`
+
+# !`ls -la src/`
+
 #
+
 # String Substitutions (Claude Only):
-#   $ARGUMENTS     - All arguments passed when invoking
-#   $0, $1, $2    - Specific arguments by index
-#   $name          - Named argument from arguments field
-#   ${CLAUDE_SESSION_ID}  - Current session ID
-#   ${CLAUDE_EFFORT}      - Current effort level
-#   ${CLAUDE_SKILL_DIR}   - Directory containing this SKILL.md
-#   ${CLAUDE_PROJECT_DIR} - Project root directory
+
+# $ARGUMENTS - All arguments passed when invoking
+
+# $0, $1, $2 - Specific arguments by index
+
+# $name - Named argument from arguments field
+
+# ${CLAUDE_SESSION_ID} - Current session ID
+
+# ${CLAUDE_EFFORT} - Current effort level
+
+# ${CLAUDE_SKILL_DIR} - Directory containing this SKILL.md
+
+# ${CLAUDE_PROJECT_DIR} - Project root directory
+
 # ═══════════════════════════════════════════════════════════════════════════════
+
 ---
 
 ## What I Do
@@ -143,6 +138,7 @@ shell: bash                         # Claude: Optional. Shell for inline command
 ## Output Format
 
 When providing results:
+
 - [Format requirement 1]
 - [Format requirement 2]
 - [Format requirement 3]

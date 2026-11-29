@@ -1,12 +1,8 @@
-import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@/types/index.js';
-import { loadConfig } from '@/core/config/index.js';
-import { getTargetConfig } from '@/core/sync/targets/index.js';
-import { transformAgentContent } from '@/core/transform/index.js';
-import { logger } from '@/utils/logging/index.js';
-import { getPackageVersion } from '@/utils/fs/paths.js';
+import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@types';
+import { loadConfig, getTargetConfig, transformAgentContent } from '@core';
+import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getParentProjectRoot, getToolkitDir } from '@/utils/fs/paths.js';
 
 export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
   if (args.verbose) {
@@ -33,7 +29,9 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
       const projectAgentsDir = path.join(getParentProjectRoot(), config.paths?.agents || 'agents');
 
       if (fs.existsSync(toolkitAgentsDir)) {
-        const agentFiles = fs.readdirSync(toolkitAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
+        const agentFiles = fs
+          .readdirSync(toolkitAgentsDir)
+          .filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           const toolkitPath = path.join(toolkitAgentsDir, file);
           const targetPath = path.join(targetDir, 'agents', file);
@@ -63,7 +61,9 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
 
       // Check project agents (override)
       if (fs.existsSync(projectAgentsDir)) {
-        const agentFiles = fs.readdirSync(projectAgentsDir).filter(f => f.endsWith(FILE_EXTENSION));
+        const agentFiles = fs
+          .readdirSync(projectAgentsDir)
+          .filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           const projectPath = path.join(projectAgentsDir, file);
           const targetPath = path.join(targetDir, 'agents', file);
@@ -94,9 +94,9 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
       const projectSkillsDir = path.join(getParentProjectRoot(), config.paths?.skills || 'skills');
 
       if (fs.existsSync(toolkitSkillsDir)) {
-        const skillDirs = fs.readdirSync(toolkitSkillsDir).filter(f =>
-          fs.statSync(path.join(toolkitSkillsDir, f)).isDirectory()
-        );
+        const skillDirs = fs
+          .readdirSync(toolkitSkillsDir)
+          .filter((f) => fs.statSync(path.join(toolkitSkillsDir, f)).isDirectory());
         for (const skillDir of skillDirs) {
           const targetSkillDir = path.join(targetDir, 'skills', skillDir);
           if (!fs.existsSync(targetSkillDir)) {
@@ -109,9 +109,9 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
       }
 
       if (fs.existsSync(projectSkillsDir)) {
-        const skillDirs = fs.readdirSync(projectSkillsDir).filter(f =>
-          fs.statSync(path.join(projectSkillsDir, f)).isDirectory()
-        );
+        const skillDirs = fs
+          .readdirSync(projectSkillsDir)
+          .filter((f) => fs.statSync(path.join(projectSkillsDir, f)).isDirectory());
         for (const skillDir of skillDirs) {
           const targetSkillDir = path.join(targetDir, 'skills', skillDir);
           // For skills, we can't easily diff directories, just report

@@ -1,9 +1,9 @@
 // YAML frontmatter parser using yaml package
 import { parse, parseDocument, stringify } from 'yaml';
 import type { Document } from 'yaml';
-import { ParseError, ParseErrorCode } from '@/utils/errors/classes.js';
+import { ParseError, ParseErrorCode } from '@utils';
 
-import type { FrontmatterData, ParsedContent } from '@/types/index.js';
+import type { FrontmatterData, ParsedContent } from '@types';
 
 const FRONTMATTER_REGEX = /^(---\n)([\s\S]*?)(\n---)/;
 
@@ -49,7 +49,7 @@ export function parseFrontmatter(content: string): ParsedContent {
     };
   }
 
-  const [, opening, frontmatter, closing] = match;
+  const [, , frontmatter] = match;
   let parsed: FrontmatterData;
 
   try {
@@ -93,7 +93,9 @@ export function stringifyFrontmatter(frontmatter: FrontmatterData): string {
   }
 }
 
-export function extractFrontmatterDelimiters(content: string): { opening: string; closing: string } | null {
+export function extractFrontmatterDelimiters(
+  content: string,
+): { opening: string; closing: string } | null {
   const match = content.match(FRONTMATTER_REGEX);
   if (!match) {
     return null;

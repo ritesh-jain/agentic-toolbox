@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { loadConfig } from '@/core/config/loader/loader.js';
-import { ConfigError, ConfigErrorCode } from '@/utils/errors/classes.js';
+import { loadConfig } from './loader';
+import { ConfigError, ConfigErrorCode } from '@utils';
 
 const tempDirs: string[] = [];
 const originalCwd = process.cwd();
@@ -51,7 +51,10 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('loads an explicit custom config path', () => {
-    fs.writeFileSync(path.join(process.cwd(), 'custom.json'), JSON.stringify({ targets: ['claude'] }));
+    fs.writeFileSync(
+      path.join(process.cwd(), 'custom.json'),
+      JSON.stringify({ targets: ['claude'] }),
+    );
 
     const loaded = loadConfig('custom.json');
 

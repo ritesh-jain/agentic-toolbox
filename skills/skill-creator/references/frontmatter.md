@@ -12,13 +12,14 @@ These fields are part of the [Agent Skills specification](https://agentskills.io
 
 Skill identifier.
 
-| Platform | Constraints |
-|----------|-------------|
+| Platform          | Constraints                                                                                                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Specification** | Max 64 characters. Lowercase letters, numbers, and hyphens only. Must not start or end with a hyphen. Must not contain consecutive hyphens. Must match parent directory name. |
-| **Claude** | Optional, defaults to directory name. |
-| **OpenCode** | Required. Must match directory name. |
+| **Claude**        | Optional, defaults to directory name.                                                                                                                                         |
+| **OpenCode**      | Required. Must match directory name.                                                                                                                                          |
 
 **Valid examples:**
+
 ```yaml
 name: pdf-processing
 name: data-analysis
@@ -26,29 +27,32 @@ name: code-review
 ```
 
 **Invalid examples:**
+
 ```yaml
-name: PDF-Processing  # uppercase not allowed
-name: -pdf  # cannot start with hyphen
-name: pdf--processing  # consecutive hyphens not allowed
+name: PDF-Processing # uppercase not allowed
+name: -pdf # cannot start with hyphen
+name: pdf--processing # consecutive hyphens not allowed
 ```
 
 ### `description` (Required)
 
 What the skill does and when to use it.
 
-| Platform | Constraints |
-|----------|-------------|
-| **Specification** | Max 1024 characters. Non-empty. Describes what the skill does and when to use it. |
-| **Claude** | Used to decide when to load automatically. Combined with `when_to_use` truncated at 1,536 characters. |
-| **OpenCode** | Required. 1-1024 characters. |
+| Platform          | Constraints                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| **Specification** | Max 1024 characters. Non-empty. Describes what the skill does and when to use it.                     |
+| **Claude**        | Used to decide when to load automatically. Combined with `when_to_use` truncated at 1,536 characters. |
+| **OpenCode**      | Required. 1-1024 characters.                                                                          |
 
 **Description must include:**
+
 1. What it does (core capability)
 2. When to invoke (trigger conditions)
 3. What NOT to use it for (exclusions)
 4. What it returns (output structure)
 
 **Good example:**
+
 ```yaml
 description: >
   Create consistent releases and changelogs from merged PRs. Use when
@@ -59,6 +63,7 @@ description: >
 ```
 
 **Poor example:**
+
 ```yaml
 description: Helps with releases
 ```
@@ -67,13 +72,14 @@ description: Helps with releases
 
 License covering the skill.
 
-| Platform | Constraints |
-|----------|-------------|
+| Platform          | Constraints                                          |
+| ----------------- | ---------------------------------------------------- |
 | **Specification** | License name or reference to a bundled license file. |
-| **Claude** | Accepted but not acted on. |
-| **OpenCode** | Accepted but not acted on. |
+| **Claude**        | Accepted but not acted on.                           |
+| **OpenCode**      | Accepted but not acted on.                           |
 
 **Example:**
+
 ```yaml
 license: MIT
 license: Apache-2.0
@@ -84,13 +90,14 @@ license: Proprietary. LICENSE.txt has complete terms
 
 Environment requirements for the skill.
 
-| Platform | Constraints |
-|----------|-------------|
+| Platform          | Constraints                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Specification** | Max 500 characters. Indicates environment requirements (intended product, system packages, network access, etc.). |
-| **Claude** | Accepted but not acted on. |
-| **OpenCode** | Accepted but not acted on. |
+| **Claude**        | Accepted but not acted on.                                                                                        |
+| **OpenCode**      | Accepted but not acted on.                                                                                        |
 
 **Examples:**
+
 ```yaml
 compatibility: Designed for Claude Code (or similar products)
 compatibility: Requires git, docker, jq, and access to the internet
@@ -103,17 +110,18 @@ Most skills do not need this field.
 
 Free-form key-value data for additional metadata.
 
-| Platform | Constraints |
-|----------|-------------|
+| Platform          | Constraints                            |
+| ----------------- | -------------------------------------- |
 | **Specification** | Map from string keys to string values. |
-| **Claude** | Must be a YAML map. |
-| **OpenCode** | Must be string-to-string map. |
+| **Claude**        | Must be a YAML map.                    |
+| **OpenCode**      | Must be string-to-string map.          |
 
 **Example:**
+
 ```yaml
 metadata:
   author: example-org
-  version: "1.0"
+  version: '1.0'
   audience: developers
   workflow: github
 ```
@@ -122,13 +130,14 @@ metadata:
 
 Space-separated string of pre-approved tools the skill may use.
 
-| Platform | Constraints |
-|----------|-------------|
-| **Specification** | Experimental. Support may vary between agent implementations. |
-| **Claude** | Space or comma-separated, or YAML list. Grant clears on next message. |
-| **OpenCode** | Not recognized (ignored). |
+| Platform          | Constraints                                                           |
+| ----------------- | --------------------------------------------------------------------- |
+| **Specification** | Experimental. Support may vary between agent implementations.         |
+| **Claude**        | Space or comma-separated, or YAML list. Grant clears on next message. |
+| **OpenCode**      | Not recognized (ignored).                                             |
 
 **Example:**
+
 ```yaml
 allowed-tools: Read Grep Glob Bash
 allowed-tools: Bash(git:*) Bash(jq:*) Read
@@ -144,11 +153,12 @@ These fields are only supported by Claude and will be ignored by other platforms
 
 Additional context for when Claude should invoke the skill.
 
-| Constraints |
-|-------------|
+| Constraints                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------ |
 | Optional. Appended to description in skill listing. Truncated at 1,536 characters combined with description. |
 
 **Example:**
+
 ```yaml
 when_to_use: >
   Use this when you are preparing a tagged release. Ask clarifying
@@ -159,25 +169,27 @@ when_to_use: >
 
 Hint shown during autocomplete to indicate expected arguments.
 
-| Constraints |
-|-------------|
+| Constraints       |
+| ----------------- |
 | Optional. String. |
 
 **Example:**
+
 ```yaml
-argument-hint: "[issue-number]"
-argument-hint: "[filename] [format]"
+argument-hint: '[issue-number]'
+argument-hint: '[filename] [format]'
 ```
 
 ### `arguments`
 
 Named positional arguments for `$name` substitution in skill content.
 
-| Constraints |
-|-------------|
+| Constraints                                                                              |
+| ---------------------------------------------------------------------------------------- |
 | Optional. Space-separated string or YAML list. Names map to argument positions in order. |
 
 **Example:**
+
 ```yaml
 arguments:
   - issue
@@ -190,15 +202,17 @@ This allows `$issue` and `$branch` placeholders in the skill content.
 
 Prevent Claude from automatically loading this skill.
 
-| Constraints |
-|-------------|
+| Constraints                          |
+| ------------------------------------ |
 | Optional. Boolean. Default: `false`. |
 
 **Values:**
+
 - `true` = Only user can invoke with `/skill-name`
 - `false` = Both user and Claude can invoke
 
 **Example:**
+
 ```yaml
 disable-model-invocation: true
 ```
@@ -209,15 +223,17 @@ Use for workflows with side effects like `/deploy` or `/commit`.
 
 Hide from the `/` menu.
 
-| Constraints |
-|-------------|
+| Constraints                         |
+| ----------------------------------- |
 | Optional. Boolean. Default: `true`. |
 
 **Values:**
+
 - `true` = User can invoke
 - `false` = Only Claude can invoke (background knowledge)
 
 **Example:**
+
 ```yaml
 user-invocable: false
 ```
@@ -228,11 +244,12 @@ Use for background knowledge that isn't actionable as a command.
 
 Tools removed from Claude's available pool while this skill is active.
 
-| Constraints |
-|-------------|
+| Constraints                                                                           |
+| ------------------------------------------------------------------------------------- |
 | Optional. Space or comma-separated, or YAML list. Restriction clears on next message. |
 
 **Example:**
+
 ```yaml
 disallowed-tools: Write, Edit
 ```
@@ -241,11 +258,12 @@ disallowed-tools: Write, Edit
 
 Model override for this skill.
 
-| Constraints |
-|-------------|
+| Constraints                                          |
+| ---------------------------------------------------- |
 | Optional. Override applies for rest of current turn. |
 
 **Values:**
+
 - `sonnet` - Claude Sonnet
 - `opus` - Claude Opus
 - `haiku` - Claude Haiku
@@ -253,6 +271,7 @@ Model override for this skill.
 - Full model ID (e.g., `claude-opus-5`)
 
 **Example:**
+
 ```yaml
 model: haiku
 ```
@@ -261,11 +280,12 @@ model: haiku
 
 Effort level override.
 
-| Constraints |
-|-------------|
+| Constraints                               |
+| ----------------------------------------- |
 | Optional. Default: inherits from session. |
 
 **Values:**
+
 - `low`
 - `medium`
 - `high`
@@ -275,6 +295,7 @@ Effort level override.
 Available levels depend on the model.
 
 **Example:**
+
 ```yaml
 effort: high
 ```
@@ -284,13 +305,15 @@ effort: high
 Run in forked subagent context.
 
 | Constraints |
-|-------------|
-| Optional. |
+| ----------- |
+| Optional.   |
 
 **Values:**
+
 - `fork` = Run in separate subagent
 
 **Example:**
+
 ```yaml
 context: fork
 ```
@@ -299,11 +322,12 @@ context: fork
 
 Which subagent type to use when `context: fork` is set.
 
-| Constraints |
-|-------------|
+| Constraints                                  |
+| -------------------------------------------- |
 | Optional. Only applies with `context: fork`. |
 
 **Example:**
+
 ```yaml
 agent: general
 ```
@@ -312,15 +336,17 @@ agent: general
 
 Only applies with `context: fork`. Whether to run in background.
 
-| Constraints |
-|-------------|
+| Constraints                                           |
+| ----------------------------------------------------- |
 | Optional. Only with `context: fork`. Default: `true`. |
 
 **Values:**
+
 - `true` = Run in background
 - `false` = Wait for result
 
 **Example:**
+
 ```yaml
 background: true
 ```
@@ -329,15 +355,16 @@ background: true
 
 Lifecycle hooks scoped to this skill.
 
-| Constraints |
-|-------------|
+| Constraints            |
+| ---------------------- |
 | Optional. YAML object. |
 
 **Example:**
+
 ```yaml
 hooks:
   PreToolUse:
-    - matcher: "Bash"
+    - matcher: 'Bash'
       hooks:
         - type: command
           command: "echo 'Running skill'"
@@ -347,30 +374,33 @@ hooks:
 
 Glob patterns that limit when this skill is activated.
 
-| Constraints |
-|-------------|
+| Constraints                                    |
+| ---------------------------------------------- |
 | Optional. Comma-separated string or YAML list. |
 
 When set, Claude loads the skill automatically only when working with files matching the patterns.
 
 **Example:**
+
 ```yaml
-paths: "src/**/*.ts, lib/**/*.js"
+paths: 'src/**/*.ts, lib/**/*.js'
 ```
 
 ### `shell`
 
-Shell to use for inline commands (`` !`command` `` and ```` ```! ```` blocks).
+Shell to use for inline commands (`` !`command` `` and ` ```! ` blocks).
 
 | Constraints |
-|-------------|
-| Optional. |
+| ----------- |
+| Optional.   |
 
 **Values:**
+
 - `bash` (default)
 - `powershell`
 
 **Example:**
+
 ```yaml
 shell: bash
 ```
@@ -384,6 +414,7 @@ shell: bash
 Use `` !`command` `` to inject shell output into skill content. Claude runs the command and replaces the line with its output.
 
 **Examples:**
+
 ```yaml
 ## Current State
 !`git status --short`
@@ -394,17 +425,18 @@ Use `` !`command` `` to inject shell output into skill content. Claude runs the 
 
 ### String Substitutions
 
-| Variable | Description |
-|----------|-------------|
-| `$ARGUMENTS` | All arguments passed when invoking the skill |
-| `$0`, `$1`, `$2` | Specific arguments by index |
-| `$name` | Named argument from `arguments` field |
-| `${CLAUDE_SESSION_ID}` | Current session ID |
-| `${CLAUDE_EFFORT}` | Current effort level |
-| `${CLAUDE_SKILL_DIR}` | Directory containing this SKILL.md |
-| `${CLAUDE_PROJECT_DIR}` | Project root directory |
+| Variable                | Description                                  |
+| ----------------------- | -------------------------------------------- |
+| `$ARGUMENTS`            | All arguments passed when invoking the skill |
+| `$0`, `$1`, `$2`        | Specific arguments by index                  |
+| `$name`                 | Named argument from `arguments` field        |
+| `${CLAUDE_SESSION_ID}`  | Current session ID                           |
+| `${CLAUDE_EFFORT}`      | Current effort level                         |
+| `${CLAUDE_SKILL_DIR}`   | Directory containing this SKILL.md           |
+| `${CLAUDE_PROJECT_DIR}` | Project root directory                       |
 
 **Examples:**
+
 ```yaml
 ## Session Log
 Log to logs/${CLAUDE_SESSION_ID}.log:
@@ -421,17 +453,18 @@ Run `${CLAUDE_SKILL_DIR}/scripts/helper.sh` to process data.
 
 ## Invocation Control Matrix
 
-| Frontmatter | You can invoke | Claude can invoke | When loaded into context |
-|-------------|----------------|-------------------|--------------------------|
-| (default) | Yes | Yes | Description always in context, full skill loads when invoked |
-| `disable-model-invocation: true` | Yes | No | Description not in context, full skill loads when you invoke |
-| `user-invocable: false` | No | Yes | Description always in context, full skill loads when invoked |
+| Frontmatter                      | You can invoke | Claude can invoke | When loaded into context                                     |
+| -------------------------------- | -------------- | ----------------- | ------------------------------------------------------------ |
+| (default)                        | Yes            | Yes               | Description always in context, full skill loads when invoked |
+| `disable-model-invocation: true` | Yes            | No                | Description not in context, full skill loads when you invoke |
+| `user-invocable: false`          | No             | Yes               | Description always in context, full skill loads when invoked |
 
 ---
 
 ## OpenCode Notes
 
 OpenCode only recognizes the specification fields:
+
 - `name` (required)
 - `description` (required)
 - `license` (optional)

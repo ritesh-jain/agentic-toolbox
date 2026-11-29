@@ -7,9 +7,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { LoadedConfig } from '@/types/index.js';
-import { syncToTarget } from '@/core/sync/index.js';
-import { getToolkitDir } from '@/utils/fs/paths.js';
+import type { LoadedConfig } from '@types';
+import { syncToTarget } from '../index';
+import { getToolkitDir } from '@utils';
 
 /** Minimal config targeting opencode (a transform target). */
 function makeTransformConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
@@ -83,9 +83,14 @@ describe('sync engine internals extra (temp cwd)', () => {
     fs.mkdirSync(projectAgentsDir, { recursive: true });
 
     const fileName = toolkitAgentFile ?? 'conflict-agent.md';
-    const agentBody = ['---', 'name: conflict-agent', 'description: overrides', '---', 'body', ''].join(
-      '\n'
-    );
+    const agentBody = [
+      '---',
+      'name: conflict-agent',
+      'description: overrides',
+      '---',
+      'body',
+      '',
+    ].join('\n');
     fs.writeFileSync(path.join(projectAgentsDir, fileName), agentBody, 'utf8');
 
     const result = await syncToTarget('opencode', {
@@ -95,9 +100,7 @@ describe('sync engine internals extra (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
   });
 
   it('respects a custom paths.agents directory', async () => {
@@ -105,10 +108,8 @@ describe('sync engine internals extra (temp cwd)', () => {
     fs.mkdirSync(customAgentsDir, { recursive: true });
     fs.writeFileSync(
       path.join(customAgentsDir, 'custom-agent.md'),
-      ['---', 'name: custom-agent', 'description: from custom dir', '---', 'body', ''].join(
-        '\n'
-      ),
-      'utf8'
+      ['---', 'name: custom-agent', 'description: from custom dir', '---', 'body', ''].join('\n'),
+      'utf8',
     );
 
     const result = await syncToTarget('opencode', {
@@ -118,8 +119,8 @@ describe('sync engine internals extra (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))
-    ).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))).toBe(
+      true,
+    );
   });
 });

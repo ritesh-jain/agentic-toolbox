@@ -1,17 +1,22 @@
 // Subcommand definitions
-import { SubcommandDefinition } from '@/types/index.js';
-import { syncCommand } from '../../commands/sync/sync.js';
-import { validateCommand } from '../../commands/validate/validate.js';
-import { diffCommand } from '../../commands/diff/diff.js';
-import { initCommand } from '../../commands/init/init.js';
-import { doctorCommand } from '../../commands/doctor/doctor.js';
+import { SubcommandDefinition } from '@types';
+import { syncCommand } from '../../commands/sync/sync';
+import { validateCommand } from '../../commands/validate/validate';
+import { diffCommand } from '../../commands/diff/diff';
+import { initCommand } from '../../commands/init/init';
+import { doctorCommand } from '../../commands/doctor/doctor';
 
 export const subcommands: SubcommandDefinition[] = [
   {
     name: 'sync',
     description: 'Sync agents and skills to target directories',
     flags: [
-      { name: 'dryRun', alias: 'd', description: 'Preview changes without applying', type: 'boolean' },
+      {
+        name: 'dryRun',
+        alias: 'd',
+        description: 'Preview changes without applying',
+        type: 'boolean',
+      },
       { name: 'verbose', alias: 'v', description: 'Enable verbose output', type: 'boolean' },
       { name: 'targets', alias: 't', description: 'Comma-separated targets', type: 'string[]' },
       { name: 'config', alias: 'c', description: 'Custom config file', type: 'string' },
@@ -41,8 +46,16 @@ export const subcommands: SubcommandDefinition[] = [
     description: 'Create a new agentic-toolbox.json config file',
     flags: [
       { name: 'force', alias: 'f', description: 'Overwrite existing config', type: 'boolean' },
-      { name: 'agents', description: 'Comma-separated agent names to sync (non-interactive)', type: 'string[]' },
-      { name: 'skills', description: 'Comma-separated skill names to sync (non-interactive)', type: 'string[]' },
+      {
+        name: 'agents',
+        description: 'Comma-separated agent names to sync (non-interactive)',
+        type: 'string[]',
+      },
+      {
+        name: 'skills',
+        description: 'Comma-separated skill names to sync (non-interactive)',
+        type: 'string[]',
+      },
     ],
     handler: initCommand,
   },

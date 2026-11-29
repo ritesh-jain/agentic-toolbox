@@ -32,11 +32,12 @@ src/utils/logging/console.test.ts
 src/cli/commands/init/init.e2e.test.ts
 ```
 
-The `@` alias (→ `src/`) is configured in `vitest.config.ts`, so tests import
-via `@/...` just like the source.
+The barrel aliases (`@types`/`@utils`/`@core`/`@cli`) are configured in
+`vitest.config.ts`; tests import via barrels (cross-layer) or relative paths.
 
-> **Note:** `tsconfig.json` excludes `**/*.test.ts` from the build — tests are
-> **not** compiled into `dist/`. They run exclusively through Vitest.
+> **Note:** tests are **typechecked** (included in `tsconfig.json`) but excluded
+> from `.d.ts` emit (`unplugin-dts` `exclude`) and never bundled into `dist/`. They
+> run exclusively through Vitest.
 
 ## Adding a test
 
@@ -46,7 +47,7 @@ via `@/...` just like the source.
 
    ```ts
    import { describe, expect, it } from 'vitest';
-   import { parseArgs } from '@/cli/args/parser/parser.js';
+   import { parseArgs } from '@cli';
 
    describe('parseArgs', () => {
      it('parses the sync subcommand', () => {

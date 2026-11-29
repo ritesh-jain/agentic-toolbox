@@ -1,5 +1,5 @@
 // Selection: which agents/skills to sync (empty/omitted = sync none).
-import type { LoadedConfig } from '@/types/index.js';
+import type { LoadedConfig } from '@types';
 
 export interface Selector {
   /** True if the agent file (e.g. "name.md") is selected. */

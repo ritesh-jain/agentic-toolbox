@@ -7,9 +7,8 @@ import {
   extractFrontmatterDelimiters,
   parseFrontmatterDocument,
   stringifyDocument,
-} from './parser.js';
-import { ParseError } from '@/utils/errors/classes.js';
-import type { FrontmatterData } from '@/types/index.js';
+} from './parser';
+import { ParseError } from '@utils';
 
 describe('parseFrontmatter', () => {
   it('parses valid frontmatter + trims body', () => {
@@ -36,7 +35,7 @@ describe('parseFrontmatter', () => {
 
 describe('stringifyFrontmatter', () => {
   it('serialises nested objects/arrays', () => {
-    const y = stringifyFrontmatter({ name: 'n', metadata: { tags: ['a', 'b'] } } as FrontmatterData);
+    const y = stringifyFrontmatter({ name: 'n', metadata: { tags: ['a', 'b'] } });
     expect(y).toContain('name: n');
     expect(y).toContain('tags:');
   });
@@ -47,7 +46,10 @@ describe('extractFrontmatterDelimiters', () => {
     expect(extractFrontmatterDelimiters('none')).toBeNull();
   });
   it('present', () => {
-    expect(extractFrontmatterDelimiters('---\na: 1\n---\nb')).toEqual({ opening: '---\n', closing: '\n---' });
+    expect(extractFrontmatterDelimiters('---\na: 1\n---\nb')).toEqual({
+      opening: '---\n',
+      closing: '\n---',
+    });
   });
 });
 

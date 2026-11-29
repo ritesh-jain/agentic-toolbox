@@ -1,5 +1,5 @@
-import type { Target } from '@/types/index.js';
-import { BaseTarget } from '../base-target.js';
+import type { Target } from '@types';
+import { BaseTarget } from '../base-target';
 
 // Standard target: no transform (passthrough — keeps all fields).
 export class AgentsTarget extends BaseTarget {

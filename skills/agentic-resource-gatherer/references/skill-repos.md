@@ -9,6 +9,7 @@ Curated list of public repositories containing Claude skills and similar AI agen
 **Always use raw GitHub URLs** for fetching markdown content. This returns clean markdown instead of HTML.
 
 Convert GitHub blob URLs to raw URLs:
+
 - Blob: `https://github.com/[user]/[repo]/blob/[branch]/[path]`
 - Raw: `https://raw.githubusercontent.com/[user]/[repo]/[branch]/[path]`
 
@@ -17,6 +18,7 @@ Convert GitHub blob URLs to raw URLs:
 ## How to Search Any Skill Repository (Generic)
 
 **Discovery Priority** (check in order):
+
 1. **`marketplace.json`** — Machine-readable index with all skills, descriptions, and categories. Found at `.claude-plugin/marketplace.json` or root.
 2. **`README.md`** — Human-readable catalog organized by category with descriptions and links.
 3. **`docs/catalog.md`** or **`docs/index.md`** — Alternative index files for some repos.
@@ -24,6 +26,7 @@ Convert GitHub blob URLs to raw URLs:
 5. **GitHub Contents API** — `api.github.com/repos/[user]/[repo]/contents/[directory]` returns JSON listing of all files.
 
 **Directory Patterns** (repos vary — check which applies):
+
 - **Flat root**: `skills/[skill-name]/SKILL.md` (most common)
 - **Category nested**: `skills/[category]/[skill-name]/SKILL.md` (nimadorostkar)
 - **Plugin-based**: `{plugin-name}/skills/[skill-name]/SKILL.md` (mhattingpete, NeoLabHQ)
@@ -31,6 +34,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Composio-style**: `composio-skills/[skill-name]/SKILL.md` (ComposioHQ main skills)
 
 **For each skill found**:
+
 1. Fetch the SKILL.md using the raw URL pattern
 2. Check for additional files: `scripts/`, `references/`, `assets/`
 3. Use GitHub Contents API to discover files: `api.github.com/repos/[user]/[repo]/contents/[path]`
@@ -51,6 +55,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills (composio)**: `https://raw.githubusercontent.com/ComposioHQ/awesome-claude-skills/master/composio-skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `marketplace.json` — contains all skills with name, description, category, and source path
 2. Filter by category (crm, devops, social-media, email, storage-docs, etc.)
 3. For each relevant skill, fetch SKILL.md from the path listed in marketplace.json
@@ -69,6 +74,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/nimadorostkar/Claude-Skills-collection/main/skills/[category]/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `docs/catalog.md` — master index of ALL 137 skills organized by 17 categories
 2. Categories: Languages, Development, Backend, Frontend, Mobile, DevOps, Data, Security, Testing, AI, Agent Tooling, Finance, Documents, Design, Writing, Productivity, Business
 3. For deeper browsing, fetch `categories/[category-name].md` for per-category indexes
@@ -86,6 +92,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: N/A — this repo contains no skill files, only an index
 
 **How to Search**:
+
 1. Fetch the README — this IS the entire repo (only file)
 2. Parse the categorized markdown tables (13 categories, 218 skills)
 3. Extract skill names and Source URLs from each table row
@@ -107,6 +114,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Spec**: `https://raw.githubusercontent.com/anthropics/skills/main/spec/agent-skills-spec.md`
 
 **How to Search**:
+
 1. Fetch `marketplace.json` — structured index with 3 plugin bundles (document-skills, example-skills, claude-api)
 2. Fetch `skills.sh` for install counts and popularity rankings
 3. Fetch README for high-level context
@@ -126,6 +134,7 @@ Convert GitHub blob URLs to raw URLs:
 - **GitHub API**: `https://api.github.com/repos/obra/superpowers/contents/skills`
 
 **How to Search**:
+
 1. Fetch README — find "What's Inside" → "Skills Library" section for categorized list
 2. Use GitHub API for complete directory listing of all 14 skill directories
 3. Each skill is in flat `skills/` namespace (no subdirectories)
@@ -143,6 +152,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/michalparkola/tapestry-skills/main/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch README — contains table listing all 7 skills with descriptions
 2. Each skill directory contains only SKILL.md (no additional files)
 3. Fetch SKILL.md using raw URL pattern
@@ -161,6 +171,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/mhattingpete/claude-skills-marketplace/main/{plugin-name}/skills/{skill-name}/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `marketplace.json` — lists all 4 plugins with name, description, version
 2. Fetch each plugin's README.md for detailed skill descriptions
 3. Fetch SKILL.md files using the plugin-based URL pattern
@@ -182,6 +193,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills (plugin)**: `https://raw.githubusercontent.com/NeoLabHQ/context-engineering-kit/master/plugins/[plugin-name]/skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `marketplace.json` — lists all 13 plugins with name, description, version, category
 2. Browse root `skills/` directory for 70+ independent skill definitions
 3. Browse `plugins/[plugin-name]/skills/` for plugin-specific bundled skills
@@ -199,6 +211,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/sanjay3290/ai-skills/main/skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `marketplace.json` — authoritative list of all 24 skills
 2. Fetch README for human-readable descriptions and categories
 3. For each skill, fetch SKILL.md using raw URL pattern
@@ -218,6 +231,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/rockscy/solo-skills/main/skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch `install.sh` — contains SKILLS array with all 7 skill names (machine-readable)
 2. Fetch README for human-readable descriptions and links
 3. Fetch SKILL.md using the correct URL pattern (note: `skills/` prefix required)

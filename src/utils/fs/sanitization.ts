@@ -1,7 +1,7 @@
 // Path sanitization utilities
 import * as path from 'path';
-import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from './paths.js';
-import { ValidationError, ValidationErrorCode } from '../errors/index.js';
+import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from './paths';
+import { ValidationError, ValidationErrorCode } from '../errors/index';
 
 /**
  * Sanitizes a file path, ensuring it is a valid string, free of null bytes,
@@ -46,7 +46,10 @@ export function sanitizePath(filePath: string, rootDir: string = getParentProjec
  * Sanitizes a config file path. Defaults to `agentic-toolbox.json` in the project root if omitted.
  * Verifies that the path ends with `.json` and does not traverse outside the project root.
  */
-export function sanitizeConfigPath(customPath?: string, rootDir: string = getParentProjectRoot()): string {
+export function sanitizeConfigPath(
+  customPath?: string,
+  rootDir: string = getParentProjectRoot(),
+): string {
   if (!customPath) {
     return path.join(rootDir, DEFAULT_CONFIG_NAME);
   }

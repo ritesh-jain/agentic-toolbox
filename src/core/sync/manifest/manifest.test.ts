@@ -12,8 +12,8 @@ import {
   createFileEntry,
   hasFileChanged,
   updateManifestForSync,
-} from '@/core/sync/index.js';
-import type { SyncManifest } from '@/types/index.js';
+} from '../index';
+import type { SyncManifest } from '@types';
 
 let targetDir: string;
 
@@ -33,9 +33,7 @@ function writeFile(name: string, content: string): string {
 
 describe('manifest (manifest.ts)', () => {
   it('getManifestPath joins the manifest filename', () => {
-    expect(getManifestPath(targetDir)).toBe(
-      path.join(targetDir, '.agentic-toolbox-manifest.json'),
-    );
+    expect(getManifestPath(targetDir, 'agents')).toBe(path.join(targetDir, 'agents.json'));
   });
 
   it('createManifest returns version 1 with empty files', () => {
@@ -54,20 +52,20 @@ describe('manifest (manifest.ts)', () => {
       target: 'agents',
     };
 
-    saveManifest(targetDir, manifest);
-    const loaded = loadManifest(targetDir);
+    saveManifest(targetDir, 'agents', manifest);
+    const loaded = loadManifest(targetDir, 'agents');
 
     expect(loaded).toEqual(manifest);
   });
 
   it('loadManifest returns null when no manifest exists', () => {
-    expect(loadManifest(targetDir)).toBeNull();
+    expect(loadManifest(targetDir, 'agents')).toBeNull();
   });
 
   it('loadManifest returns null when manifest content is corrupt', () => {
-    fs.writeFileSync(getManifestPath(targetDir), '{ not json');
+    fs.writeFileSync(getManifestPath(targetDir, 'agents'), '{ not json');
 
-    expect(loadManifest(targetDir)).toBeNull();
+    expect(loadManifest(targetDir, 'agents')).toBeNull();
   });
 
   it('computeFileHash returns a 16-char hex string and is stable', () => {

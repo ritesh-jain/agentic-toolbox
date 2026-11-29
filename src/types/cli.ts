@@ -28,7 +28,7 @@ export interface InitArgs extends BaseCommandArgs {
 }
 
 /** Arguments for 'agentic-toolbox validate' */
-export interface ValidateArgs extends BaseCommandArgs {}
+export type ValidateArgs = BaseCommandArgs;
 
 /** Arguments for 'agentic-toolbox diff' */
 export interface DiffArgs extends BaseCommandArgs {
@@ -70,7 +70,7 @@ export interface FlagStrategy {
     rawFlag: string,
     argv: string[],
     currentIndex: number,
-    currentValue?: unknown
+    currentValue?: unknown,
   ): FlagParseResult;
 }
 

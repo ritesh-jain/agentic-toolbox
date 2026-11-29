@@ -1,14 +1,38 @@
 // Config schema validation (using Zod-like validation without external dependency)
-import { Config, Target, ValidationErrorDetail } from '@/types/index.js';
-import { getTargetNames } from '@/core/sync/targets/index.js';
+import { Config, ValidationErrorDetail } from '@types';
+import { getTargetNames } from '../../sync/targets/index';
 
 export interface ValidationResult {
   valid: boolean;
   errors: ValidationErrorDetail[];
 }
 
+/** Current config schema version. Bump when the config shape changes. */
+export const CURRENT_CONFIG_VERSION = 1;
+
 export function validateConfig(config: Config): ValidationResult {
   const errors: ValidationErrorDetail[] = [];
+
+  // Validate config version
+  if (config.version !== undefined) {
+    if (
+      typeof config.version !== 'number' ||
+      !Number.isInteger(config.version) ||
+      config.version < 1
+    ) {
+      errors.push({
+        field: 'version',
+        message: `version must be a positive integer (got: ${String(config.version)})`,
+        value: config.version,
+      });
+    } else if (config.version > CURRENT_CONFIG_VERSION) {
+      errors.push({
+        field: 'version',
+        message: `config version ${config.version} is newer than supported version ${CURRENT_CONFIG_VERSION}; please upgrade agentic-toolbox`,
+        value: config.version,
+      });
+    }
+  }
 
   // Validate targets
   if (config.targets !== undefined) {
@@ -41,7 +65,10 @@ export function validateConfig(config: Config): ValidationResult {
         value: config.sync,
       });
     } else {
-      if (config.sync.conflict !== undefined && !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)) {
+      if (
+        config.sync.conflict !== undefined &&
+        !['overwrite', 'warn', 'backup'].includes(config.sync.conflict)
+      ) {
         errors.push({
           field: 'sync.conflict',
           message: 'sync.conflict must be one of: overwrite, warn, backup',
@@ -67,7 +94,10 @@ export function validateConfig(config: Config): ValidationResult {
         value: config.transform,
       });
     } else {
-      if (config.transform.preserveComments !== undefined && typeof config.transform.preserveComments !== 'boolean') {
+      if (
+        config.transform.preserveComments !== undefined &&
+        typeof config.transform.preserveComments !== 'boolean'
+      ) {
         errors.push({
           field: 'transform.preserveComments',
           message: 'transform.preserveComments must be a boolean',
@@ -100,6 +130,13 @@ export function validateConfig(config: Config): ValidationResult {
           value: config.paths.skills,
         });
       }
+      if (config.paths.manifest !== undefined && typeof config.paths.manifest !== 'string') {
+        errors.push({
+          field: 'paths.manifest',
+          message: 'paths.manifest must be a string',
+          value: config.paths.manifest,
+        });
+      }
     }
   }
 
@@ -107,7 +144,7 @@ export function validateConfig(config: Config): ValidationResult {
   for (const field of ['agents', 'skills'] as const) {
     const value = config[field];
     if (value !== undefined) {
-      if (!Array.isArray(value) || value.some(v => typeof v !== 'string')) {
+      if (!Array.isArray(value) || value.some((v) => typeof v !== 'string')) {
         errors.push({
           field,
           message: `${field} must be an array of strings`,
@@ -118,7 +155,7 @@ export function validateConfig(config: Config): ValidationResult {
   }
 
   // Check for unknown fields
-  const knownFields = ['targets', 'agents', 'skills', 'sync', 'transform', 'paths'];
+  const knownFields = ['version', 'targets', 'agents', 'skills', 'sync', 'transform', 'paths'];
   for (const key of Object.keys(config)) {
     if (!knownFields.includes(key)) {
       errors.push({
@@ -137,6 +174,7 @@ export function validateConfig(config: Config): ValidationResult {
 
 export function createDefaultConfig(): Config {
   return {
+    version: CURRENT_CONFIG_VERSION,
     targets: ['agents'],
     agents: [],
     skills: [],
@@ -150,6 +188,18 @@ export function createDefaultConfig(): Config {
     paths: {
       agents: 'agents',
       skills: 'skills',
+      manifest: '.agentic-toolbox',
     },
   };
+}
+
+/**
+ * Migration hook for future config schema versions. The schema is currently at
+ * version 1 and no migrations are required, so this is an identity function.
+ * As the schema evolves, add upgrade steps here (keyed by the config's
+ * `version`) that transform an older config into the current shape, returning a
+ * config at `CURRENT_CONFIG_VERSION`.
+ */
+export function migrateConfig(config: Config): Config {
+  return config;
 }

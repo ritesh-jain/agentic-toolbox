@@ -1,17 +1,17 @@
 // Main transform function - composes the transform pipeline stages
-import { Target, TransformOptions, ParsedContent, TransformPipeline, getStripFields } from '@/types/index.js';
-import { defaultTransformPipeline } from '../pipeline/pipeline.js';
+import { Target, TransformOptions, ParsedContent, TransformPipeline, getStripFields } from '@types';
+import { defaultTransformPipeline } from '../pipeline/pipeline';
 import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '../parser/parser.js';
+} from '../parser/parser';
 
 export function transformAgentContent(
   content: string,
   target: Target,
   pipeline: TransformPipeline = defaultTransformPipeline,
-  preserveComments = false
+  preserveComments = false,
 ): string {
   const options: TransformOptions = {
     target,

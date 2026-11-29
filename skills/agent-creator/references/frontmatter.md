@@ -12,12 +12,13 @@ These fields are supported by both Claude and OpenCode.
 
 Agent identifier.
 
-| Platform | Constraints |
-|----------|-------------|
-| **Claude** | Required. Lowercase letters and hyphens. |
+| Platform     | Constraints                              |
+| ------------ | ---------------------------------------- |
+| **Claude**   | Required. Lowercase letters and hyphens. |
 | **OpenCode** | Required. Lowercase letters and hyphens. |
 
 **Valid examples:**
+
 ```yaml
 name: code-researcher
 name: docs-writer
@@ -25,28 +26,31 @@ name: senior-dev
 ```
 
 **Invalid examples:**
+
 ```yaml
-name: Code-Researcher    # uppercase not allowed
-name: code_researcher    # underscore not allowed
-name: -code              # cannot start with hyphen
+name: Code-Researcher # uppercase not allowed
+name: code_researcher # underscore not allowed
+name: -code # cannot start with hyphen
 ```
 
 ### `description` (Required)
 
 What the agent does and when to call it.
 
-| Platform | Constraints |
-|----------|-------------|
-| **Claude** | Free-flowing paragraph |
+| Platform     | Constraints                      |
+| ------------ | -------------------------------- |
+| **Claude**   | Free-flowing paragraph           |
 | **OpenCode** | Required. Free-flowing paragraph |
 
 **Description must include:**
+
 1. What this agent does (core capability)
 2. When to call this agent (trigger conditions)
 3. What NOT to use it for (exclusions)
 4. What it returns (for subagents, omit for primary agents)
 
 **Good example:**
+
 ```yaml
 description: >
   Explores codebases and provides detailed analysis of code structure,
@@ -59,41 +63,44 @@ description: >
 ```
 
 **Poor examples:**
+
 ```yaml
-description: Analyzes code                    # Missing context
-description: Helps with code stuff           # Too vague
+description: Analyzes code # Missing context
+description: Helps with code stuff # Too vague
 ```
 
 ### `model` (Required)
 
 Model to use for this agent.
 
-| Platform | Values |
-|----------|--------|
-| **Claude** | `inherit`, `sonnet`, `opus`, `haiku`, `fable`, or full model ID |
+| Platform     | Values                                                                        |
+| ------------ | ----------------------------------------------------------------------------- |
+| **Claude**   | `inherit`, `sonnet`, `opus`, `haiku`, `fable`, or full model ID               |
 | **OpenCode** | `inherit` or `provider/model-id` (e.g., `anthropic/claude-sonnet-4-20250514`) |
 
 **Examples:**
+
 ```yaml
-model: inherit           # Keep active model
-model: sonnet            # Claude Sonnet
-model: anthropic/claude-sonnet-4-20250514  # OpenCode format
+model: inherit # Keep active model
+model: sonnet # Claude Sonnet
+model: anthropic/claude-sonnet-4-20250514 # OpenCode format
 ```
 
 ### `color` (Optional)
 
 Display color for the agent.
 
-| Platform | Values |
-|----------|--------|
-| **Claude** | `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan` |
+| Platform     | Values                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| **Claude**   | `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan`                     |
 | **OpenCode** | Hex (`#FF5733`), `primary`, `secondary`, `accent`, `success`, `warning`, `error`, `info` |
 
 **Examples:**
+
 ```yaml
-color: primary          # OpenCode
-color: blue             # Claude
-color: "#4CAF50"        # OpenCode hex
+color: primary # OpenCode
+color: blue # Claude
+color: '#4CAF50' # OpenCode hex
 ```
 
 ---
@@ -106,14 +113,15 @@ These fields are only supported by Claude and will be ignored by OpenCode.
 
 Comma-separated tool allowlist.
 
-| Constraint |
-|------------|
+| Constraint                                    |
+| --------------------------------------------- |
 | Optional. Comma-separated list of tool names. |
 
 **Available tools:**
 `Read`, `Write`, `Edit`, `Glob`, `Grep`, `Bash`, `PowerShell`, `WebFetch`, `WebSearch`, `TodoWrite`, `NotebookEdit`, `Agent`, `Skill`
 
 **Example:**
+
 ```yaml
 tools: Read, Glob, Grep, Bash
 ```
@@ -124,11 +132,12 @@ tools: Read, Glob, Grep, Bash
 
 Comma-separated tool denylist.
 
-| Constraint |
-|------------|
+| Constraint                                                   |
+| ------------------------------------------------------------ |
 | Optional. Applied before tools field. Supports MCP patterns. |
 
 **Example:**
+
 ```yaml
 disallowedTools: Write, Edit
 disallowedTools: mcp__server, mcp__server__*, mcp__*
@@ -138,11 +147,12 @@ disallowedTools: mcp__server, mcp__server__*, mcp__*
 
 Permission handling mode.
 
-| Constraint |
-|------------|
+| Constraint                    |
+| ----------------------------- |
 | Optional. Default: `default`. |
 
 **Values:**
+
 - `default` - Standard permission handling
 - `acceptEdits` - Auto-accept file edits
 - `auto` - Auto-accept all actions
@@ -151,6 +161,7 @@ Permission handling mode.
 - `plan` - Planning mode only
 
 **Example:**
+
 ```yaml
 permissionMode: plan
 ```
@@ -159,11 +170,12 @@ permissionMode: plan
 
 Maximum agentic turns before stopping.
 
-| Constraint |
-|------------|
+| Constraint         |
+| ------------------ |
 | Optional. Integer. |
 
 **Example:**
+
 ```yaml
 maxTurns: 20
 ```
@@ -172,11 +184,12 @@ maxTurns: 20
 
 Skills to preload into context at startup.
 
-| Constraint |
-|------------|
+| Constraint                      |
+| ------------------------------- |
 | Optional. Array of skill names. |
 
 **Example:**
+
 ```yaml
 skills:
   - research-patterns
@@ -187,33 +200,35 @@ skills:
 
 MCP servers available to this agent.
 
-| Constraint |
-|------------|
+| Constraint                                       |
+| ------------------------------------------------ |
 | Optional. Array of server configs or references. |
 
 **Example:**
+
 ```yaml
 mcpServers:
   - github
   - server-name:
       type: stdio
       command: npx
-      args: ["-y", "@server/mcp"]
+      args: ['-y', '@server/mcp']
 ```
 
 ### `hooks`
 
 Lifecycle hooks scoped to this agent.
 
-| Constraint |
-|------------|
+| Constraint             |
+| ---------------------- |
 | Optional. YAML object. |
 
 **Example:**
+
 ```yaml
 hooks:
   PreToolUse:
-    - matcher: "Bash"
+    - matcher: 'Bash'
       hooks:
         - type: command
           command: "echo 'Executing bash command'"
@@ -224,15 +239,17 @@ hooks:
 Persistent memory scope for cross-session learning.
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Values:**
+
 - `user` - `~/.claude/agent-memory/<name>/`
 - `project` - `.claude/agent-memory/<name>/`
 - `local` - `.claude/agent-memory-local/<name>/`
 
 **Example:**
+
 ```yaml
 memory: project
 ```
@@ -241,16 +258,18 @@ memory: project
 
 Run as background task.
 
-| Constraint |
-|------------|
+| Constraint         |
+| ------------------ |
 | Optional. Boolean. |
 
 **Values:**
+
 - `true` - Always background
 - `false` - Never background
 - unset - Claude decides (default: background)
 
 **Example:**
+
 ```yaml
 background: false
 ```
@@ -260,10 +279,11 @@ background: false
 Effort level when agent is active.
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Values:**
+
 - `low`
 - `medium`
 - `high`
@@ -271,6 +291,7 @@ Effort level when agent is active.
 - `max`
 
 **Example:**
+
 ```yaml
 effort: high
 ```
@@ -280,13 +301,15 @@ effort: high
 Run in temporary git worktree.
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Values:**
+
 - `worktree` - Isolated copy of repository
 
 **Example:**
+
 ```yaml
 isolation: worktree
 ```
@@ -295,13 +318,14 @@ isolation: worktree
 
 Auto-submitted as first user turn when agent runs as main session agent.
 
-| Constraint |
-|------------|
+| Constraint        |
+| ----------------- |
 | Optional. String. |
 
 **Example:**
+
 ```yaml
-initialPrompt: "Your first task"
+initialPrompt: 'Your first task'
 ```
 
 ---
@@ -314,16 +338,18 @@ These fields are only supported by OpenCode and will be ignored by Claude.
 
 Agent type.
 
-| Constraint |
-|------------|
+| Constraint                |
+| ------------------------- |
 | Optional. Default: `all`. |
 
 **Values:**
+
 - `primary` - Main assistant, switchable with Tab
 - `subagent` - Invoked by primary agents or @ mention
 - `all` - Can be both
 
 **Example:**
+
 ```yaml
 mode: subagent
 ```
@@ -333,15 +359,17 @@ mode: subagent
 Response randomness (0.0-1.0).
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Values:**
+
 - `0.0-0.2` - Focused, deterministic (code analysis)
 - `0.3-0.5` - Balanced (general development)
 - `0.6-1.0` - Creative (brainstorming)
 
 **Example:**
+
 ```yaml
 temperature: 0.2
 ```
@@ -350,11 +378,12 @@ temperature: 0.2
 
 Max agentic iterations before text-only response.
 
-| Constraint |
-|------------|
+| Constraint         |
+| ------------------ |
 | Optional. Integer. |
 
 **Example:**
+
 ```yaml
 steps: 15
 ```
@@ -363,11 +392,12 @@ steps: 15
 
 Disable this agent entirely.
 
-| Constraint |
-|------------|
+| Constraint         |
+| ------------------ |
 | Optional. Boolean. |
 
 **Example:**
+
 ```yaml
 disable: false
 ```
@@ -376,24 +406,26 @@ disable: false
 
 External prompt file path.
 
-| Constraint |
-|------------|
+| Constraint                                          |
+| --------------------------------------------------- |
 | Optional. Path is relative to config file location. |
 
 **Example:**
+
 ```yaml
-prompt: "{file:./prompts/agent.txt}"
+prompt: '{file:./prompts/agent.txt}'
 ```
 
 ### `hidden`
 
 Hide from @ autocomplete menu.
 
-| Constraint |
-|------------|
+| Constraint                                         |
+| -------------------------------------------------- |
 | Optional. Boolean. Only applies to mode: subagent. |
 
 **Example:**
+
 ```yaml
 hidden: false
 ```
@@ -402,11 +434,12 @@ hidden: false
 
 Alternative to temperature for diversity control.
 
-| Constraint |
-|------------|
+| Constraint                                        |
+| ------------------------------------------------- |
 | Optional. Values: 0.0-1.0 (lower = more focused). |
 
 **Example:**
+
 ```yaml
 top_p: 0.9
 ```
@@ -415,11 +448,12 @@ top_p: 0.9
 
 Fine-grained tool permissions.
 
-| Constraint |
-|------------|
+| Constraint                             |
+| -------------------------------------- |
 | Optional. Object with permission keys. |
 
 **Keys:**
+
 - `read` - File reading
 - `edit` - File writes, edits, patches
 - `bash` - Shell commands (supports glob patterns)
@@ -437,12 +471,14 @@ Fine-grained tool permissions.
 - `doom_loop` - Recovery when stuck
 
 **Values:**
+
 - `allow` - Always allow
 - `ask` - Ask for permission
 - `deny` - Never allow
 - Object with glob patterns
 
 **Example:**
+
 ```yaml
 permission:
   read: allow
@@ -450,17 +486,17 @@ permission:
   grep: allow
   edit: deny
   bash:
-    "*": ask
-    "git status*": allow
-    "git diff*": allow
-    "git log*": allow
-    "npm run*": allow
-    "npx*": allow
-    "node*": allow
-    "cat*": allow
-    "ls*": allow
-    "grep*": allow
-    "find*": allow
+    '*': ask
+    'git status*': allow
+    'git diff*': allow
+    'git log*': allow
+    'npm run*': allow
+    'npx*': allow
+    'node*': allow
+    'cat*': allow
+    'ls*': allow
+    'grep*': allow
+    'find*': allow
   task: allow
   external_directory: deny
   todowrite: allow
@@ -477,10 +513,11 @@ permission:
 Provider-specific parameter (e.g., OpenAI reasoning).
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Example:**
+
 ```yaml
 reasoningEffort: high
 ```
@@ -490,10 +527,11 @@ reasoningEffort: high
 Provider-specific parameter.
 
 | Constraint |
-|------------|
-| Optional. |
+| ---------- |
+| Optional.  |
 
 **Example:**
+
 ```yaml
 textVerbosity: low
 ```
@@ -504,41 +542,41 @@ textVerbosity: low
 
 ### Cross-Platform (Use for Both)
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `name` | Yes | Agent identifier |
-| `description` | Yes | What it does and when to call it |
-| `model` | Yes | Model to use |
-| `color` | No | Display color |
+| Field         | Required | Description                      |
+| ------------- | -------- | -------------------------------- |
+| `name`        | Yes      | Agent identifier                 |
+| `description` | Yes      | What it does and when to call it |
+| `model`       | Yes      | Model to use                     |
+| `color`       | No       | Display color                    |
 
 ### Claude-Only
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `tools` | No | Tool allowlist |
-| `disallowedTools` | No | Tool denylist |
-| `permissionMode` | No | Permission mode |
-| `maxTurns` | No | Turn limit |
-| `skills` | No | Preloaded skills |
-| `mcpServers` | No | MCP servers |
-| `hooks` | No | Lifecycle hooks |
-| `memory` | No | Memory scope |
-| `background` | No | Background mode |
-| `effort` | No | Effort level |
-| `isolation` | No | Worktree isolation |
-| `initialPrompt` | No | First user turn |
+| Field             | Required | Description        |
+| ----------------- | -------- | ------------------ |
+| `tools`           | No       | Tool allowlist     |
+| `disallowedTools` | No       | Tool denylist      |
+| `permissionMode`  | No       | Permission mode    |
+| `maxTurns`        | No       | Turn limit         |
+| `skills`          | No       | Preloaded skills   |
+| `mcpServers`      | No       | MCP servers        |
+| `hooks`           | No       | Lifecycle hooks    |
+| `memory`          | No       | Memory scope       |
+| `background`      | No       | Background mode    |
+| `effort`          | No       | Effort level       |
+| `isolation`       | No       | Worktree isolation |
+| `initialPrompt`   | No       | First user turn    |
 
 ### OpenCode-Only
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `mode` | No | Agent type |
-| `temperature` | No | Randomness |
-| `steps` | No | Iteration limit |
-| `disable` | No | Disable agent |
-| `prompt` | No | External prompt file |
-| `hidden` | No | Hide from autocomplete |
-| `top_p` | No | Diversity control |
-| `permission` | No | Tool permissions |
-| `reasoningEffort` | No | Provider parameter |
-| `textVerbosity` | No | Provider parameter |
+| Field             | Required | Description            |
+| ----------------- | -------- | ---------------------- |
+| `mode`            | No       | Agent type             |
+| `temperature`     | No       | Randomness             |
+| `steps`           | No       | Iteration limit        |
+| `disable`         | No       | Disable agent          |
+| `prompt`          | No       | External prompt file   |
+| `hidden`          | No       | Hide from autocomplete |
+| `top_p`           | No       | Diversity control      |
+| `permission`      | No       | Tool permissions       |
+| `reasoningEffort` | No       | Provider parameter     |
+| `textVerbosity`   | No       | Provider parameter     |

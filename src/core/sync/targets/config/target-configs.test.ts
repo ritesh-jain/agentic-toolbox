@@ -5,8 +5,8 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/config/target-configs.js';
-import { getTargetDefinition, TARGET_DEFINITIONS } from '@/types/index.js';
+} from './target-configs';
+import { getTargetDefinition, TARGET_DEFINITIONS } from '@types';
 
 describe('target-configs.ts', () => {
   it('TARGET_CONFIGS mirrors TARGET_DEFINITIONS', () => {
@@ -33,7 +33,7 @@ describe('target-configs.ts', () => {
     const configs = getAllTargetConfigs();
 
     expect(configs).toHaveLength(3);
-    expect(configs.map(c => c.name)).toEqual(['opencode', 'claude', 'agents']);
+    expect(configs.map((c) => c.name)).toEqual(['opencode', 'claude', 'agents']);
   });
 
   it('opencode target has strip fields and agents target does not', () => {

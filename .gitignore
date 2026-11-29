@@ -32,3 +32,4 @@ local/
 .opencode/
 .claude/
 .agents/
+.agentic-toolbox/

@@ -1,5 +1,5 @@
 // Flag definitions
-import { FlagDefinition } from '@/types/index.js';
+import { FlagDefinition } from '@types';
 
 export const flags: FlagDefinition[] = [
   {

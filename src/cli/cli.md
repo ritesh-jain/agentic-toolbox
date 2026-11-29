@@ -13,6 +13,7 @@ point turns into a process exit code.
 ## Key files & exports
 
 ### Entry / dispatch
+
 - `run-cli.ts` — `runCli(argv)`: handles `--version`/`-V` early (prints version via
   `logger.raw`); parses args; handles `--help`; with **no command** logs an error +
   available commands + help and returns `exitCode 1` (does not default to sync); an
@@ -21,6 +22,7 @@ point turns into a process exit code.
 - `index.ts` — barrel (args, commands, help) + `runCli`.
 
 ### `args/` — parsing
+
 - `flags.ts` — global `FlagDefinition[]`: `config/-c`, `dryRun/-d`, `verbose/-v`,
   `help/-h`, `version/-V`, `targets/-t` (string[]), `conflict` (string), `quiet/-q`.
 - `strategies.ts` — Strategy pattern per flag type: `booleanStrategy`,
@@ -29,17 +31,18 @@ point turns into a process exit code.
 - `subcommands.ts` — `SubcommandDefinition[]` for `sync`, `validate`, `diff`,
   `init`, `doctor`, each with its own flags and handler (`doctor` has alias `check`).
 - `parser.ts` — `parseArgs(argv)`: finds the command (first non-flag), merges global
-  + subcommand flags, parses flags before and after the command (kebab→camel,
-  maps `config`→`configPath`), merges results. `getFlagDefinition` /
-  `getSubcommandDefinition` helpers. Unknown flags throw `CliError` via `MESSAGES`.
+  - subcommand flags, parses flags before and after the command (kebab→camel,
+    maps `config`→`configPath`), merges results. `getFlagDefinition` /
+    `getSubcommandDefinition` helpers. Unknown flags throw `CliError` via `MESSAGES`.
 - `index.ts` — barrel.
 
 ### `commands/` — handlers
+
 - `sync.ts` — `syncCommand`: configures logger (`quiet`→error, `verbose`→debug),
   loads config, folds `--conflict` into `config.sync.conflict`, validates `--targets`,
   calls `syncToTargets`, reports per-target results.
 - `init.ts` — `initCommand`: writes a default `agentic-toolbox.json` (refuses to
-  overwrite without `--force`). Prompts only for missing *required* info (targets):
+  overwrite without `--force`). Prompts only for missing _required_ info (targets):
   if `--targets` is given it is fully non-interactive (agents/skills from
   `--agents`/`--skills` or `[]`, conflict from `--conflict` or `warn`); otherwise it
   prompts for targets/agents/skills (`checkbox`) + conflict (`select`) via
@@ -55,6 +58,7 @@ point turns into a process exit code.
 - `index.ts` — barrel.
 
 ### `help/`
+
 - `templates.ts` — `generateGlobalHelp` (usage, global flags, commands, examples,
   config sample, targets, auto-discovery) and `generateCommandHelp(name)` (command
   flags + relevant global flags).

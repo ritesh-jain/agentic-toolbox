@@ -1,5 +1,7 @@
 // Configuration types
 export interface Config {
+  /** Config schema version. Optional (legacy configs omit it); defaults to 1. */
+  version?: number;
   targets?: Target[];
   /** Agent names to sync (empty/omitted = sync none). */
   agents?: string[];
@@ -27,6 +29,8 @@ export interface TransformConfig {
 export interface PathsConfig {
   agents?: string;
   skills?: string;
+  /** Directory (relative to project root) for per-target sync manifests. Default: ".agentic-toolbox". */
+  manifest?: string;
 }
 
 export interface LoadedConfig extends Config {

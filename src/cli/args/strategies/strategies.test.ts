@@ -5,9 +5,9 @@ import {
   stringStrategy,
   stringArrayStrategy,
   getFlagStrategy,
-} from './strategies.js';
-import { CliError } from '@/utils/errors/classes.js';
-import type { FlagDefinition } from '@/types/index.js';
+} from './strategies';
+import { CliError } from '@utils';
+import type { FlagDefinition } from '@types';
 
 const boolDef: FlagDefinition = { name: 'verbose', description: '', type: 'boolean' };
 const strDef: FlagDefinition = { name: 'config', description: '', type: 'string' };
@@ -53,7 +53,9 @@ describe('stringArrayStrategy', () => {
   });
 
   it('throws CliError when no value follows', () => {
-    expect(() => stringArrayStrategy.parse(arrDef, '--targets', ['--targets'], 0)).toThrow(CliError);
+    expect(() => stringArrayStrategy.parse(arrDef, '--targets', ['--targets'], 0)).toThrow(
+      CliError,
+    );
   });
 });
 

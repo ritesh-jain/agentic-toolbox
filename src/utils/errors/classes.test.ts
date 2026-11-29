@@ -9,8 +9,8 @@ import {
   FsError,
   CliError,
   ValidationError,
-} from './classes.js';
-import { ERROR_CODES } from '@/types/index.js';
+} from './classes';
+import { ERROR_CODES } from '@types';
 
 describe('AgenticToolboxError', () => {
   it('is an Error with the message from the context', () => {
@@ -71,7 +71,9 @@ describe('AgenticToolboxError', () => {
 });
 
 describe('error subclasses', () => {
-  const cases: Array<[string, new (ctx: ConstructorParameters<typeof AgenticToolboxError>[0]) => AgenticToolboxError]> = [
+  const cases: Array<
+    [string, new (ctx: ConstructorParameters<typeof AgenticToolboxError>[0]) => AgenticToolboxError]
+  > = [
     ['ConfigError', ConfigError],
     ['SyncError', SyncError],
     ['TransformError', TransformError],

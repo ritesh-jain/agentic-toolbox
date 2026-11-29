@@ -14,9 +14,9 @@ describe('index entry point', () => {
     // Prevent the fire-and-forget main() from terminating the test worker.
     const exitSpy = vi
       .spyOn(process, 'exit')
-      .mockImplementation((() => undefined) as unknown as (code?: number) => never);
+      .mockImplementation((() => undefined) as unknown as (code?: string | number | null) => never);
 
-    const mod = await import('./index.js');
+    const mod = await import('./index');
     expect(mod).toBeDefined();
 
     // Allow the queued main() microtask to run to completion.

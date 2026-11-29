@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { writeFileAtomic } from './atomic.js';
+import { writeFileAtomic } from './atomic';
 
 // Track temp directories so every test can clean up deterministically.
 const tempDirs: string[] = [];

@@ -1,6 +1,6 @@
 // Console logger implementation
 import { randomBytes } from 'crypto';
-import { LogLevel, Logger, LoggerOptions } from './levels.js';
+import { LogLevel, Logger, LoggerOptions } from './levels';
 
 export class ConsoleLogger implements Logger {
   private level: LogLevel;
@@ -83,8 +83,7 @@ export class ConsoleLogger implements Logger {
       return;
     }
 
-    const target =
-      level === 'warn' || level === 'error' ? this.errorStream : this.stream;
+    const target = level === 'warn' || level === 'error' ? this.errorStream : this.stream;
 
     if (this.json) {
       const entry: Record<string, unknown> = {

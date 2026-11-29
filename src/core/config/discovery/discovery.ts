@@ -1,7 +1,7 @@
 // Auto-discovery logic
 import * as fs from 'fs';
 import * as path from 'path';
-import { Config, Target } from '@/types/index.js';
+import { Config, Target } from '@types';
 
 export function discoverConfig(projectRoot: string): Config {
   // Check for OpenCode config

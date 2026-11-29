@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { ERROR_CODES, type ErrorCode } from './codes.js';
+import { ERROR_CODES, type ErrorCode } from './codes';
 
 describe('ERROR_CODES', () => {
   it('is a non-empty object', () => {

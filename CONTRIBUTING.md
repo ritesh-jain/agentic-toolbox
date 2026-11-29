@@ -25,8 +25,9 @@ npm install
 # Build the project
 npm run build
 
-# Run in watch mode (for development)
-npm run dev
+# Lint & format (ESLint type-aware + Prettier)
+npm run lint
+npm run format
 ```
 
 ---
@@ -36,12 +37,14 @@ npm run dev
 ### 1. Reporting Issues
 
 Before starting work on a bug or a new feature, please check if an issue already exists. If not, open a new issue with the following:
+
 - **Bugs**: A clear description of the bug, steps to reproduce it, and the expected vs. actual behavior.
 - **Feature Requests**: A detailed explanation of the proposed feature, the problem it solves, and how it fits into the product vision.
 
 ### 2. Branching Strategy
 
 We use a structured branching model to keep the git history clean. Please use the following prefixes for your branch names:
+
 - `feat/` → New features (e.g., `feat/yaml-frontmatter-parser`)
 - `fix/` → Bug fixes (e.g., `fix/transform-multiline-strings`)
 - `docs/` → Documentation updates (e.g., `docs/update-cli-help`)
@@ -54,6 +57,7 @@ Agentic Toolbox follows the [Conventional Commits](https://www.conventionalcommi
 **Format**: `<type>(<scope>): <description>`
 
 **Common Types**:
+
 - `feat`: A new feature
 - `fix`: A bug fix
 - `docs`: Documentation only changes
@@ -68,6 +72,7 @@ Agentic Toolbox follows the [Conventional Commits](https://www.conventionalcommi
 ### 4. Pull Request Process
 
 When you are ready to submit your changes, open a Pull Request (PR) against the `main` branch. A high-quality PR should include:
+
 - **Context**: A summary of what was changed and why.
 - **Link**: Reference to the issue it resolves (e.g., `Closes #123`).
 - **Verification**: Evidence that the changes were tested (e.g., build output, manual test results).
@@ -80,7 +85,7 @@ When you are ready to submit your changes, open a Pull Request (PR) against the 
 Before submitting your PR, please ensure you have completed the following:
 
 - [ ] **Follow Standards**: Your code adheres to the project's TypeScript conventions (strict mode, ESM, proper types).
-- [ ] **Linting**: Linting is not yet configured in this project; ensure your code follows the project's TypeScript conventions and formatting.
+- [ ] **Linting**: Run `npm run lint` (ESLint, type-aware) and `npm run format` (Prettier); both must pass (CI enforces).
 - [ ] **Build Check**: You have run `npm run build` and confirmed there are no TypeScript errors.
 - [ ] **No Secrets**: You have verified that no API keys or secrets are committed.
 - [ ] **Tests**: You have run `npm test` (Vitest) and added tests for new functionality.
@@ -91,6 +96,7 @@ Before submitting your PR, please ensure you have completed the following:
 ## 🧐 Review Process
 
 All PRs undergo a review process to ensure architectural alignment and code quality.
+
 - **Feedback**: You may receive requests for changes. This is a normal part of the collaborative process.
 - **Iterative Improvements**: Please address feedback promptly and push updated commits to your branch.
 - **Approval**: Once the reviewer is satisfied, the PR will be merged into the main branch.
@@ -99,11 +105,12 @@ All PRs undergo a review process to ensure architectural alignment and code qual
 
 ## 🎯 Code Standards (Summary)
 
-- **Strict TypeScript** — No `any`, explicit types, ESM imports with `.js` extension
+- **Strict TypeScript** — No `any`, explicit types, ESM imports with **no file extensions** (barrel imports cross-layer)
 - **Naming** — `camelCase` variables/functions, `PascalCase` types/interfaces, `UPPER_SNAKE` constants
 - **Error Handling** — Structured result types, early returns, no bare throws
 - **Async** — `async/await` preferred, structured concurrency with `Promise.all`
-- **File Organization** — Single responsibility per module, barrel exports avoided
+- **File Organization** — Single responsibility per module; cross-layer imports via layer barrels (`@types`/`@utils`/`@core`/`@cli`), relative within a layer
+- **Lint & Format** — ESLint (flat, typescript-eslint TS7.1 tsgo backend) + Prettier; `npm run lint` / `npm run format`
 
 ---
 

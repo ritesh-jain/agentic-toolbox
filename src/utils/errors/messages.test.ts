@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { MESSAGES } from './messages.js';
+import { MESSAGES } from './messages';
 
 describe('MESSAGES builders', () => {
   it('invalidArgs interpolates the detail', () => {

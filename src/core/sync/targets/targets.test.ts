@@ -7,14 +7,9 @@ import {
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from '@/core/sync/targets/config/target-configs.js';
-import {
-  getStripFields,
-  isValidTarget,
-  validateTarget,
-  validateTargets,
-} from '@/types/targets.js';
-import type { Target } from '@/types/index.js';
+} from './config/target-configs';
+import { getStripFields, isValidTarget, validateTarget, validateTargets } from '@types';
+import type { Target } from '@types';
 
 describe('getTargetConfig', () => {
   it('returns the config for each known target', () => {
@@ -106,6 +101,6 @@ describe('getAllTargetConfigs', () => {
   it('returns a config for every target', () => {
     const configs = getAllTargetConfigs();
     expect(configs).toHaveLength(3);
-    expect(configs.map(c => c.value)).toEqual(['opencode', 'claude', 'agents']);
+    expect(configs.map((c) => c.value)).toEqual(['opencode', 'claude', 'agents']);
   });
 });

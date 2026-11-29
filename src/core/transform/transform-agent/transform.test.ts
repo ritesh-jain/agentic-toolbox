@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatter } from '@/core/transform/parser/parser.js';
-import { stripFields } from '@/core/transform/stripper/stripper.js';
-import { reassembleContent } from '@/core/transform/reassembler/reassembler.js';
-import { transformAgentContent } from '@/core/transform/transform-agent/transform-agent.js';
-import { ParseError } from '@/utils/errors/classes.js';
+import { parseFrontmatter } from '../parser/parser';
+import { stripFields } from '../stripper/stripper';
+import { reassembleContent } from '../reassembler/reassembler';
+import { transformAgentContent } from './transform-agent';
+import { ParseError } from '@utils';
 
 describe('parseFrontmatter', () => {
   it('parses valid frontmatter and returns fields plus body', () => {
@@ -127,7 +127,14 @@ describe('transformAgentContent', () => {
   });
 
   it('preserveComments=true keeps comments while stripping fields', () => {
-    const src = ['---', '# keep: this', 'name: my-agent', 'tools: Read, Write', '---', 'Agent body'].join('\n');
+    const src = [
+      '---',
+      '# keep: this',
+      'name: my-agent',
+      'tools: Read, Write',
+      '---',
+      'Agent body',
+    ].join('\n');
     const result = transformAgentContent(src, 'opencode', undefined, true);
     expect(result).toContain('# keep: this');
     expect(result).toContain('name: my-agent');

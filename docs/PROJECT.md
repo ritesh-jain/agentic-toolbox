@@ -13,6 +13,7 @@ Agentic Toolbox is a **cross-platform AI agent and skill synchronization engine*
 The vision: **Define once, sync everywhere.** Maintain a single source of truth for your AI agents and skills, and let the toolkit handle platform-specific transformations and distribution.
 
 Unlike tool-specific configuration managers, Agentic Toolbox:
+
 - Is **tool-agnostic** — works with any AI coding assistant
 - Uses a **superset format** — master files contain all fields; engine strips per target
 - Supports **project-level customization** — override package templates locally
@@ -34,18 +35,24 @@ Agentic Toolbox is designed for:
 ## 3. Core Use Cases
 
 ### 3.1. Single Source of Truth
+
 The user defines agents and skills once in the toolkit (or their project), runs `agentic-toolbox`, and gets properly formatted configurations for OpenCode, Claude Code, and standard `.agents/` directories.
 
 ### 3.2. Cross-Platform Agent/Skill Development
+
 Authors write agents/skills using a superset of all platform fields. The toolkit handles stripping incompatible fields per target:
+
 - **For OpenCode**: Strips Claude-only fields (`tools`, `disallowedTools`, `permissionMode`, `maxTurns`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `initialPrompt`)
 - **For Claude**: Strips OpenCode-only fields (`permission`, `mode`, `temperature`, `steps`, `disable`, `prompt`, `hidden`, `top_p`, `reasoningEffort`, `textVerbosity`)
 
 ### 3.3. Project-Level Customization
+
 Consuming projects can maintain their own `./agents/` and `./skills/` directories. On sync, these **override** package templates, allowing project-specific customizations without forking the toolkit.
 
 ### 3.4. Bootstrapping / Self-Hosting
+
 The toolkit is designed for **bootstrapping** — the published npm package (`agentic-toolbox@0.1.8`) is installed as a devDependency and used to develop the toolkit itself. This creates a **recursive improvement cycle**:
+
 - Published sync engine manages the toolkit's own agents and skills
 - Published creation skills (`agent-creator`, `skill-creator`, `agentic-resource-gatherer`) build new agents and skills for the toolkit
 - **Recursive improvement loop**: toolkit → better agents/skills → better toolkit
@@ -53,20 +60,21 @@ The toolkit is designed for **bootstrapping** — the published npm package (`ag
 This approach, known as **bootstrapping** in software engineering, ensures the toolkit validates itself in real-world usage and continuously improves through self-application.
 
 ### 3.5. Toolkit Development (Traditional)
+
 Developers can work on the toolkit directly with full TypeScript support, watch mode (`npm run dev`), and build pipeline (`npm run build`).
 
 ---
 
 ## 4. Domain Concepts (The Agentic Toolbox Ontology)
 
-| Concept | Definition | Relationship |
-|----------|------------|--------------|
-| **Agent** | An AI persona definition with frontmatter (capabilities, triggers, permissions) and a system prompt | Consumed by AI tools; synced to target directories |
-| **Skill** | A reusable automation capability with frontmatter (triggers, instructions, I/O format) and Markdown instructions | Invoked by agents or users; synced to target directories |
-| **Target** | A destination platform/directory (`.opencode/`, `.claude/`, `.agents/`) | Receives transformed agent/skill files |
-| **Transform** | Platform-specific field stripping applied during sync | Applied per target during forward sync |
-| **Project Merge** | Merging project-level `./agents/`, `./skills/` with package templates | Project files override package files on sync |
-| **Config** | `agentic-toolbox.json` defining targets and options | Controls sync behavior |
+| Concept           | Definition                                                                                                       | Relationship                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **Agent**         | An AI persona definition with frontmatter (capabilities, triggers, permissions) and a system prompt              | Consumed by AI tools; synced to target directories       |
+| **Skill**         | A reusable automation capability with frontmatter (triggers, instructions, I/O format) and Markdown instructions | Invoked by agents or users; synced to target directories |
+| **Target**        | A destination platform/directory (`.opencode/`, `.claude/`, `.agents/`)                                          | Receives transformed agent/skill files                   |
+| **Transform**     | Platform-specific field stripping applied during sync                                                            | Applied per target during forward sync                   |
+| **Project Merge** | Merging project-level `./agents/`, `./skills/` with package templates                                            | Project files override package files on sync             |
+| **Config**        | `agentic-toolbox.json` defining targets and options                                                              | Controls sync behavior                                   |
 
 ---
 

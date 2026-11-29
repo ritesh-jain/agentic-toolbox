@@ -9,6 +9,7 @@ Curated list of public repositories containing Claude agents and similar AI agen
 **Always use raw GitHub URLs** for fetching markdown content. This returns clean markdown instead of HTML.
 
 Convert GitHub blob URLs to raw URLs:
+
 - Blob: `https://github.com/[user]/[repo]/blob/[branch]/[path]`
 - Raw: `https://raw.githubusercontent.com/[user]/[repo]/[branch]/[path]`
 
@@ -17,6 +18,7 @@ Convert GitHub blob URLs to raw URLs:
 ## How to Search Any Agent Repository (Generic)
 
 **Discovery Priority** (check in order):
+
 1. **`marketplace.json`** — Machine-readable index with all agents and plugins. Found at `.claude-plugin/marketplace.json` or root.
 2. **`README.md`** — Human-readable catalog organized by category with descriptions and links.
 3. **`docs/reference/agents.md`** — Auto-generated roster of all agents (avelikiy pattern).
@@ -24,6 +26,7 @@ Convert GitHub blob URLs to raw URLs:
 5. **GitHub Tree API** — `api.github.com/repos/[user]/[repo]/git/trees/[branch]?recursive=1` returns complete file tree in one call.
 
 **Directory Patterns** (repos vary — check which applies):
+
 - **Category-based**: `categories/[category]/[agent-name].md` (VoltAgent)
 - **Domain-based**: `agents/[domain]/[agent-name].md` (lst97)
 - **Flat root**: `agents/[agent-name].md` (avelikiy, NeoLabHQ)
@@ -32,6 +35,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Meta-agent in root**: `agents/agent-organizer.md` (lst97 — not in category dir)
 
 **For each agent found**:
+
 1. Fetch the .md file using the raw URL pattern
 2. Check for supporting files: `agents/_shared/`, `config/`, `docs/`
 3. Extract frontmatter: name, description, mode, model, tools, maxTurns, color, skills
@@ -51,6 +55,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Category READMEs**: `https://raw.githubusercontent.com/VoltAgent/awesome-claude-code-subagents/main/categories/[category]/README.md`
 
 **How to Search**:
+
 1. Fetch root README — contains ALL 154+ agents listed with links, organized by 10 categories
 2. Categories: Core Development, Language Specialists, Infrastructure, Quality & Security, Data & AI, Developer Experience, Specialized Domains, Business & Product, Meta & Orchestration, Research & Analysis
 3. For each relevant agent, fetch the .md file using the raw URL pattern
@@ -70,6 +75,7 @@ Convert GitHub blob URLs to raw URLs:
 - **CLAUDE.md**: `https://raw.githubusercontent.com/lst97/claude-code-sub-agents/main/CLAUDE.md`
 
 **How to Search**:
+
 1. Fetch README — complete index with 33 agents organized by category, usage tables, and quick reference
 2. Use "When to Use Which Agent" tables to match task needs to agents
 3. Check "Quick Reference > Most Commonly Used Agents" for top 5 agents
@@ -88,6 +94,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Gist**: `https://gist.github.com/septimlabs-code/4875b245e022a2bf7ec038299f3479e8`
 
 **How to Search**:
+
 1. Identify which version you need (technical vs exec-role)
 2. Fetch the sample agent: `https://raw.githubusercontent.com/septimlabs-code/septim-agents-pack-sample/main/pip-intern.md`
 3. Fetch the gist roster: `https://gist.githubusercontent.com/septimlabs-code/4875b245e022a2bf7ec038299f3479e8/raw/9b8b36bc29e2de0134f36c6e718a0b52da4910f1/septim-gist-claude-code-agents.md`
@@ -107,6 +114,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Shared**: `https://raw.githubusercontent.com/avelikiy/great_cto/main/agents/_shared/[file].md`
 
 **How to Search**:
+
 1. Fetch `docs/reference/agents.md` — auto-generated roster of all 69 agents organized by role
 2. Roles: Prototyper (4), Builder (12), Sweeper (3), Grower (2), Maintainer (3), Reviewers & Safety (40+), Orchestration & Meta (5)
 3. For each agent, fetch from `agents/{agent-name}.md` using raw URL
@@ -125,6 +133,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Agents (plugin)**: `https://raw.githubusercontent.com/NeoLabHQ/context-engineering-kit/master/plugins/[plugin-name]/agents/[agent-name].md`
 
 **How to Search**:
+
 1. Fetch README (note: branch is `master`, not `main`)
 2. Browse root `agents/` directory for all 24 agent definitions
 3. For each agent, construct raw URL and fetch it
@@ -144,6 +153,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/sathish316/pied-piper/main/.claude/skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch README for project overview and links to playbooks
 2. Use GitHub Tree API (`/git/trees/main?recursive=1`) to discover full structure
 3. **Playbook YAML files** are the primary agent definitions — fetch from `playbook/` directory
@@ -163,6 +173,7 @@ Convert GitHub blob URLs to raw URLs:
 - **MCP Config**: `https://raw.githubusercontent.com/agiletec-inc/airis-mcp-gateway/main/config/mcp-config.template.json`
 
 **How to Search**:
+
 1. Fetch `CLAUDE.md` for project context and boundaries
 2. Fetch `.claude/commands/*.md` — Claude slash commands (closest to agents): status.md, test.md, troubleshoot.md
 3. Fetch `config/mcp-config.template.json` — MCP server definitions with `behavior` objects (triggers, instructions, priority)
@@ -181,6 +192,7 @@ Convert GitHub blob URLs to raw URLs:
 - **Skills**: `https://raw.githubusercontent.com/modu-ai/moai-adk/main/.claude/skills/[skill-name]/SKILL.md`
 
 **How to Search**:
+
 1. Fetch README — contains "12-Agent Catalog" table with agent names, roles, and cost levels
 2. List core agents via GitHub API: `https://api.github.com/repos/modu-ai/moai-adk/contents/.claude/agents/moai`
 3. List harness agents via GitHub API: `https://api.github.com/repos/modu-ai/moai-adk/contents/.claude/agents/harness`

@@ -43,11 +43,11 @@ types ──► utils ──► core ──► cli
 
 ### Path Resolution
 
-| Concept | Resolution |
-|---------|------------|
-| Parent project root | `process.cwd()` |
-| Toolkit dir | module-relative (`dist` for esm/cjs builds; `src` in dev) |
-| Config file | `agentic-toolbox.json` in parent root |
+| Concept             | Resolution                                                |
+| ------------------- | --------------------------------------------------------- |
+| Parent project root | `process.cwd()`                                           |
+| Toolkit dir         | module-relative (`dist` for esm/cjs builds; `src` in dev) |
+| Config file         | `agentic-toolbox.json` in parent root                     |
 
 ---
 
@@ -56,7 +56,7 @@ types ──► utils ──► core ──► cli
 1. **Zero symlinks** — only read/write/purge/copy (`fs.rmSync`/`fs.cpSync`).
 2. **Path safety** — parent root = `process.cwd()`; toolkit dir resolved from module location; never hardcode.
 3. **Encapsulation** — deps stay in the toolkit's `package.json`.
-3. **Superset master files** — one master file per agent/skill; per-target field stripping (OpenCode strips 12 Claude-only fields; Claude strips 10 OpenCode-only; `agents` none).
+4. **Superset master files** — one master file per agent/skill; per-target field stripping (OpenCode strips 12 Claude-only fields; Claude strips 10 OpenCode-only; `agents` none).
 5. **Project-level merge** — package templates first, then project `./agents`/`./skills` override.
 
 ---
@@ -76,15 +76,15 @@ Selection: `config.agents`/`config.skills` (empty = sync none). Conflict policy 
 
 ## 🛠️ Module Responsibilities
 
-| Module | Responsibility |
-|--------|----------------|
-| `cli/run-cli.ts` | CLI orchestration / routing |
-| `cli/args/*` | arg parsing (parser/flags/strategies/subcommands) |
-| `cli/commands/{sync,init,validate,diff,doctor}` | command handlers |
-| `core/config/*` | config load / schema validation / discovery |
-| `core/sync/*` | sync orchestrator + per-target executor, OOP targets, selection |
-| `core/transform/*` | frontmatter parse/strip/reassemble/pipeline |
-| `utils/*` | fs, logging, errors |
+| Module                                          | Responsibility                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| `cli/run-cli.ts`                                | CLI orchestration / routing                                     |
+| `cli/args/*`                                    | arg parsing (parser/flags/strategies/subcommands)               |
+| `cli/commands/{sync,init,validate,diff,doctor}` | command handlers                                                |
+| `core/config/*`                                 | config load / schema validation / discovery                     |
+| `core/sync/*`                                   | sync orchestrator + per-target executor, OOP targets, selection |
+| `core/transform/*`                              | frontmatter parse/strip/reassemble/pipeline                     |
+| `utils/*`                                       | fs, logging, errors                                             |
 
 ## 🔧 Key Algorithms
 
@@ -93,9 +93,11 @@ Selection: `config.agents`/`config.skills` (empty = sync none). Conflict policy 
 - **Auto-discovery**: `opencode.json`→opencode; `claude.json`/`.clauderc`→claude; else `agents`.
 
 ## 🔒 Security & Safety
+
 No symlinks; path sanitization (null-byte + traversal); destructive ops limited to target dirs under project root; no network; no secrets in config.
 
 ## 📈 Extensibility
+
 New target → `TARGET_DEFINITIONS` (`types/targets.ts`) + `Target` union (`types/config.ts`). Custom transformers/validators → planned plugin API. See the "Adding a New Target Platform" recipe below.
 
 ## ➕ Adding a New Target Platform
@@ -108,9 +110,11 @@ New target → `TARGET_DEFINITIONS` (`types/targets.ts`) + `Target` union (`type
 6. **Verify** — `npm run build` (the `Record<Target, TargetDefinition>` fails to compile if incomplete) + `npm test`.
 
 ## 🧪 Testing Strategy
+
 Vitest; `npm test` = `vitest run`; `test:coverage` (v8, global 80% thresholds + per-file floor 60%). CI runs typecheck + tests. Unit (transform/logging/config/sync/CLI) + e2e (init/sync in a temp cwd) + integration (temp-dir sync). Type-only modules and barrel `index.ts` files are excluded from coverage.
 
 ## 🚀 Deployment & Distribution
+
 - Build: `npm run build` → `dist/` (esm + cjs). Consume: `npm install agentic-toolbox@0.6.0`. Run: `npx agentic-toolbox`.
 - npm registry; GitHub `ritesh-jain/agentic-toolbox`; binary via `package.json:bin` → `dist/esm/index.js`.
 

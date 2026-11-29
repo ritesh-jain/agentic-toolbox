@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { diffCommand } from './diff.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { DiffArgs } from '@/types/index.js';
+import { diffCommand } from './diff';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { DiffArgs } from '@types';
 
 let originalCwd: string;
 let tempDir: string;
@@ -18,7 +18,11 @@ afterEach(() => {
   fs.rmSync(tempDir, { recursive: true, force: true });
 });
 const writeConfig = (t: string[]): void =>
-  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), JSON.stringify({ targets: t }, null, 2), 'utf8');
+  fs.writeFileSync(
+    path.join(tempDir, DEFAULT_CONFIG_NAME),
+    JSON.stringify({ targets: t }, null, 2),
+    'utf8',
+  );
 
 describe('diffCommand', () => {
   it('detects a modified project agent (verbose prints diff)', async () => {

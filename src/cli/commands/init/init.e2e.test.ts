@@ -30,9 +30,9 @@ vi.mock('@inquirer/prompts', () => ({
   select: selectMock,
 }));
 
-import { initCommand } from './init.js';
-import { DEFAULT_CONFIG_NAME } from '@/utils/fs/paths.js';
-import type { CliArgs } from '@/types/index.js';
+import { initCommand } from './init';
+import { DEFAULT_CONFIG_NAME } from '@utils';
+import type { CliArgs } from '@types';
 
 /** Shape of the persisted config we care about for assertions. */
 interface WrittenConfig {
@@ -82,8 +82,7 @@ const readConfig = (): WrittenConfig =>
   JSON.parse(fs.readFileSync(configPath(), 'utf8')) as WrittenConfig;
 
 /** Messages passed to each checkbox call, in order. */
-const checkboxMessages = (): string[] =>
-  checkboxMock.mock.calls.map((call) => call[0].message);
+const checkboxMessages = (): string[] => checkboxMock.mock.calls.map((call) => call[0].message);
 
 describe('initCommand (E2E)', () => {
   it('1. no args → ALL prompts shown and config uses prompted values', async () => {
@@ -99,7 +98,7 @@ describe('initCommand (E2E)', () => {
     expect(messages[0]).toContain('target');
     expect(messages[1]).toContain('agent');
     expect(messages[2]).toContain('skill');
-    expect((selectMock.mock.calls[0][0]).message).toMatch(/already exists/i);
+    expect(selectMock.mock.calls[0][0].message).toMatch(/already exists/i);
 
     // (b) Config reflects prompted answers.
     const cfg = readConfig();

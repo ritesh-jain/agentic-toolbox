@@ -6,7 +6,7 @@ import {
   getTargetDefinition,
   getAllTargetConfigs,
   getTargetNames,
-} from '@/types/index.js';
+} from '@types';
 
 export const TARGET_CONFIGS: Record<Target, TargetConfig> = TARGET_DEFINITIONS;
 
