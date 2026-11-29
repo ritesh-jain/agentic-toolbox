@@ -75,7 +75,7 @@ Work through items **one at a time**, in order (sections top-to-bottom). For eac
 | M2  | Resolve scaffolding modules ⚑         | Decide the fate of the four unused scaffolding modules — **wire, keep, or delete** — so the surface is honest: `core/sync/merger.ts`, `core/sync/manifest.ts`, `utils/fs/atomic.ts`, `utils/fs/operations.ts`. Carried from audit "The Bad" / v0.6 `AD15`, `TD7`. | TODO   | Engine uses raw `fs` + inline merge. `manifest.ts` is a leftover of the removed incremental feature (v0.8 `T4`). Leaning: delete `manifest.ts`; decide `merger`/`atomic`/`operations`.                                  |
 | M3  | Performance benchmarks                | Add a small benchmark (e.g. `vitest bench` or a script) over a representative agent/skill set; record a baseline; guard against regressions. Carried from ROADMAP (production hardening).                                                                         | DONE   | **Completed 2026-11-29:** `sync-target.bench.ts` (3 cases) + `npm run bench`. Baseline ~875 syncs/s (small transform), ~245 (large). `387182a`.                                                                         |
 | M4  | Security & dependency audit refresh ⚑ | Re-run `npm audit`; confirm **0 vulnerabilities**; refresh `docs/dev/SECURITY.md`; verify the `overrides` TS7 peer workaround still holds. Carried from v0.8 `M3` (was 0 vulns) + ROADMAP.                                                                        | DONE   | **Completed 2026-11-29:** `npm audit` 0 vulns; SECURITY.md refreshed to v0.9.0 posture. `16f6d64`.                                                                                                                      |
-| M5  | Release checklist (0.9.0) ⚑           | Release pass: bump `version` to `0.9.0`, finalize `CHANGELOG.md` (`[0.9.0]` dated), update `docs/dev/release.md` if needed, tag + GitHub release, bump the self-dependency pin (see S4).                                                                          | TODO   | User drives publish/push; agent prepares code + docs.                                                                                                                                                                   |
+| M5  | Release checklist (0.9.0) ⚑           | Release pass: bump `version` to `0.9.0`, finalize `CHANGELOG.md` (`[0.9.0]` dated), update `docs/dev/release.md` if needed, tag + GitHub release, bump the self-dependency pin (see S4).                                                                          | DONE   | **Completed 2026-11-29:** `version` bumped to `0.9.0` (package.json + lock); `CHANGELOG.md` `[0.9.0]` dated & finalized. Publish/tag/push handled by the user.                                                          |
 
 ## 2. Should — High-value DX
 
@@ -140,7 +140,7 @@ Work through items **one at a time**, in order (sections top-to-bottom). For eac
 | v0.6.0  | CLI Architecture & Core Hardening             | DONE             | [`TRACKER-v0.6.md`](./trackers/TRACKER-v0.6.md) |
 | v0.7.0  | DX & Release Hardening                        | DONE             | Folded into the v0.8 tracker                    |
 | v0.8.0  | Selective Sync, Conflict Policy & OOP Targets | DONE (published) | [`TRACKER-v0.8.md`](./trackers/TRACKER-v0.8.md) |
-| v0.9.0  | Production Hardening & Release Readiness      | IN PROGRESS      | This tracker                                    |
+| v0.9.0  | Production Hardening & Release Readiness      | DONE (0.9.0)     | This tracker                                    |
 
 ---
 
