@@ -2,7 +2,7 @@
 // (engine-internal.ts). Complements engine-internal-branch.test.ts,
 // engine-internal-branch2.test.ts and engine-internal-extra.test.ts by
 // exercising the conditional branches those files leave untouched:
-//   - backup true (pre-existing target -> .bak-<ts>) AND backup false (no backup,
+//   - backup true (pre-existing target -> backups/<ts>) AND backup false (no backup,
 //     stale target cleaned)
 //   - conflict warning path (project agent overriding a toolkit agent)
 //   - custom config.paths.agents directory
@@ -80,9 +80,12 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
+    const backupsDir = path.join(targetDir, 'backups');
+    const backupDir = fs.existsSync(backupsDir)
+      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+      : undefined;
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(backupsDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk3-agent.md'))).toBe(true);
   });
 
@@ -101,8 +104,11 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    // No .bak-<ts> directory should exist inside the target.
-    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
+    // No timestamped backup directory should exist inside the target.
+    const backupsDir = path.join(targetDir, 'backups');
+    const backupDir = fs.existsSync(backupsDir)
+      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+      : undefined;
     expect(backupDir).toBeUndefined();
 
     // overwrite mode runs cleanup, wiping the stale file and writing the selected one.

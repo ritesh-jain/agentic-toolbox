@@ -44,6 +44,11 @@ import {
   updateManifestForSync,
 } from '../manifest/manifest';
 
+// Timestamped backups live under a single `backups/` container inside the
+// target dir (e.g. `.opencode/backups/20261129-163444`) so they don't scatter
+// as siblings at the target root.
+const BACKUPS_DIRNAME = 'backups';
+
 interface SyncContext {
   targetDir: string;
   targetName: Target;
@@ -126,11 +131,13 @@ function prepareTarget(ctx: SyncContext): void {
   const backup = options.config.sync?.backup || conflict === 'backup';
 
   if (backup && exists(targetDir)) {
-    const backupDir = path.join(targetDir, `.bak-${formatTimestamp(new Date())}`);
+    const backupDir = path.join(targetDir, BACKUPS_DIRNAME, formatTimestamp(new Date()));
     ensureDirectory(backupDir);
-    for (const entry of readDirectory(targetDir)) {
-      if (entry.startsWith('.bak-')) continue;
-      copyPath(path.join(targetDir, entry), path.join(backupDir, entry));
+    // Snapshot only the managed content (agents/ + skills/), not the whole
+    // target dir — so existing backups are never recursively copied in.
+    for (const entry of ['agents', 'skills']) {
+      const src = path.join(targetDir, entry);
+      if (exists(src)) copyPath(src, path.join(backupDir, entry));
     }
     log(`[OK]   Backup created at ${backupDir}`, true);
   }
@@ -255,12 +262,12 @@ function listSkillDirs(dir: string): string[] {
   return exists(dir) ? readDirectory(dir).filter((f) => isDirectory(path.join(dir, f))) : [];
 }
 
-// Remove everything except timestamped backups (`.bak-*`) so a fresh sync starts
+// Remove everything except the `backups/` container so a fresh sync starts
 // clean while preserving backups created earlier in this run.
 function cleanupTargetDirectory(targetDir: string): void {
   if (!exists(targetDir)) return;
   for (const entry of readDirectory(targetDir)) {
-    if (entry.startsWith('.bak-')) continue;
+    if (entry === BACKUPS_DIRNAME) continue;
     removeDirectory(path.join(targetDir, entry));
   }
 }

@@ -193,7 +193,7 @@ describe('sync command (E2E, temp cwd)', () => {
       expect(fs.readFileSync(outFile, 'utf8')).toBe(AGENT_A);
     });
 
-    it("4c. conflict 'backup': file replaced and a whole-target .bak-<ts> is created", async () => {
+    it("4c. conflict 'backup': file replaced and a whole-target backups/<ts> is created", async () => {
       preCreateStaleTarget();
       writeConfig({ targets: ['agents'], agents: ['a'] });
       writeProjectAgent('a', AGENT_A);
@@ -206,10 +206,13 @@ describe('sync command (E2E, temp cwd)', () => {
       const outFile = path.join(targetDir('agents'), 'agents', 'a.md');
       expect(fs.readFileSync(outFile, 'utf8')).toBe(AGENT_A);
 
-      // A timestamped backup directory exists inside the target...
-      const bakDir = fs.readdirSync(targetDir('agents')).find((e) => e.startsWith('.bak-'));
+      // A timestamped backup directory exists under backups/ inside the target...
+      const backupsDir = path.join(targetDir('agents'), 'backups');
+      const bakDir = fs.existsSync(backupsDir)
+        ? fs.readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
+        : undefined;
       expect(bakDir).toBeDefined();
-      const bakPath = path.join(targetDir('agents'), bakDir as string);
+      const bakPath = path.join(backupsDir, bakDir as string);
       expect(fs.existsSync(bakPath)).toBe(true);
       // ...and it captured the pre-sync (stale) content.
       expect(fs.readFileSync(path.join(bakPath, 'agents', 'a.md'), 'utf8')).toBe('STALE CONTENT');

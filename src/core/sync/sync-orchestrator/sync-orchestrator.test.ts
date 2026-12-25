@@ -63,8 +63,8 @@ describe('sync engine extra (temp cwd)', () => {
   it('creates a timestamped backup directory when backup is enabled', async () => {
     // The target must already exist for the backup branch to run.
     const targetDir = path.join(process.cwd(), '.agents');
-    fs.mkdirSync(targetDir, { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'pre-existing.txt'), 'old', 'utf8');
+    fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
+    fs.writeFileSync(path.join(targetDir, 'agents', 'pre-existing.txt'), 'old', 'utf8');
 
     const result = await syncToTarget('agents', {
       config: makeConfig({ sync: { backup: true } }),
@@ -74,10 +74,15 @@ describe('sync engine extra (temp cwd)', () => {
 
     expect(result.success).toBe(true);
 
-    const backupDir = fs.readdirSync(targetDir).find((e) => e.startsWith('.bak-'));
+    const backupsDir = path.join(targetDir, 'backups');
+    const backupDir = fs.existsSync(backupsDir)
+      ? fs.readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
+      : undefined;
     expect(backupDir).toBeDefined();
-    // The backup preserves the pre-existing file.
-    expect(fs.existsSync(path.join(targetDir, backupDir as string, 'pre-existing.txt'))).toBe(true);
+    // The backup preserves the pre-existing file (under agents/).
+    expect(
+      fs.existsSync(path.join(backupsDir, backupDir as string, 'agents', 'pre-existing.txt')),
+    ).toBe(true);
   });
 
   it('succeeds when a project agent would override a toolkit agent', async () => {

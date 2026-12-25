@@ -1,6 +1,6 @@
 // Branch-coverage tests for the sync engine internals (engine-internal.ts).
 // These fill the remaining conditional branches not exercised elsewhere:
-//   - backup branch (sync.backup true with a pre-existing target -> .bak-<ts>)
+//   - backup branch (sync.backup true with a pre-existing target -> backups/<ts>)
 //   - conflict warning path (project agent overriding a toolkit agent)
 //   - custom config.paths.agents directory
 //   - empty selection (agents:[] skills:[]) -> nothing synced
@@ -67,9 +67,12 @@ describe('sync engine internals branch coverage (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
+    const backupsDir = path.join(targetDir, 'backups');
+    const backupDir = fs.existsSync(backupsDir)
+      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+      : undefined;
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(backupsDir, backupDir as string))).toBe(true);
 
     // The fresh sync still produced the selected agent in the live target.
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk-agent.md'))).toBe(true);

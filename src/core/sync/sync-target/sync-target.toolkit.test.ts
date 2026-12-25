@@ -12,7 +12,7 @@
 //   - toolkit skill copied
 //   - project skill overrides toolkit skill (conflict warn)
 //   - empty selection (agents:[] skills:[]) -> filesSynced []
-//   - backup true -> timestamped .bak-<ts> directory
+//   - backup true -> timestamped backups/<ts> directory
 //   - custom config.paths.agents directory
 //   - dryRun previews toolkit + project files but writes/deletes nothing
 //   - toolkit dir missing -> "not found" else-branches (transform + non-transform)
@@ -186,9 +186,12 @@ describe('sync engine internals branch coverage round 4 (mocked toolkit dir)', (
     });
 
     expect(result.success).toBe(true);
-    const backupDir = fs.readdirSync(targetDir).find((entry) => entry.startsWith('.bak-'));
+    const backupsDir = path.join(targetDir, 'backups');
+    const backupDir = fs.existsSync(backupsDir)
+      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+      : undefined;
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(targetDir, backupDir as string))).toBe(true);
+    expect(fs.existsSync(path.join(backupsDir, backupDir as string))).toBe(true);
     expect(fs.existsSync(path.join(targetDir, 'agents', 'bk-agent.md'))).toBe(true);
   });
 
