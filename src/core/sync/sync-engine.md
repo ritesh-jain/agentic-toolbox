@@ -64,10 +64,9 @@ atomic (`utils/fs/atomic`); the per-file conflict rule is `conflict.ts`
 **Pre-write (`prepareTarget`, skipped on dryRun):**
 
 1. **Backup** — if `config.sync?.backup || conflict === 'backup'` and the target
-   exists, copy every entry (except existing `.bak-*`) into
-   `<dir>/.bak-<YYYYMMDD-HHMMSS>`.
+   exists, copy `agents/` and `skills/` into `<dir>/backups/<YYYYMMDD-HHMMSS>`.
 2. **Cleanup** — if `conflict !== 'warn'`, remove everything in the target except
-   `.bak-*` (so a fresh sync starts clean while backups survive).
+   `backups/` (so a fresh sync starts clean while backups survive).
 3. **mkdir** — ensure `agents/` and `skills/` exist.
 
 **Conflict policy (`config.sync.conflict`, default `warn`), per agent/skill when

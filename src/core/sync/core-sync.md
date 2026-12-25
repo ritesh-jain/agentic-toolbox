@@ -78,9 +78,9 @@ per-target transforms and merge precedence (project overrides toolkit).
 - **Conflict policy** (`config.sync.conflict`, default `warn`): `warn` preserves
   existing files (no wipe) and skips+warns per file; `overwrite`/`backup` wipe
   the target first, then write.
-- **Backup** (when `config.sync.backup` or `conflict === 'backup'`) is created
-  _inside_ the target at `<dir>/.bak-<YYYYMMDD-HHMMSS>` and preserved across
-  cleanup (cleanup removes everything except `.bak-*`).
+- **Backup** (when `config.sync.backup` or `conflict === 'backup'`) copies
+  `agents/` and `skills/` into `<dir>/backups/<YYYYMMDD-HHMMSS>` and is preserved
+  across cleanup (cleanup removes everything except `backups/`).
 - Dry run is strictly read-only (no backup, cleanup, or writes).
 
 ## Connections

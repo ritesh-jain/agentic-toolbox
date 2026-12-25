@@ -16,7 +16,7 @@ export interface SyncResult {
   filesSynced?: string[];
 }
 
-export type { TargetConfig } from './targets';
+// export type { TargetConfig } from './targets';
 
 export interface SyncManifest {
   version: number;
