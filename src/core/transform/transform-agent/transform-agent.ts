@@ -57,5 +57,8 @@ function transformWithComments(content: string, stripFields: string[]): string {
   }
 
   const frontmatterYaml = stringifyDocument(parsed.doc);
-  return `${delimiters.opening}${frontmatterYaml}${delimiters.closing}${parsed.body}`;
+  // Keep the closing delimiter on its own line and separate it from the body
+  // (parsed.body is trimStart()'d), mirroring reassembleContent().
+  const closing = delimiters.closing.replace(/^\n+/, '');
+  return `${delimiters.opening}${frontmatterYaml}${closing}\n\n${parsed.body}`;
 }

@@ -13,5 +13,10 @@ export function reassembleContent(parsed: ParsedContent, originalContent: string
   }
 
   const frontmatterYaml = stringifyFrontmatter(parsed.frontmatter);
-  return `${delimiters.opening}${frontmatterYaml}${delimiters.closing}${parsed.body}`;
+  // `delimiters.closing` is "\n---" (no trailing newline) and `parsed.body`
+  // has been trimStart()'d, so concatenating them directly glues the closing
+  // delimiter to the first body line ("---body"). Emit the closing delimiter on
+  // its own line, followed by a blank line, then the body.
+  const closing = delimiters.closing.replace(/^\n+/, '');
+  return `${delimiters.opening}${frontmatterYaml}${closing}\n\n${parsed.body}`;
 }

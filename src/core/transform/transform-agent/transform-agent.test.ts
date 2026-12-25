@@ -27,6 +27,15 @@ describe('transformAgentContent (transform-agent.ts)', () => {
     expect(parsed.body).toBe('Agent body');
   });
 
+  it("emits a well-formed closing delimiter on its own line for 'opencode'", () => {
+    const result = transformAgentContent(content, 'opencode');
+    const lines = result.split('\n');
+
+    // No "---Agent body" glue; closing --- is its own line.
+    expect(lines).toContain('---');
+    expect(lines.some((l) => l.startsWith('---') && l.length > 3)).toBe(false);
+  });
+
   it("returns content unchanged for the 'agents' target (no strip fields)", () => {
     const result = transformAgentContent(content, 'agents');
 

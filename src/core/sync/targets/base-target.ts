@@ -6,7 +6,7 @@ import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '../../transform/parser/parser';
+} from '@core/transform/parser/parser';
 
 export abstract class BaseTarget {
   abstract readonly name: Target;
@@ -34,6 +34,11 @@ export abstract class BaseTarget {
     for (const key of Object.keys(parsed.doc.toJS() as Record<string, unknown>)) {
       if (!keep.has(key)) parsed.doc.delete(key);
     }
-    return `${delimiters.opening}${stringifyDocument(parsed.doc)}${delimiters.closing}${parsed.body}`;
+    // `delimiters.closing` is "\n---" (no trailing newline) and `parsed.body`
+    // has been trimStart()'d, so concatenating them directly glues the closing
+    // delimiter to the first body line ("---body"). Emit the closing delimiter
+    // on its own line, then a blank line, then the body.
+    const closing = delimiters.closing.replace(/^\n+/, '');
+    return `${delimiters.opening}${stringifyDocument(parsed.doc)}${closing}\n\n${parsed.body}`;
   }
 }
