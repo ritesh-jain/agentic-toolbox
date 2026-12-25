@@ -461,6 +461,92 @@ Run `${CLAUDE_SKILL_DIR}/scripts/helper.sh` to process data.
 
 ---
 
+## VoltAgent Skill Pattern
+
+The following conventions are observed across the VoltAgent skill library and should be followed when creating new skills:
+
+### Description Pattern
+
+Every skill description **must** start with the exact phrase:
+
+```
+Use this skill when...
+```
+
+Written in third person, 1-2 sentences, including:
+
+1. What it does (core capability)
+2. When to invoke (trigger conditions)
+3. What NOT to use it for (exclusions)
+4. What it returns (output structure)
+
+### Body Content Structure
+
+Follow this order in the SKILL.md body:
+
+1. **"What I Do"** — Clear description of what the skill does
+2. **"When to Use Me"** — Trigger conditions and use cases
+3. **"Instructions"** — Numbered phases with detailed steps
+4. **"Output Format"** — What the skill produces
+5. **"Example"** — Concrete input/output example
+6. **"Integration with other agents"** — Which other agents/skills this skill works with
+
+### Example Frontmatter
+
+```yaml
+---
+name: git-release
+description: 'Use this skill when you are preparing a tagged release or generating release notes.'
+license: MIT
+compatibility: Claude + OpenCode
+metadata:
+  audience: maintainers
+  workflow: github
+---
+```
+
+### Example Body
+
+```markdown
+## What I Do
+
+- Draft release notes from merged PRs
+- Propose a version bump
+- Provide a copy-pasteable `gh release create` command
+
+## When to Use Me
+
+Use this when you are preparing a tagged release.
+Ask clarifying questions if the target versioning scheme is unclear.
+
+## Instructions
+
+### Phase 1: Collect PRs
+
+1. Fetch merged PRs since last release
+2. Group by type (feat, fix, docs, etc.)
+
+### Phase 2: Generate Changelog
+
+1. Write changelog entries
+2. Propose version bump
+
+## Output Format
+
+Return a structured release with version bump recommendation, changelog entries, and a ready-to-run `gh release create` command.
+
+## Example
+
+**Input:** "Prepare v1.2.0 release"
+**Output:** Version bump to 1.2.0, changelog with 3 features and 2 fixes, `gh release create v1.2.0 ...`
+
+## Integration with other agents
+
+- Works with `project-planner` for release scheduling
+- Integrates with `tech-stack-evaluator` for version strategy
+
+---
+
 ## OpenCode Notes
 
 OpenCode only recognizes the specification fields:
@@ -472,3 +558,4 @@ OpenCode only recognizes the specification fields:
 - `metadata` (optional)
 
 All other fields (Claude-specific) are ignored by OpenCode.
+```
