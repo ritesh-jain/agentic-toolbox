@@ -1,7 +1,7 @@
 // Help text templates
 import { FlagDefinition } from '@types';
-import { flags } from '../../args/flags/flags';
-import { subcommands } from '../../args/subcommands/subcommands';
+import { flags } from '@cli/args/flags';
+import { subcommands } from '@cli/args/subcommands';
 
 function renderFlagLine(flag: FlagDefinition): string {
   const alias = flag.alias ? `, -${flag.alias}` : '';

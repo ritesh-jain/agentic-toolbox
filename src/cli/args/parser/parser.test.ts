@@ -5,8 +5,8 @@ import {
   booleanStrategy,
   stringStrategy,
   stringArrayStrategy,
-} from '../strategies/strategies';
-import { subcommands } from '../subcommands/subcommands';
+} from '@cli/args/strategies';
+import { subcommands } from '@cli/args/subcommands';
 import type { FlagDefinition } from '@types';
 
 describe('parseArgs', () => {

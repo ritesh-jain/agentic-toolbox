@@ -1,6 +1,6 @@
 // Print help function
-import { generateGlobalHelp, generateCommandHelp } from '../templates/templates';
-import { subcommands } from '../../args/subcommands/subcommands';
+import { generateGlobalHelp, generateCommandHelp } from '@cli/help/templates';
+import { subcommands } from '@cli/args/subcommands';
 import { logger } from '@utils';
 
 export function printHelp(commandName?: string): void {

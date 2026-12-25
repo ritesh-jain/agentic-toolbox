@@ -1,8 +1,8 @@
 // Argument parsing implementation
 import { CliArgs, FlagDefinition, SubcommandDefinition } from '@types';
-import { flags } from '../flags/flags';
-import { subcommands } from '../subcommands/subcommands';
-import { getFlagStrategy } from '../strategies/strategies';
+import { flags } from '@cli/args/flags';
+import { subcommands } from '@cli/args/subcommands';
+import { getFlagStrategy } from '@cli/args/strategies';
 import { CliError, CliErrorCode, MESSAGES } from '@utils';
 
 function kebabToCamel(str: string): string {
