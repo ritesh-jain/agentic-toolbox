@@ -63,7 +63,18 @@ export default defineConfig([
       // agents/skills inventories as tier-0 leaves (importable by cli only,
       // importing nothing from src). Per import-x semantics, `target` is the
       // importing files' zone and `from` the forbidden import origins;
-      // enforced on resolved paths for alias and relative specifiers alike.
+      // enforced on resolved relative paths for alias and relative specifiers alike.
+      // (Alias specifiers are not resolved by import-x for zone checking, so
+      // cross-layer alias imports — which all flow downward — are not caught
+      // here; madge --circular covers cycle detection for alias edges.)
+      //
+      // Least privilege: zones only exist for layers that actually import from
+      // other layers. For each target, `from` lists every layer it does NOT
+      // import from — anything not explicitly allowed is forbidden.
+      //
+      // types/agents/skills import nothing from src, so everything in src is
+      // forbidden for them. cli imports from everything below, so nothing is
+      // forbidden and it needs no zone.
       'import-x/no-restricted-paths': [
         'error',
         {
@@ -71,19 +82,18 @@ export default defineConfig([
             {
               target: './src/types',
               from: ['./src/utils', './src/core', './src/cli', './agents', './skills'],
-              message: 'types is a leaf: it may only import types (and packages).',
+              message: 'types is a leaf layer: it may only import from types (and packages).',
             },
             {
               target: './src/utils',
               from: ['./src/core', './src/cli', './agents', './skills'],
-              message:
-                'utils may only import types and utils (layering: types → utils → core → cli).',
+              message: 'utils may only import from types (layering: types → utils → core → cli).',
             },
             {
               target: './src/core',
               from: ['./src/cli', './agents', './skills'],
               message:
-                'core may only import types, utils, and core (layering: types → utils → core → cli).',
+                'core may only import from types and utils (layering: types → utils → core → cli).',
             },
             {
               target: './agents',

@@ -4,14 +4,13 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   getTargetConfig,
-  getTargetNames,
   createManifest,
   createFileEntry,
   computeFileHash,
   hasFileChanged,
   updateManifestForSync,
 } from '../index';
-import { getStripFields } from '@types';
+import { getStripFields, getTargetNames } from '@types';
 import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
 import type { ConflictMode, Target } from '@types';
 

@@ -17,8 +17,9 @@ export function getTarget(name: Target): BaseTarget {
   return t;
 }
 
-export function getTargetNames(): Target[] {
-  return Object.keys(INSTANCES) as Target[];
-}
-
-export { getTargetConfig, TARGET_CONFIGS, getAllTargetConfigs } from './config/target-configs';
+export {
+  getTargetConfig,
+  TARGET_CONFIGS,
+  getAllTargetConfigs,
+  getTargetNames,
+} from './config/target-configs';
