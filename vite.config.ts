@@ -24,6 +24,25 @@ function copyAssets(): Plugin {
   };
 }
 
+// Mark the published bin entry executable. npm preserves the file mode on
+// install, so without +x the `agentic-toolbox` bin symlink fails with
+// "Permission denied". Runs in closeBundle (after the bundle is written) and
+// verifies the bit is set, failing the build if not.
+function chmodBin(): Plugin {
+  const binRel = 'dist/esm/index.js';
+  return {
+    name: 'agentic-toolbox:chmod-bin',
+    closeBundle() {
+      const binPath = resolve(import.meta.dirname, binRel);
+      fs.chmodSync(binPath, 0o755);
+      const mode = fs.statSync(binPath).mode;
+      if ((mode & 0o111) === 0) {
+        throw new Error(`Failed to mark ${binRel} executable (mode ${mode.toString(8)})`);
+      }
+    },
+  };
+}
+
 // Single Vite build that emits BOTH module formats into segregated folders:
 //   dist/esm/*.js   (ESM)
 //   dist/cjs/*.cjs  (CommonJS)
@@ -59,6 +78,7 @@ export default defineConfig({
       ],
     }),
     copyAssets(),
+    chmodBin(),
   ],
   build: {
     outDir: 'dist',
