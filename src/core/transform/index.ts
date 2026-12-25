@@ -1,6 +1,12 @@
-// Transform barrel
-export * from './parser/parser';
-export * from './stripper/stripper';
-export * from './reassembler/reassembler';
-export * from './pipeline/pipeline';
-export * from './transform-agent/transform-agent';
+export {
+  parseFrontmatter,
+  stringifyFrontmatter,
+  extractFrontmatterDelimiters,
+  parseFrontmatterDocument,
+  stringifyDocument,
+} from './parser';
+export type { ParsedDocument } from './parser';
+export { defaultTransformPipeline } from './pipeline';
+export { reassembleContent } from './reassembler';
+export { stripFields } from './stripper';
+export { transformAgentContent } from './transform-agent';

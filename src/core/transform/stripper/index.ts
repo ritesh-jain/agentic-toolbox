@@ -1,0 +1,1 @@
+export { stripFields } from './stripper';

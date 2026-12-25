@@ -1,9 +1,10 @@
 // Target registry: maps a target name to its BaseTarget instance.
+// Also re-exports the platform target classes and config helpers explicitly.
 import type { Target } from '@types';
 import type { BaseTarget } from './base-target';
-import { OpenCodeTarget } from './opencode/opencode.target';
-import { ClaudeTarget } from './claude/claude.target';
-import { AgentsTarget } from './agents/agents.target';
+import { OpenCodeTarget } from './opencode';
+import { ClaudeTarget } from './claude';
+import { AgentsTarget } from './agents';
 
 const INSTANCES: Record<Target, BaseTarget> = {
   opencode: new OpenCodeTarget(),
@@ -17,9 +18,9 @@ export function getTarget(name: Target): BaseTarget {
   return t;
 }
 
-export {
-  getTargetConfig,
-  TARGET_CONFIGS,
-  getAllTargetConfigs,
-  getTargetNames,
-} from './config/target-configs';
+export { BaseTarget } from './base-target';
+export { OpenCodeTarget } from './opencode';
+export { ClaudeTarget } from './claude';
+export { AgentsTarget } from './agents';
+export { getTargetConfig, TARGET_CONFIGS } from './config';
+export { getAllTargetConfigs, getTargetNames } from './config';

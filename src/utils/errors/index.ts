@@ -1,4 +1,20 @@
-// Errors barrel
-export * from './classes';
-export * from './codes';
-export * from './messages';
+export {
+  AgenticToolboxError,
+  ConfigError,
+  SyncError,
+  TransformError,
+  ParseError,
+  FsError,
+  CliError,
+  ValidationError,
+  ConfigErrorCode,
+  SyncErrorCode,
+  TransformErrorCode,
+  ParseErrorCode,
+  FsErrorCode,
+  CliErrorCode,
+  ValidationErrorCode,
+} from './classes';
+export { ERROR_CODES } from './codes';
+export type { ErrorCode } from './codes';
+export { MESSAGES } from './messages';

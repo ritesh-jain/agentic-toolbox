@@ -6,7 +6,7 @@ import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '@core/transform/parser/parser';
+} from '@core/transform/parser';
 
 export abstract class BaseTarget {
   abstract readonly name: Target;

@@ -1,4 +1,47 @@
-// Utils barrel
-export * from './fs/index';
-export * from './logging/index';
-export * from './errors/index';
+export {
+  AgenticToolboxError,
+  ConfigError,
+  SyncError,
+  TransformError,
+  ParseError,
+  FsError,
+  CliError,
+  ValidationError,
+  ConfigErrorCode,
+  SyncErrorCode,
+  TransformErrorCode,
+  ParseErrorCode,
+  FsErrorCode,
+  CliErrorCode,
+  ValidationErrorCode,
+  ERROR_CODES,
+  MESSAGES,
+} from './errors';
+export type { ErrorCode } from './errors';
+export {
+  writeFileAtomic,
+  readFile,
+  writeFile,
+  copyFile,
+  copyDirectory,
+  copyPath,
+  removeDirectory,
+  ensureDirectory,
+  exists,
+  readDirectory,
+  stat,
+  isDirectory,
+  isFile,
+  DEFAULT_CONFIG_NAME,
+  getPackageVersion,
+  getParentProjectRoot,
+  getToolkitDir,
+  getToolkitAgentsDir,
+  getToolkitSkillsDir,
+  resolveTargetDir,
+  getConfigPath,
+  sanitizePath,
+  sanitizeConfigPath,
+} from './fs';
+export { ConsoleLogger, createLogger, logger, generateRunId, log } from './logging';
+export type { LogLevel, LoggerOptions, Logger } from './logging';
