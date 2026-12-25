@@ -15,7 +15,7 @@ import {
   hasFileChanged,
   updateManifestForSync,
   createManifest,
-} from '../index';
+} from '@core/sync';
 
 /** Minimal config that targets only the standard `.agents` output. */
 function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {

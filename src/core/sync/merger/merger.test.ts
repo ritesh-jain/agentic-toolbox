@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
+import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '@core/sync';
 import type { ConflictMode } from '@types';
 
 const tempDirs: string[] = [];

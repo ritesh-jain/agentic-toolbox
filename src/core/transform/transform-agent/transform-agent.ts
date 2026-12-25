@@ -1,11 +1,11 @@
 // Main transform function - composes the transform pipeline stages
 import { Target, TransformOptions, ParsedContent, TransformPipeline, getStripFields } from '@types';
-import { defaultTransformPipeline } from '../pipeline/pipeline';
+import { defaultTransformPipeline } from '@core/transform/pipeline';
 import {
   parseFrontmatterDocument,
   stringifyDocument,
   extractFrontmatterDelimiters,
-} from '../parser/parser';
+} from '@core/transform/parser';
 
 export function transformAgentContent(
   content: string,

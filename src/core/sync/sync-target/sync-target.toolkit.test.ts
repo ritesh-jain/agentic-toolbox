@@ -25,7 +25,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@types';
-import { syncToTarget } from '../index';
+import { syncToTarget } from '@core/sync';
 
 // Mutable holder read by the mocked getToolkitDir(). Declared via vi.hoisted so
 // it exists before the hoisted vi.mock factory runs.

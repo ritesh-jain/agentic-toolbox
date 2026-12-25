@@ -1,6 +1,6 @@
 // Reassemble frontmatter and body into final content
 import { ParsedContent } from '@types';
-import { stringifyFrontmatter, extractFrontmatterDelimiters } from '../parser/parser';
+import { stringifyFrontmatter, extractFrontmatterDelimiters } from '@core/transform/parser';
 
 export function reassembleContent(parsed: ParsedContent, originalContent: string): string {
   if (!parsed.hasFrontmatter) {

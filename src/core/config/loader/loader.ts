@@ -2,8 +2,8 @@
 import * as fs from 'fs';
 import { Config, LoadedConfig, Target, validateTargets } from '@types';
 import { sanitizeConfigPath, getParentProjectRoot, ConfigError, ConfigErrorCode } from '@utils';
-import { discoverConfig } from '../discovery/discovery';
-import { validateConfig } from '../schema/schema';
+import { discoverConfig } from '@core/config/discovery';
+import { validateConfig } from '@core/config/schema';
 
 export function loadConfig(customConfigPath?: string): LoadedConfig {
   const parentProjectRoot = getParentProjectRoot();

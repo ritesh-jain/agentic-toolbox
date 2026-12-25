@@ -9,9 +9,9 @@ import {
   computeFileHash,
   hasFileChanged,
   updateManifestForSync,
-} from '../index';
+} from '@core/sync';
 import { getStripFields, getTargetNames } from '@types';
-import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '../index';
+import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '@core/sync';
 import type { ConflictMode, Target } from '@types';
 
 // Track temp directories so every test can clean up deterministically.

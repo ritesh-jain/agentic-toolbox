@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 
 import { defaultTransformPipeline } from './pipeline';
-import { parseFrontmatter, stringifyFrontmatter } from '../parser/parser';
-import { stripFields } from '../stripper/stripper';
-import { reassembleContent } from '../reassembler/reassembler';
+import { parseFrontmatter, stringifyFrontmatter } from '@core/transform/parser';
+import { stripFields } from '@core/transform/stripper';
+import { reassembleContent } from '@core/transform/reassembler';
 
 describe('defaultTransformPipeline (pipeline.ts)', () => {
   it('wires parse to parseFrontmatter', () => {

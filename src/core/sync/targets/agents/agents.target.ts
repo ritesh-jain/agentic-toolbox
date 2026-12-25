@@ -1,5 +1,5 @@
 import type { Target } from '@types';
-import { BaseTarget } from '../base-target';
+import { BaseTarget } from '@core/sync/targets/base-target';
 
 // Standard target: no transform (passthrough — keeps all fields).
 export class AgentsTarget extends BaseTarget {

@@ -18,7 +18,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig, Target } from '@types';
-import { syncToTarget } from '../index';
+import { syncToTarget } from '@core/sync';
 
 /** Build a realistic agent file (frontmatter includes fields opencode/claude strip). */
 function agentSource(name: string): string {

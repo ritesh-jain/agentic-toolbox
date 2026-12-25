@@ -32,17 +32,17 @@ import {
   log,
   logger,
 } from '@utils';
-import { createSelector, type Selector } from '../selection/selection';
-import { getTarget } from '../targets/index';
-import type { BaseTarget } from '../targets/base-target';
-import { decideConflict } from '../conflict';
-import { mergeAgents, mergeSkills, type MergeContext, type MergeResult } from '../merger/merger';
+import { createSelector, type Selector } from '@core/sync/selection';
+import { getTarget } from '@core/sync/targets';
+import type { BaseTarget } from '@core/sync/targets';
+import { decideConflict } from '@core/sync/conflict';
+import { mergeAgents, mergeSkills, type MergeContext, type MergeResult } from '@core/sync/merger';
 import {
   loadManifest,
   saveManifest,
   createManifest,
   updateManifestForSync,
-} from '../manifest/manifest';
+} from '@core/sync/manifest';
 
 // Timestamped backups live under a single `backups/` container inside the
 // target dir (e.g. `.opencode/backups/20261129-163444`) so they don't scatter

@@ -6,7 +6,7 @@
 // plain copy would drop the transform.
 import path from 'path';
 import { FILE_EXTENSION, type ConflictMode } from '@types';
-import type { Selector } from '../selection/selection';
+import type { Selector } from '@core/sync/selection';
 import {
   copyFile,
   copyPath,
@@ -17,7 +17,7 @@ import {
   log,
   logger,
 } from '@utils';
-import { decideConflict } from '../conflict';
+import { decideConflict } from '@core/sync/conflict';
 
 export interface MergeResult {
   overwritten: string[];

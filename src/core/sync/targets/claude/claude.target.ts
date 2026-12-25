@@ -1,5 +1,5 @@
 import type { Target } from '@types';
-import { BaseTarget } from '../base-target';
+import { BaseTarget } from '@core/sync/targets/base-target';
 
 export class ClaudeTarget extends BaseTarget {
   readonly name: Target = 'claude';

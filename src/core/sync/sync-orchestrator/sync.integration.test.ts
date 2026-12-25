@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { LoadedConfig } from '@types';
-import { syncToTargets } from '../index';
+import { syncToTargets } from '@core/sync';
 import { getToolkitDir } from '@utils';
 
 /** Minimal config that targets only the standard `.agents` output. */

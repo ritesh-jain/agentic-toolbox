@@ -1,7 +1,7 @@
 // Path sanitization utilities
 import * as path from 'path';
 import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from './paths';
-import { ValidationError, ValidationErrorCode } from '../errors/index';
+import { ValidationError, ValidationErrorCode } from '@utils/errors';
 
 /**
  * Sanitizes a file path, ensuring it is a valid string, free of null bytes,

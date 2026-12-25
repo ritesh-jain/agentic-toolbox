@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatter } from '../parser/parser';
-import { stripFields } from '../stripper/stripper';
-import { reassembleContent } from '../reassembler/reassembler';
+import { parseFrontmatter } from '@core/transform/parser';
+import { stripFields } from '@core/transform/stripper';
+import { reassembleContent } from '@core/transform/reassembler';
 import { transformAgentContent } from './transform-agent';
 import { ParseError } from '@utils';
 
