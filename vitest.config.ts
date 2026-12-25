@@ -4,6 +4,32 @@ import { fileURLToPath } from 'url';
 export default defineConfig({
   resolve: {
     alias: [
+      // Wildcard deep-file aliases (must precede the exact barrel finds below;
+      // a string find would prefix-match `@core/...` onto the barrel file).
+      {
+        find: /^@agents\/(.*)$/,
+        replacement: fileURLToPath(new URL('./agents/$1', import.meta.url)),
+      },
+      {
+        find: /^@skills\/(.*)$/,
+        replacement: fileURLToPath(new URL('./skills/$1', import.meta.url)),
+      },
+      {
+        find: /^@types\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/types/$1', import.meta.url)),
+      },
+      {
+        find: /^@core\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/core/$1', import.meta.url)),
+      },
+      {
+        find: /^@utils\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/utils/$1', import.meta.url)),
+      },
+      {
+        find: /^@cli\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/cli/$1', import.meta.url)),
+      },
       {
         find: '@agents',
         replacement: fileURLToPath(new URL('./agents/index.ts', import.meta.url)),

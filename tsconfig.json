@@ -18,11 +18,17 @@
     "types": ["node"],
     "paths": {
       "@types": ["./src/types/index.ts"],
+      "@types/*": ["./src/types/*"],
       "@core": ["./src/core/index.ts"],
+      "@core/*": ["./src/core/*"],
       "@utils": ["./src/utils/index.ts"],
+      "@utils/*": ["./src/utils/*"],
       "@cli": ["./src/cli/index.ts"],
+      "@cli/*": ["./src/cli/*"],
       "@agents": ["./agents/index.ts"],
-      "@skills": ["./skills/index.ts"]
+      "@agents/*": ["./agents/*"],
+      "@skills": ["./skills/index.ts"],
+      "@skills/*": ["./skills/*"]
     }
   },
   "include": ["src/**/*", "agents/**/*.ts", "skills/**/*.ts", "vite.config.ts", "vitest.config.ts"],

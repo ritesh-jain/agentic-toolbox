@@ -27,21 +27,30 @@ export default defineConfig([
       },
     },
     plugins: { 'import-x': importX },
+    settings: {
+      // Resolve tsconfig path aliases (@core/*, @utils/*, …) so import-x
+      // rules (zones, no-cycle) see through alias specifiers, not just
+      // relative ones.
+      'import-x/resolver': {
+        typescript: { project: './tsconfig.json' },
+      },
+    },
     rules: {
       // Import hygiene (no resolver required).
       'import-x/no-duplicates': 'error',
       // Command handlers are async by interface contract even when synchronous.
       '@typescript-eslint/require-await': 'off',
-      // No file extensions in import specifiers (bundler resolution) + barrels
-      // only (no `@/` and no subpath of a barrel alias).
+      // No file extensions in import specifiers (bundler resolution); only the
+      // undefined `@/` alias is banned — `@core/*` etc. wildcard deep-file
+      // aliases are allowed (direction is governed by the zones below).
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['@/*', '@{types,utils,core,cli,agents,skills}/*'],
+              group: ['@/*'],
               message:
-                'Import from the barrel (@types/@utils/@core/@cli/@agents/@skills) or use a relative path — no `@/` or barrel subpaths.',
+                'Unknown alias `@/…`. Use a barrel (@types/@utils/@core/@cli/@agents/@skills), a wildcard deep-file alias (@core/…, @utils/…), or a relative path.',
             },
             {
               regex: '\\.(js|mjs|cjs|ts|tsx)$',
@@ -50,6 +59,50 @@ export default defineConfig([
           ],
         },
       ],
+      // Layering (ADR-0001): types → utils → core → cli, with the repo-root
+      // agents/skills inventories as tier-0 leaves (importable by cli only,
+      // importing nothing from src). Per import-x semantics, `target` is the
+      // importing files' zone and `from` the forbidden import origins;
+      // enforced on resolved paths for alias and relative specifiers alike.
+      'import-x/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: './src/types',
+              from: ['./src/utils', './src/core', './src/cli', './agents', './skills'],
+              message: 'types is a leaf: it may only import types (and packages).',
+            },
+            {
+              target: './src/utils',
+              from: ['./src/core', './src/cli', './agents', './skills'],
+              message:
+                'utils may only import types and utils (layering: types → utils → core → cli).',
+            },
+            {
+              target: './src/core',
+              from: ['./src/cli', './agents', './skills'],
+              message:
+                'core may only import types, utils, and core (layering: types → utils → core → cli).',
+            },
+            {
+              target: './agents',
+              from: ['./src', './skills'],
+              message: '@agents is a tier-0 leaf inventory: it must not import from src or skills.',
+            },
+            {
+              target: './skills',
+              from: ['./src', './agents'],
+              message: '@skills is a tier-0 leaf inventory: it must not import from src or agents.',
+            },
+          ],
+        },
+      ],
+      // NOTE: import-x/no-cycle proved non-functional in this environment
+      // (silent on a deliberate 2-cycle probe), so cycle gating is done by
+      // madge instead — see the `check:cycles` npm script (tsconfig-aware,
+      // catches alias + relative cycles) wired into .husky/pre-commit.
+      // Zones above already make cross-layer cycles structurally impossible.
     },
   },
 
