@@ -1,6 +1,7 @@
 // Config loader
 import { existsSync, readFileSync } from 'fs';
-import { Config, LoadedConfig, Target, validateTargets } from '@types';
+import { Config, LoadedConfig, Target } from '@types';
+import { validateTargets } from '@targets';
 import { sanitizeConfigPath, getParentProjectRoot, ConfigError, ConfigErrorCode } from '@utils';
 import { discoverConfig } from '@config/discovery';
 import { validateConfig } from '@config/schema';

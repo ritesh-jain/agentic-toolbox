@@ -10,7 +10,7 @@ import {
   hasFileChanged,
   updateManifestForSync,
 } from '@sync';
-import { getStripFields, getTargetNames } from '@types';
+import { getTarget, getTargetNames } from '@targets';
 import { mergeAgents, mergeSkills, createSelector, type MergeContext } from '@sync';
 import type { ConflictMode, Target } from '@types';
 
@@ -43,6 +43,8 @@ function makeContext(opts: {
       skills: opts.skills ?? [],
     }),
     conflict: opts.conflict ?? 'warn',
+    agentsDir: 'agents',
+    skillsDir: 'skills',
     verbose: false,
   };
 }
@@ -64,48 +66,41 @@ afterEach(() => {
 });
 
 describe('target configs', () => {
-  it('returns the opencode target config with directory and transform flags', () => {
+  it('returns the opencode target config and whitelist', () => {
     const config = getTargetConfig('opencode');
+    const target = getTarget('opencode');
 
     expect(config.name).toBe('opencode');
     expect(config.directory).toBe('.opencode');
-    expect(config.transformAgents).toBe(true);
-    expect(config.stripFields).toContain('tools');
-    expect(config.stripFields).toContain('disallowedTools');
+    expect(target.transforms).toBe(true);
+    expect(target.includeFields).toContain('color');
+    expect(target.includeFields).not.toContain('tools');
   });
 
-  it('returns the claude target config', () => {
+  it('returns the claude target config and whitelist', () => {
     const config = getTargetConfig('claude');
+    const target = getTarget('claude');
 
     expect(config.name).toBe('claude');
     expect(config.directory).toBe('.claude');
-    expect(config.transformAgents).toBe(true);
+    expect(target.transforms).toBe(true);
+    expect(target.includeFields).toContain('tools');
   });
 
   it('returns the agents target config without transformation', () => {
     const config = getTargetConfig('agents');
+    const target = getTarget('agents');
 
     expect(config.name).toBe('agents');
     expect(config.directory).toBe('.agents');
-    expect(config.transformAgents).toBe(false);
-    expect(config.stripFields).toEqual([]);
+    expect(target.transforms).toBe(false);
+    expect(target.includeFields).toEqual([]);
   });
 
   it('lists all known target names', () => {
     const names = getTargetNames();
 
     expect(names).toEqual(['opencode', 'claude', 'agents']);
-  });
-
-  it("exposes 'tools' and 'disallowedTools' in the opencode strip fields", () => {
-    const fields = getStripFields('opencode');
-
-    expect(fields).toContain('tools');
-    expect(fields).toContain('disallowedTools');
-  });
-
-  it('returns an empty strip field list for the agents target', () => {
-    expect(getStripFields('agents')).toEqual([]);
   });
 });
 

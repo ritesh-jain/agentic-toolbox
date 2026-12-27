@@ -12,7 +12,10 @@ export interface Config {
   paths?: PathsConfig;
 }
 
-export type Target = 'opencode' | 'claude' | 'agents';
+// Canonical runtime target list; `src/targets` registry is checked against it
+// with `satisfies Record<Target, BaseTarget>`.
+export const TARGET_NAMES = ['opencode', 'claude', 'agents'] as const;
+export type Target = (typeof TARGET_NAMES)[number];
 
 export type ConflictMode = 'overwrite' | 'warn' | 'backup';
 

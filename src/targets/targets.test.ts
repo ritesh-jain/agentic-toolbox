@@ -1,55 +1,35 @@
-// Branch-coverage tests for the target configuration helpers.
-// Covers getTargetConfig, getTargetNames, getStripFields, isValidTarget,
-// validateTarget, validateTargets and getAllTargetConfigs.
+// Branch-coverage tests for the target registry and validation helpers.
 import { describe, it, expect } from 'vitest';
 import {
   TARGET_CONFIGS,
+  TARGET_OPTIONS,
+  getTarget,
   getTargetConfig,
   getTargetNames,
   getAllTargetConfigs,
-} from './config/target-configs';
-import { getStripFields, isValidTarget, validateTarget, validateTargets } from '@types';
-import type { Target } from '@types';
+  isValidTarget,
+  validateTarget,
+  validateTargets,
+} from './index';
 
-describe('getTargetConfig', () => {
-  it('returns the config for each known target', () => {
-    expect(getTargetConfig('opencode').directory).toBe('.opencode');
+describe('getTarget / getTargetConfig', () => {
+  it('returns instances and configs for each known target', () => {
+    expect(getTarget('opencode').directory).toBe('.opencode');
     expect(getTargetConfig('claude').directory).toBe('.claude');
     expect(getTargetConfig('agents').directory).toBe('.agents');
   });
 
-  it('throws when the target is unknown', () => {
-    expect(() => getTargetConfig('nope' as Target)).toThrow(/Unknown target: nope/);
+  it('throws a structured error when the target is unknown', () => {
+    expect(() => getTarget('nope' as never)).toThrow(/Unknown target: nope/);
+    expect(() => getTargetConfig('nope' as never)).toThrow(/Unknown target: nope/);
   });
 });
 
-describe('TARGET_CONFIGS', () => {
+describe('TARGET_CONFIGS / TARGET_OPTIONS / getTargetNames', () => {
   it('exposes a config for every target', () => {
     expect(Object.keys(TARGET_CONFIGS)).toEqual(['opencode', 'claude', 'agents']);
-  });
-});
-
-describe('getTargetNames', () => {
-  it('returns all target names', () => {
     expect(getTargetNames()).toEqual(['opencode', 'claude', 'agents']);
-  });
-});
-
-describe('getStripFields', () => {
-  it('returns the opencode strip fields', () => {
-    const fields = getStripFields('opencode');
-    expect(fields).toContain('tools');
-    expect(fields).toContain('mcpServers');
-  });
-
-  it('returns the claude strip fields', () => {
-    const fields = getStripFields('claude');
-    expect(fields).toContain('permission');
-    expect(fields).toContain('reasoningEffort');
-  });
-
-  it('returns an empty array for agents', () => {
-    expect(getStripFields('agents')).toEqual([]);
+    expect(TARGET_OPTIONS.map((o) => o.value)).toEqual(['opencode', 'claude', 'agents']);
   });
 });
 

@@ -1,1 +1,0 @@
-export { defaultTransformPipeline } from './pipeline';

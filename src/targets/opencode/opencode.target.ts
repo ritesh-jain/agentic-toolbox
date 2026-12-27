@@ -4,6 +4,8 @@ import { BaseTarget } from '@targets/base-target';
 export class OpenCodeTarget extends BaseTarget {
   readonly name: Target = 'opencode';
   readonly directory = '.opencode';
+  readonly description = 'Sync to .opencode/ directory';
+  readonly discoveryMarkers = ['opencode.json'] as const;
   readonly includeFields = [
     'name',
     'description',

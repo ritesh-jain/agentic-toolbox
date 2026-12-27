@@ -49,6 +49,8 @@ function makeContext(opts: CtxOptions): MergeContext {
       skills: opts.skills ?? [],
     }),
     conflict: opts.conflict ?? 'warn',
+    agentsDir: 'agents',
+    skillsDir: 'skills',
     verbose: false,
   };
 }

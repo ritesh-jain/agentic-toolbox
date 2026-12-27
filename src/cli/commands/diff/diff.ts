@@ -1,7 +1,6 @@
-import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@types';
+import { DiffArgs, CommandResult, FILE_EXTENSION } from '@types';
 import { loadConfig } from '@config';
-import { getTargetConfig } from '@targets';
-import { transformAgentContent } from '@transform';
+import { getTarget, validateTargets } from '@targets';
 import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
@@ -16,17 +15,18 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
 
     const config = loadConfig(args.configPath);
     const targets = args.targets ? validateTargets(args.targets) : config.resolvedTargets;
+    const preserveComments = config.transform?.preserveComments ?? false;
 
     let hasChanges = false;
 
     for (const targetName of targets) {
-      const targetConfig = getTargetConfig(targetName);
-      const targetDir = join(getParentProjectRoot(), targetConfig.directory);
+      const target = getTarget(targetName);
+      const targetDir = join(getParentProjectRoot(), target.directory);
       const toolkitDir = getToolkitDir();
 
-      logger.info(`\n--- Diff for ${targetConfig.directory} ---`);
+      logger.info(`\n--- Diff for ${target.directory} ---`);
 
-      // Check agents
+      // Check agents (shared transform with sync guarantees preview ≡ write)
       const toolkitAgentsDir = join(toolkitDir, 'agents');
       const projectAgentsDir = join(getParentProjectRoot(), config.paths?.agents || 'agents');
 
@@ -34,12 +34,10 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
         const agentFiles = readdirSync(toolkitAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           const toolkitPath = join(toolkitAgentsDir, file);
-          const targetPath = join(targetDir, 'agents', file);
+          const targetPath = join(targetDir, target.agentsDir, file);
 
           const toolkitContent = readFileSync(toolkitPath, 'utf8');
-          const transformedContent = targetConfig.transformAgents
-            ? transformAgentContent(toolkitContent, targetName)
-            : toolkitContent;
+          const transformedContent = target.transform(toolkitContent, { preserveComments });
 
           if (existsSync(targetPath)) {
             const currentContent = readFileSync(targetPath, 'utf8');
@@ -64,12 +62,10 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
         const agentFiles = readdirSync(projectAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
           const projectPath = join(projectAgentsDir, file);
-          const targetPath = join(targetDir, 'agents', file);
+          const targetPath = join(targetDir, target.agentsDir, file);
 
           const projectContent = readFileSync(projectPath, 'utf8');
-          const transformedContent = targetConfig.transformAgents
-            ? transformAgentContent(projectContent, targetName)
-            : projectContent;
+          const transformedContent = target.transform(projectContent, { preserveComments });
 
           if (existsSync(targetPath)) {
             const currentContent = readFileSync(targetPath, 'utf8');
@@ -96,7 +92,7 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
           statSync(join(toolkitSkillsDir, f)).isDirectory(),
         );
         for (const skillDir of skillDirs) {
-          const targetSkillDir = join(targetDir, 'skills', skillDir);
+          const targetSkillDir = join(targetDir, target.skillsDir, skillDir);
           if (!existsSync(targetSkillDir)) {
             hasChanges = true;
             logger.success(`  + skills/${skillDir}/ (new)`);
@@ -111,7 +107,7 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
           statSync(join(projectSkillsDir, f)).isDirectory(),
         );
         for (const skillDir of skillDirs) {
-          const targetSkillDir = join(targetDir, 'skills', skillDir);
+          const targetSkillDir = join(targetDir, target.skillsDir, skillDir);
           // For skills, we can't easily diff directories, just report
           if (!existsSync(targetSkillDir)) {
             hasChanges = true;

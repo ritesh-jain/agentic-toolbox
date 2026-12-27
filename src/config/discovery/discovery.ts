@@ -1,17 +1,15 @@
-// Auto-discovery logic
+// Auto-discovery driven by each target's discovery markers.
 import { existsSync } from 'fs';
 import { join } from 'path';
-import { Config, Target } from '@types';
+import type { Config, Target } from '@types';
+import { getTarget, getTargetNames } from '@targets';
 
 export function discoverConfig(projectRoot: string): Config {
-  // Check for OpenCode config
-  if (existsSync(join(projectRoot, 'opencode.json'))) {
-    return { targets: ['opencode'] };
-  }
-
-  // Check for Claude config
-  if (existsSync(join(projectRoot, 'claude.json')) || existsSync(join(projectRoot, '.clauderc'))) {
-    return { targets: ['claude'] };
+  for (const name of getTargetNames()) {
+    const markers = getTarget(name).discoveryMarkers;
+    if (markers.some((marker) => existsSync(join(projectRoot, marker)))) {
+      return { targets: [name] };
+    }
   }
 
   // Default to standard agents

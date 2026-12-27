@@ -1,5 +1,6 @@
 // Init command implementation
-import { CliArgs, CommandResult, Target, ConflictMode, TARGET_OPTIONS } from '@types';
+import { CliArgs, CommandResult, Target, ConflictMode } from '@types';
+import { TARGET_OPTIONS } from '@targets';
 import { createDefaultConfig } from '@config';
 import { logger, getPackageVersion, getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@utils';
 import { existsSync, writeFileSync } from 'fs';

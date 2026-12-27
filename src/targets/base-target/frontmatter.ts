@@ -1,9 +1,9 @@
-// YAML frontmatter parser using yaml package
-import { parse, parseDocument, stringify } from 'yaml';
+// Document-based YAML frontmatter utilities shared by BaseTarget.
+// Operates on a `yaml` Document so comments and scalar styles can be preserved
+// or surgically stripped without re-serializing through a plain JS map.
+import { parseDocument, visit } from 'yaml';
 import type { Document } from 'yaml';
 import { ParseError, ParseErrorCode } from '@utils';
-
-import type { FrontmatterData, ParsedContent } from '@types';
 
 const FRONTMATTER_REGEX = /^(---\n)([\s\S]*?)(\n---)/;
 
@@ -13,10 +13,13 @@ export interface ParsedDocument {
   hasFrontmatter: boolean;
 }
 
+export interface FrontmatterDelimiters {
+  opening: string;
+  closing: string;
+}
+
 type LinePosition = { line: number; col: number };
 
-// Extract the first line/column position from a `yaml` YAMLParseError (which
-// exposes a `linePos` array). Returns undefined when position info is absent.
 function getYamlPosition(error: unknown): LinePosition | undefined {
   if (typeof error !== 'object' || error === null || !('linePos' in error)) {
     return undefined;
@@ -39,63 +42,7 @@ function getYamlPosition(error: unknown): LinePosition | undefined {
   return undefined;
 }
 
-export function parseFrontmatter(content: string): ParsedContent {
-  const match = content.match(FRONTMATTER_REGEX);
-  if (!match) {
-    return {
-      frontmatter: {},
-      body: content,
-      hasFrontmatter: false,
-    };
-  }
-
-  const [, , frontmatter] = match;
-  let parsed: FrontmatterData;
-
-  try {
-    parsed = parse(frontmatter) as FrontmatterData;
-  } catch (error) {
-    const position = getYamlPosition(error);
-    const message = position
-      ? `Failed to parse YAML frontmatter at line ${position.line}, column ${position.col}`
-      : 'Failed to parse YAML frontmatter';
-    throw new ParseError({
-      code: ParseErrorCode.YAML_PARSE_FAILED,
-      message,
-      details: { originalError: error instanceof Error ? error.message : String(error) },
-    });
-  }
-
-  // Find the body (everything after the closing ---)
-  const bodyStart = match.index! + match[0].length;
-  const body = content.slice(bodyStart).trimStart();
-
-  return {
-    frontmatter: parsed || {},
-    body,
-    hasFrontmatter: true,
-  };
-}
-
-export function stringifyFrontmatter(frontmatter: FrontmatterData): string {
-  try {
-    return stringify(frontmatter);
-  } catch (error) {
-    const position = getYamlPosition(error);
-    const message = position
-      ? `Failed to stringify YAML frontmatter at line ${position.line}, column ${position.col}`
-      : 'Failed to stringify YAML frontmatter';
-    throw new ParseError({
-      code: ParseErrorCode.YAML_STRINGIFY_FAILED,
-      message,
-      details: { originalError: error instanceof Error ? error.message : String(error) },
-    });
-  }
-}
-
-export function extractFrontmatterDelimiters(
-  content: string,
-): { opening: string; closing: string } | null {
+export function extractFrontmatterDelimiters(content: string): FrontmatterDelimiters | null {
   const match = content.match(FRONTMATTER_REGEX);
   if (!match) {
     return null;
@@ -106,8 +53,6 @@ export function extractFrontmatterDelimiters(
   };
 }
 
-// Parse frontmatter into a `yaml` Document so comments/formatting survive.
-// Used by the preserveComments transform path.
 export function parseFrontmatterDocument(content: string): ParsedDocument {
   const match = content.match(FRONTMATTER_REGEX);
   if (!match) {
@@ -150,7 +95,6 @@ export function parseFrontmatterDocument(content: string): ParsedDocument {
     });
   }
 
-  // Find the body (everything after the closing ---)
   const bodyStart = match.index! + match[0].length;
   const body = content.slice(bodyStart).trimStart();
 
@@ -161,7 +105,6 @@ export function parseFrontmatterDocument(content: string): ParsedDocument {
   };
 }
 
-// Serialize a `yaml` Document back to a string, preserving comments/formatting.
 export function stringifyDocument(doc: Document): string {
   try {
     return doc.toString();
@@ -176,4 +119,32 @@ export function stringifyDocument(doc: Document): string {
       details: { originalError: error instanceof Error ? error.message : String(error) },
     });
   }
+}
+
+export function stripComments(doc: Document): void {
+  doc.comment = null;
+  doc.commentBefore = null;
+  const stripVisitor = {
+    Node(_key: number | 'key' | 'value' | null, node: unknown) {
+      const n = node as {
+        comment?: string | null;
+        commentBefore?: string | null;
+        spaceBefore?: boolean;
+      };
+      n.comment = null;
+      n.commentBefore = null;
+      n.spaceBefore = false;
+    },
+  };
+  visit(doc, stripVisitor);
+}
+
+export function reassembleFrontmatter(
+  doc: Document,
+  delimiters: FrontmatterDelimiters,
+  body: string,
+): string {
+  const frontmatterYaml = stringifyDocument(doc);
+  const closing = delimiters.closing.replace(/^\n+/, '');
+  return `${delimiters.opening}${frontmatterYaml}${closing}\n\n${body}`;
 }

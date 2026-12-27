@@ -1,5 +1,6 @@
 // Config schema validation (using Zod-like validation without external dependency)
-import { Config, ValidationErrorDetail, getTargetNames } from '@types';
+import { Config, ValidationErrorDetail } from '@types';
+import { getTargetNames } from '@targets';
 
 export interface ValidationResult {
   valid: boolean;

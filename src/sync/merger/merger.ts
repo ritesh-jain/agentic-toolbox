@@ -34,6 +34,8 @@ export interface MergeContext {
   projectDir: string;
   selector: Selector;
   conflict: ConflictMode;
+  agentsDir: string;
+  skillsDir: string;
   verbose: boolean;
 }
 
@@ -106,7 +108,7 @@ export function mergeSkills(ctx: MergeContext): MergeResult {
 }
 
 function writeAgent(ctx: MergeContext, srcDir: string, file: string): WriteOutcome {
-  const destPath = path.join(ctx.targetDir, 'agents', file);
+  const destPath = path.join(ctx.targetDir, ctx.agentsDir, file);
   if (decideConflict(ctx.conflict, destPath, `agent '${file}'`) === 'skip') return 'skipped';
   ensureDirectory(path.dirname(destPath));
   copyFile(path.join(srcDir, file), destPath);
@@ -115,7 +117,7 @@ function writeAgent(ctx: MergeContext, srcDir: string, file: string): WriteOutco
 }
 
 function writeSkill(ctx: MergeContext, srcDir: string, dir: string): WriteOutcome {
-  const destPath = path.join(ctx.targetDir, 'skills', dir);
+  const destPath = path.join(ctx.targetDir, ctx.skillsDir, dir);
   if (decideConflict(ctx.conflict, destPath, `skill '${dir}'`) === 'skip') return 'skipped';
   ensureDirectory(path.dirname(destPath));
   copyPath(path.join(srcDir, dir), destPath);

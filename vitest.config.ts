@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: [
       // Wildcard deep-file aliases (must precede the exact barrel finds below;
-      // a string find would prefix-match `@core/...` onto the barrel file).
+      // a string find would prefix-match `@targets/...` onto the barrel file).
       {
         find: /^@agents\/(.*)$/,
         replacement: fileURLToPath(new URL('./agents/$1', import.meta.url)),
@@ -29,10 +29,6 @@ export default defineConfig({
       {
         find: /^@sync\/(.*)$/,
         replacement: fileURLToPath(new URL('./src/sync/$1', import.meta.url)),
-      },
-      {
-        find: /^@transform\/(.*)$/,
-        replacement: fileURLToPath(new URL('./src/transform/$1', import.meta.url)),
       },
       {
         find: /^@utils\/(.*)$/,
@@ -66,10 +62,7 @@ export default defineConfig({
         find: '@sync',
         replacement: fileURLToPath(new URL('./src/sync/index.ts', import.meta.url)),
       },
-      {
-        find: '@transform',
-        replacement: fileURLToPath(new URL('./src/transform/index.ts', import.meta.url)),
-      },
+
       {
         find: '@utils',
         replacement: fileURLToPath(new URL('./src/utils/index.ts', import.meta.url)),

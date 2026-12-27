@@ -1,4 +1,5 @@
-import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@types';
+import { SyncArgs, CommandResult, SyncConfig } from '@types';
+import { validateTargets } from '@targets';
 import { loadConfig } from '@config';
 import { syncToTargets } from '@sync';
 import { logger, getPackageVersion } from '@utils';

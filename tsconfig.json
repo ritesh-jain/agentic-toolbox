@@ -25,8 +25,6 @@
       "@config/*": ["./src/config/*"],
       "@sync": ["./src/sync/index.ts"],
       "@sync/*": ["./src/sync/*"],
-      "@transform": ["./src/transform/index.ts"],
-      "@transform/*": ["./src/transform/*"],
       "@utils": ["./src/utils/index.ts"],
       "@utils/*": ["./src/utils/*"],
       "@cli": ["./src/cli/index.ts"],

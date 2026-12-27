@@ -55,7 +55,6 @@ interface SyncContext {
   manifestDir: string;
   selector: Selector;
   conflict: ConflictMode;
-  transformAgents: boolean;
   options: SyncOptions;
   filesSynced: string[];
 }
@@ -83,7 +82,6 @@ export async function syncTarget(
       manifestDir: sanitizePath(options.config.paths?.manifest || '.agentic-toolbox', parentRoot),
       selector: createSelector(options.config),
       conflict,
-      transformAgents: getTarget(targetName).transforms,
       options,
       filesSynced: [],
     };
@@ -130,7 +128,7 @@ function prepareTarget(ctx: SyncContext): void {
     ensureDirectory(backupDir);
     // Snapshot only the managed content (agents/ + skills/), not the whole
     // target dir — so existing backups are never recursively copied in.
-    for (const entry of ['agents', 'skills']) {
+    for (const entry of [ctx.target.agentsDir, ctx.target.skillsDir]) {
       const src = path.join(targetDir, entry);
       if (exists(src)) copyPath(src, path.join(backupDir, entry));
     }
@@ -141,8 +139,8 @@ function prepareTarget(ctx: SyncContext): void {
   if (conflict !== 'warn') {
     cleanupTargetDirectory(targetDir);
   }
-  ensureDirectory(path.join(targetDir, 'agents'));
-  ensureDirectory(path.join(targetDir, 'skills'));
+  ensureDirectory(path.join(targetDir, ctx.target.agentsDir));
+  ensureDirectory(path.join(targetDir, ctx.target.skillsDir));
 }
 
 function planDryRun(ctx: SyncContext): void {
@@ -172,7 +170,7 @@ function collectPlannedFiles(ctx: SyncContext): string[] {
 }
 
 function syncAgents(ctx: SyncContext): void {
-  if (ctx.transformAgents) {
+  if (ctx.target.transforms) {
     syncTransformAgents(ctx);
   } else {
     appendFilesSynced(ctx, mergeAgents(mergeContextFor(ctx, ctx.projectAgentsDir)), 'agents');
@@ -208,14 +206,13 @@ function syncTransformAgents(ctx: SyncContext): void {
 }
 
 function writeTransformedAgent(ctx: SyncContext, srcDir: string, file: string): void {
-  const destPath = path.join(ctx.targetDir, 'agents', file);
+  const destPath = path.join(ctx.targetDir, ctx.target.agentsDir, file);
   if (decideConflict(ctx.conflict, destPath, `agent '${file}'`) === 'skip') return;
 
   const content = readFile(path.join(srcDir, file));
-  const output = ctx.target.transform(
-    content,
-    ctx.options.config.transform?.preserveComments ?? false,
-  );
+  const output = ctx.target.transform(content, {
+    preserveComments: ctx.options.config.transform?.preserveComments ?? false,
+  });
   ensureDirectory(path.dirname(destPath));
   writeFileAtomic(destPath, output);
 
@@ -239,6 +236,8 @@ function mergeContextFor(ctx: SyncContext, projectDir: string): MergeContext {
     projectDir,
     selector: ctx.selector,
     conflict: ctx.conflict,
+    agentsDir: ctx.target.agentsDir,
+    skillsDir: ctx.target.skillsDir,
     verbose: ctx.options.verbose ?? false,
   };
 }

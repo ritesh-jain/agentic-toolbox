@@ -262,8 +262,7 @@ export default defineConfig([
             {
               target: './src/targets',
               from: ['./src/config', './src/sync', './src/cli', './agents', './skills'],
-              message:
-                'targets may import from types and utils; transform is temporarily allowed until absorbed into base-target (commit T13).',
+              message: 'targets may import from types and utils only.',
             },
             {
               target: './src/config',
