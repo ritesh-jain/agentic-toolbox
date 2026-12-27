@@ -1,4 +1,4 @@
-# src/core/config — Loading, validating, and discovering `agentic-toolbox.json`
+# src/config — Loading, validating, and discovering `agentic-toolbox.json`
 
 ## What this is
 

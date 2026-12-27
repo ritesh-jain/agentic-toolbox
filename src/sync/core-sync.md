@@ -1,4 +1,4 @@
-# Module: `src/core/sync`
+# Module: `src/sync`
 
 The synchronization engine: copies toolkit + project agents/skills into each
 target platform directory, with per-target frontmatter transform, conflict

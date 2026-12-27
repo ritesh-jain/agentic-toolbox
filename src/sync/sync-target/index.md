@@ -1,4 +1,4 @@
-# src/core/sync/sync-target — The per-target executor (where sync actually happens)
+# src/sync/sync-target — The per-target executor (where sync actually happens)
 
 ## What this is
 

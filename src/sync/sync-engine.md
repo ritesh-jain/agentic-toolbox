@@ -1,6 +1,6 @@
 # Sync Engine (implementation spec)
 
-> Co-located with `src/core/sync/`. Grounded in the actual source
+> Co-located with `src/sync/`. Grounded in the actual source
 > (`sync-orchestrator.ts`, `sync-target.ts`, `selection.ts`, `conflict.ts`,
 > `merger/`, `manifest/`, `targets/`). Paths are source (`.ts`).
 

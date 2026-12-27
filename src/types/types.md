@@ -46,7 +46,7 @@ constants. Keeping these here (and re-exporting through `index.ts`) prevents the
 ## Connections
 
 - **Downstream to every layer.** `utils`, `core`, and `cli` all import types from
-  `@/types`. `utils/errors/codes.ts` and `core/sync/targets/target-configs.ts` are
+  `@/types`. `utils/errors/codes.ts` and `targets/target-configs.ts` are
   thin re-export shims over `types/errors.ts` and `types/targets.ts` respectively —
   the real data lives here.
 - **`core/config`** produces `LoadedConfig` and validates against `Config`.

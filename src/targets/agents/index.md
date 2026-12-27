@@ -1,4 +1,4 @@
-# src/core/sync/targets/agents — The passthrough (standard) target
+# src/targets/agents — The passthrough (standard) target
 
 ## What this is
 

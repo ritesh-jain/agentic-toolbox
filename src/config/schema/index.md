@@ -1,4 +1,4 @@
-# src/core/config/schema — Hand-rolled config validation & versioning
+# src/config/schema — Hand-rolled config validation & versioning
 
 ## What this is
 

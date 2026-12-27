@@ -1,4 +1,4 @@
-# src/core/sync/sync-orchestrator — Fanning a sync out across targets
+# src/sync/sync-orchestrator — Fanning a sync out across targets
 
 ## What this is
 

@@ -50,7 +50,7 @@ edit anything:
   transforms agents/skills.
 - `TARGET_DEFINITIONS` is the table for all three platforms. Note the honest
   caveat (see Gotchas): the sync engine's OOP targets use a _whitelist_
-  (`includeFields`) defined in `core/sync/targets/`, while this file's
+  (`includeFields`) defined in `targets/`, while this file's
   `stripFields` drives the functional pipeline used by `diff`. Two lists, one
   concept — known duplication.
 - `getTargetDefinition`, `getTargetNames`, `getAllTargetConfigs`,
@@ -126,7 +126,7 @@ There are **no dedicated unit tests in this folder** — by design. These are
 almost pure shapes; their correctness is "does the compiler accept the wiring,"
 exercised indirectly by the extensive tests in `core` and `cli`. The few real
 behaviors (`validateTargets`, `getStripFields`) are covered from
-`core/sync/targets/targets.test.ts` and `sync.test.ts`.
+`targets/targets.test.ts` and `sync.test.ts`.
 
 ## How it fits together
 
@@ -141,7 +141,7 @@ leaf to the CLI surface. Existing deep reference: [types.md](types.md).
 ## Key ideas & gotchas
 
 - **Adding a target is a three-place change** (union in `config.ts`, entry in
-  `targets.ts`, OOP class in `core/sync/targets/`) — but the
+  `targets.ts`, OOP class in `targets/`) — but the
   `Record<Target, TargetDefinition>` type turns a miss into a compile error.
 - **Two field-policy lists exist** (whitelist in OOP targets, blacklist here).
   They are meant to describe the same platform constraints; when they disagree,
@@ -149,4 +149,4 @@ leaf to the CLI surface. Existing deep reference: [types.md](types.md).
 - **`FrontmatterData` is open on purpose.** Don't "tighten" it — superset
   frontmatter relies on unknown keys surviving until per-target stripping.
 - **`version` is optional** for backward compatibility; the current supported
-  version and migration hook live in `core/config/schema`, not here.
+  version and migration hook live in `config/schema`, not here.

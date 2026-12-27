@@ -1,4 +1,4 @@
-# src/core/sync — The sync engine: masters → per-platform target trees
+# src/sync — The sync engine: masters → per-platform target trees
 
 ## What this is
 

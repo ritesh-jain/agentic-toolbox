@@ -1,4 +1,4 @@
-# src/core/sync/targets/claude — The Claude Code target definition
+# src/targets/claude — The Claude Code target definition
 
 ## What this is
 

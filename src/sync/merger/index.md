@@ -1,4 +1,4 @@
-# src/core/sync/merger — Copy/merge path: skills & passthrough agents
+# src/sync/merger — Copy/merge path: skills & passthrough agents
 
 ## What this is
 

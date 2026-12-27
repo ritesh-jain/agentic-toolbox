@@ -24,7 +24,7 @@ alias; see [args/subcommands](../../args/subcommands/index.md).)
    would manage. This is name-set union, not selection-filtered: `doctor`
    reports against potential management, so it errs toward flagging risk.
 2. **Per target:**
-   - Load the target's [manifest](../../../core/sync/manifest/index.md) and
+   - Load the target's [manifest](../../../sync/manifest/index.md) and
      report "last sync: N file(s) recorded" (or "no manifest recorded yet" —
      a normal first-run state, not an error).
    - If the target dir is absent: report "not present (nothing to back up)".
@@ -52,7 +52,7 @@ Registered as `doctor` (alias `check`) in
 [args/subcommands](../../args/subcommands/index.md). It composes
 `loadConfig` + `getTargetConfig` + `loadManifest` (all `@core`) over direct
 read-only `fs` listings, rendering via `logger` (`warn` for foreign entries).
-It is the _consumer_ that gives the [manifest](../../../core/sync/manifest/index.md)
+It is the _consumer_ that gives the [manifest](../../../sync/manifest/index.md)
 its purpose: sync writes records, doctor reads them. The managed-set logic
 duplicates sync's source enumeration (toolkit + project) as a _names-only_
 projection — if sync's source rules change, doctor's must follow.

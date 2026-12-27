@@ -6,7 +6,7 @@
 master agents/skills into `.opencode/` (or `.claude/`/`.agents/`). This
 handler is deliberately _thin_: it configures logging from flags, loads the
 config, applies the `--conflict` override, delegates the real work to
-[`syncToTargets`](../../../core/sync/sync-orchestrator/index.md)
+[`syncToTargets`](../../../sync/sync-orchestrator/index.md)
 in `core`, renders one outcome line per target, and folds the results into an
 exit code. Everything substantive (backup, transform, merge, manifest) lives
 in `core/sync`; this file is the translation from CLI args to that engine and

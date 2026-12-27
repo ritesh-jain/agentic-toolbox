@@ -40,7 +40,7 @@ pins the read-only promise: no target directories are created or modified.
 ## How it fits together
 
 Registered as `validate` in [args/subcommands](../../args/subcommands/index.md).
-It composes `loadConfig` ([core/config](../../../core/config/loader/index.md))
+It composes `loadConfig` ([core/config](../../../config/loader/index.md))
 with direct `fs` listings (`utils/fs` paths for toolkit/project dirs) and
 renders via the shared `logger`. It shares the handler skeleton (banner →
 work → `CommandResult`) with `sync`/`diff`/`doctor` but, uniquely, its

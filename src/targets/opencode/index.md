@@ -1,4 +1,4 @@
-# src/core/sync/targets/opencode — The OpenCode target definition
+# src/targets/opencode — The OpenCode target definition
 
 ## What this is
 

@@ -1,4 +1,4 @@
-# Module: `src/core/config`
+# Module: `src/config`
 
 Configuration loading, validation, and auto-discovery. Consumes `@/types` and
 `@/utils`; consumed by `cli` (and re-exported through `core/index.ts`).
@@ -48,5 +48,5 @@ skills`, and rejects unknown top-level fields, returning `ValidationResult`
   path helpers, `ConfigError`).
 - Consumed by **`cli/commands`** (`sync`, `validate`, `diff`, `doctor`) and
   indirectly by **`core/sync`** (which reads `LoadedConfig`).
-- `schema.getTargetNames` comes from `core/sync/targets`, so `config` depends on the
+- `schema.getTargetNames` comes from `sync/targets`, so `config` depends on the
   target definitions exported by `types/targets` via the sync barrel.

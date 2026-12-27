@@ -1,4 +1,4 @@
-# src/core/config/loader — From file-on-disk to trusted `LoadedConfig`
+# src/config/loader — From file-on-disk to trusted `LoadedConfig`
 
 ## What this is
 

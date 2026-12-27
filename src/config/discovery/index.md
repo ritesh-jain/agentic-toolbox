@@ -1,4 +1,4 @@
-# src/core/config/discovery — Zero-configuration target guessing
+# src/config/discovery — Zero-configuration target guessing
 
 ## What this is
 

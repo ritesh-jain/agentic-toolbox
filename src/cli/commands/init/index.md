@@ -7,7 +7,7 @@ job is to _produce_ configuration rather than consume it. It is also the only
 **interactive** command: in a terminal it prompts (target platforms, optional
 agent/skill selection, conflict mode) via `@inquirer/prompts`; with flags it
 runs non-interactively for scripts. All answers are folded over the canonical
-[`createDefaultConfig`](../../../core/config/schema/index.md) and written as
+[`createDefaultConfig`](../../../config/schema/index.md) and written as
 pretty JSON, so a hand-run `init` and a scripted `init` produce equivalent
 files.
 
@@ -52,7 +52,7 @@ load) and uses `createDefaultConfig` + direct `fs.writeFileSync`. It is the
 sole consumer of the `@agents`/`@skills` option barrels — a self-hosting touch:
 the toolkit inventories _itself_ to offer choices. Downstream, everything
 else (`sync`, `validate`, …) reads what `init` wrote via
-[loader](../../../core/config/loader/index.md).
+[loader](../../../config/loader/index.md).
 
 ## Key ideas & gotchas
 

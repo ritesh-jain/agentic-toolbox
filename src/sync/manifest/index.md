@@ -1,4 +1,4 @@
-# src/core/sync/manifest — The durable record of what the tool manages
+# src/sync/manifest — The durable record of what the tool manages
 
 ## What this is
 

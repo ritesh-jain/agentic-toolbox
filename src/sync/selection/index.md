@@ -1,4 +1,4 @@
-# src/core/sync/selection — Deciding what syncs (and what doesn't)
+# src/sync/selection — Deciding what syncs (and what doesn't)
 
 ## What this is
 
