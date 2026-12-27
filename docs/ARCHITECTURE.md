@@ -30,8 +30,6 @@ src/
     └── help/                     # templates, print-help
 ```
 
-`*` = scaffolding (present, not yet wired; the engine uses raw `fs`).
-
 ### Dependency Hierarchy (strictly one-directional)
 
 ```
