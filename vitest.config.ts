@@ -89,10 +89,10 @@ export default defineConfig({
         'src/types/*',
       ],
       thresholds: {
-        lines: 80,
-        functions: 80,
-        branches: 80,
-        statements: 80,
+        lines: 90,
+        functions: 92,
+        branches: 83,
+        statements: 90,
         // Per-file floor (ratchet up over time); type-only + barrels excluded below.
         'src/**': {
           lines: 60,
