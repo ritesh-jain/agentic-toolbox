@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { validateCommand } from './validate';
 import { DEFAULT_CONFIG_NAME, ConfigError, ConfigErrorCode } from '@utils';
 import type { ValidateArgs } from '@types';
@@ -10,15 +10,15 @@ let originalCwd: string;
 let tempDir: string;
 beforeEach(() => {
   originalCwd = process.cwd();
-  tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'atx-validate-')));
+  tempDir = realpathSync(mkdtempSync(join(tmpdir(), 'atx-validate-')));
   process.chdir(tempDir);
 });
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 const writeConfig = (c: string): void =>
-  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), c, 'utf8');
+  writeFileSync(join(tempDir, DEFAULT_CONFIG_NAME), c, 'utf8');
 
 describe('validateCommand', () => {
   it('succeeds for a valid config', async () => {
@@ -29,9 +29,9 @@ describe('validateCommand', () => {
 
   it('reports project agent/skill counts', async () => {
     writeConfig(JSON.stringify({ targets: ['agents'] }));
-    fs.mkdirSync(path.join(tempDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, 'agents', 'a.md'), '# a\n', 'utf8');
-    fs.mkdirSync(path.join(tempDir, 'skills', 's'), { recursive: true });
+    mkdirSync(join(tempDir, 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, 'agents', 'a.md'), '# a\n', 'utf8');
+    mkdirSync(join(tempDir, 'skills', 's'), { recursive: true });
     expect((await validateCommand({ verbose: true } satisfies ValidateArgs)).success).toBe(true);
   });
 

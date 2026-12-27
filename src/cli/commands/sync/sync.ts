@@ -1,5 +1,7 @@
-import { SyncArgs, CommandResult, validateTargets, SyncConfig } from '@types';
-import { loadConfig, syncToTargets } from '@core';
+import { SyncArgs, CommandResult, SyncConfig } from '@types';
+import { validateTargets } from '@targets';
+import { loadConfig } from '@config';
+import { syncToTargets } from '@sync';
 import { logger, getPackageVersion } from '@utils';
 
 export async function syncCommand(args: SyncArgs): Promise<CommandResult> {

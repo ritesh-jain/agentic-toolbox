@@ -109,7 +109,7 @@ All PRs undergo a review process to ensure architectural alignment and code qual
 - **Naming** — `camelCase` variables/functions, `PascalCase` types/interfaces, `UPPER_SNAKE` constants
 - **Error Handling** — Structured result types, early returns, no bare throws
 - **Async** — `async/await` preferred, structured concurrency with `Promise.all`
-- **File Organization** — Single responsibility per module; cross-layer imports via layer barrels (`@types`/`@utils`/`@core`/`@cli`), relative within a layer
+- **File Organization** — Single responsibility per module; cross-layer imports via layer barrels (`@types`/`@utils`/`@targets`/`@config`/`@sync`/`@cli`), explicit named bindings only, `./` within a directory
 - **Lint & Format** — ESLint (flat, typescript-eslint TS7.1 tsgo backend) + Prettier; `npm run lint` / `npm run format`
 
 ---

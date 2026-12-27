@@ -6,6 +6,10 @@ export const SKILLS = {
   'agentic-resource-gatherer': { description: 'Searches public repos for similar agents/skills' },
   'git-release': { description: 'Drafts releases and changelogs from merged PRs' },
   'skill-creator': { description: 'Creates new skill definitions following the spec' },
+  'requirements-gatherer': { description: 'Gathers and clarifies project requirements' },
+  'task-breakdown': { description: 'Decomposes work into verifiable tasks' },
+  'milestone-planner': { description: 'Groups tasks into shippable milestones' },
+  'scope-cutter': { description: 'Identifies scope to cut or defer' },
 } as const satisfies Record<string, { description: string }>;
 
 /** Union of skill names, derived from the inventory (no manual sync). */

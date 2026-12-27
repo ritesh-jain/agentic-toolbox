@@ -1,6 +1,5 @@
-// Commands barrel
-export * from './sync/sync';
-export * from './validate/validate';
-export * from './diff/diff';
-export * from './init/init';
-export * from './doctor/doctor';
+export { diffCommand } from './diff';
+export { doctorCommand } from './doctor';
+export { initCommand } from './init';
+export { syncCommand } from './sync';
+export { validateCommand } from './validate';

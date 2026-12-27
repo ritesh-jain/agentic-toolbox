@@ -4,6 +4,40 @@ import { fileURLToPath } from 'url';
 export default defineConfig({
   resolve: {
     alias: [
+      // Wildcard deep-file aliases (must precede the exact barrel finds below;
+      // a string find would prefix-match `@targets/...` onto the barrel file).
+      {
+        find: /^@agents\/(.*)$/,
+        replacement: fileURLToPath(new URL('./agents/$1', import.meta.url)),
+      },
+      {
+        find: /^@skills\/(.*)$/,
+        replacement: fileURLToPath(new URL('./skills/$1', import.meta.url)),
+      },
+      {
+        find: /^@types\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/types/$1', import.meta.url)),
+      },
+      {
+        find: /^@targets\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/targets/$1', import.meta.url)),
+      },
+      {
+        find: /^@config\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/config/$1', import.meta.url)),
+      },
+      {
+        find: /^@sync\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/sync/$1', import.meta.url)),
+      },
+      {
+        find: /^@utils\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/utils/$1', import.meta.url)),
+      },
+      {
+        find: /^@cli\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/cli/$1', import.meta.url)),
+      },
       {
         find: '@agents',
         replacement: fileURLToPath(new URL('./agents/index.ts', import.meta.url)),
@@ -17,9 +51,18 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('./src/types/index.ts', import.meta.url)),
       },
       {
-        find: '@core',
-        replacement: fileURLToPath(new URL('./src/core/index.ts', import.meta.url)),
+        find: '@targets',
+        replacement: fileURLToPath(new URL('./src/targets/index.ts', import.meta.url)),
       },
+      {
+        find: '@config',
+        replacement: fileURLToPath(new URL('./src/config/index.ts', import.meta.url)),
+      },
+      {
+        find: '@sync',
+        replacement: fileURLToPath(new URL('./src/sync/index.ts', import.meta.url)),
+      },
+
       {
         find: '@utils',
         replacement: fileURLToPath(new URL('./src/utils/index.ts', import.meta.url)),
@@ -46,10 +89,10 @@ export default defineConfig({
         'src/types/*',
       ],
       thresholds: {
-        lines: 80,
-        functions: 80,
-        branches: 80,
-        statements: 80,
+        lines: 90,
+        functions: 92,
+        branches: 83,
+        statements: 90,
         // Per-file floor (ratchet up over time); type-only + barrels excluded below.
         'src/**': {
           lines: 60,

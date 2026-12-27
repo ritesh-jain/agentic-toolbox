@@ -1,71 +1,82 @@
 // Filesystem operations
-import * as fs from 'fs';
-import * as path from 'path';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  Stats,
+  statSync,
+  writeFileSync,
+} from 'fs';
+import { dirname } from 'path';
 
 export function readFile(filePath: string): string {
-  return fs.readFileSync(filePath, 'utf8');
+  return readFileSync(filePath, 'utf8');
 }
 
 export function writeFile(filePath: string, content: string): void {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  const dir = dirname(filePath);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(filePath, content, 'utf8');
+  writeFileSync(filePath, content, 'utf8');
 }
 
 export function copyFile(src: string, dest: string): void {
-  const destDir = path.dirname(dest);
-  if (!fs.existsSync(destDir)) {
-    fs.mkdirSync(destDir, { recursive: true });
+  const destDir = dirname(dest);
+  if (!existsSync(destDir)) {
+    mkdirSync(destDir, { recursive: true });
   }
-  fs.copyFileSync(src, dest);
+  copyFileSync(src, dest);
 }
 
 export function copyDirectory(src: string, dest: string): void {
-  if (!fs.existsSync(dest)) {
-    fs.mkdirSync(dest, { recursive: true });
+  if (!existsSync(dest)) {
+    mkdirSync(dest, { recursive: true });
   }
-  fs.cpSync(src, dest, { recursive: true });
+  cpSync(src, dest, { recursive: true });
 }
 
 /** Copy a file or directory tree (creating the destination's parent dir). */
 export function copyPath(src: string, dest: string): void {
-  ensureDirectory(path.dirname(dest));
-  fs.cpSync(src, dest, { recursive: true });
+  ensureDirectory(dirname(dest));
+  cpSync(src, dest, { recursive: true });
 }
 
 export function removeDirectory(dirPath: string): void {
-  if (fs.existsSync(dirPath)) {
-    fs.rmSync(dirPath, { recursive: true, force: true });
+  if (existsSync(dirPath)) {
+    rmSync(dirPath, { recursive: true, force: true });
   }
 }
 
 /** Ensure a directory exists (recursive mkdir, no-op if present). */
 export function ensureDirectory(dirPath: string): void {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
+  if (!existsSync(dirPath)) {
+    mkdirSync(dirPath, { recursive: true });
   }
 }
 
 export function exists(filePath: string): boolean {
-  return fs.existsSync(filePath);
+  return existsSync(filePath);
 }
 
 export function readDirectory(dirPath: string): string[] {
-  if (!fs.existsSync(dirPath)) {
+  if (!existsSync(dirPath)) {
     return [];
   }
-  return fs.readdirSync(dirPath);
+  return readdirSync(dirPath);
 }
 
-export function stat(filePath: string): fs.Stats {
-  return fs.statSync(filePath);
+export function stat(filePath: string): Stats {
+  return statSync(filePath);
 }
 
 export function isDirectory(filePath: string): boolean {
   try {
-    return fs.statSync(filePath).isDirectory();
+    return statSync(filePath).isDirectory();
   } catch {
     return false;
   }
@@ -73,7 +84,7 @@ export function isDirectory(filePath: string): boolean {
 
 export function isFile(filePath: string): boolean {
   try {
-    return fs.statSync(filePath).isFile();
+    return statSync(filePath).isFile();
   } catch {
     return false;
   }

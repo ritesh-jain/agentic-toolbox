@@ -5,6 +5,9 @@ export const AGENTS: Record<string, { description: string }> = {
   'agentic-tools-creator': {
     description: 'Creates agents and skills via the resource-gatherer → creator pipeline',
   },
+  'project-planner': {
+    description: 'Orchestrates end-to-end project planning',
+  },
 } as const satisfies Record<string, { description: string }>;
 
 /** Union of agent names, derived from the inventory (no manual sync). */

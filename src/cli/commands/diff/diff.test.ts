@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { diffCommand } from './diff';
 import { DEFAULT_CONFIG_NAME } from '@utils';
 import type { DiffArgs } from '@types';
@@ -10,16 +10,16 @@ let originalCwd: string;
 let tempDir: string;
 beforeEach(() => {
   originalCwd = process.cwd();
-  tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'atx-diff-')));
+  tempDir = realpathSync(mkdtempSync(join(tmpdir(), 'atx-diff-')));
   process.chdir(tempDir);
 });
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 const writeConfig = (t: string[]): void =>
-  fs.writeFileSync(
-    path.join(tempDir, DEFAULT_CONFIG_NAME),
+  writeFileSync(
+    join(tempDir, DEFAULT_CONFIG_NAME),
     JSON.stringify({ targets: t }, null, 2),
     'utf8',
   );
@@ -27,24 +27,24 @@ const writeConfig = (t: string[]): void =>
 describe('diffCommand', () => {
   it('detects a modified project agent (verbose prints diff)', async () => {
     writeConfig(['agents']);
-    fs.mkdirSync(path.join(tempDir, '.agents', 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, '.agents', 'agents', 'x.md'), '# Old\n', 'utf8');
-    fs.mkdirSync(path.join(tempDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, 'agents', 'x.md'), '# New\n', 'utf8');
+    mkdirSync(join(tempDir, '.agents', 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, '.agents', 'agents', 'x.md'), '# Old\n', 'utf8');
+    mkdirSync(join(tempDir, 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, 'agents', 'x.md'), '# New\n', 'utf8');
     expect((await diffCommand({ verbose: true } satisfies DiffArgs)).success).toBe(true);
   });
 
   it('reports a new project agent (+)', async () => {
     writeConfig(['agents']);
-    fs.mkdirSync(path.join(tempDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, 'agents', 'fresh.md'), '# Fresh\n', 'utf8');
+    mkdirSync(join(tempDir, 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, 'agents', 'fresh.md'), '# Fresh\n', 'utf8');
     expect((await diffCommand({} satisfies DiffArgs)).success).toBe(true);
   });
 
   it('reports a project skill present (M) vs new (+)', async () => {
     writeConfig(['agents']);
-    fs.mkdirSync(path.join(tempDir, 'skills', 's'), { recursive: true });
-    fs.mkdirSync(path.join(tempDir, '.agents', 'skills', 's'), { recursive: true });
+    mkdirSync(join(tempDir, 'skills', 's'), { recursive: true });
+    mkdirSync(join(tempDir, '.agents', 'skills', 's'), { recursive: true });
     expect((await diffCommand({} satisfies DiffArgs)).success).toBe(true);
   });
 
@@ -54,24 +54,24 @@ describe('diffCommand', () => {
 
   it('verbose printDiff old/new undefined branches', async () => {
     writeConfig(['agents']);
-    const ta = path.join(tempDir, '.agents', 'agents');
-    fs.mkdirSync(ta, { recursive: true });
-    fs.writeFileSync(path.join(ta, 'longer-target.md'), 'a\nb\nc\n');
-    fs.writeFileSync(path.join(ta, 'longer-toolkit.md'), 'a\n');
-    fs.mkdirSync(path.join(tempDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, 'agents', 'longer-target.md'), 'a\n');
-    fs.writeFileSync(path.join(tempDir, 'agents', 'longer-toolkit.md'), 'a\nb\nc\n');
+    const ta = join(tempDir, '.agents', 'agents');
+    mkdirSync(ta, { recursive: true });
+    writeFileSync(join(ta, 'longer-target.md'), 'a\nb\nc\n');
+    writeFileSync(join(ta, 'longer-toolkit.md'), 'a\n');
+    mkdirSync(join(tempDir, 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, 'agents', 'longer-target.md'), 'a\n');
+    writeFileSync(join(tempDir, 'agents', 'longer-toolkit.md'), 'a\nb\nc\n');
     expect((await diffCommand({ verbose: true } satisfies DiffArgs)).success).toBe(true);
   });
 
   it('unchanged agent (=) and skill present (=)', async () => {
     writeConfig(['agents']);
-    fs.mkdirSync(path.join(tempDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, 'agents', 'same.md'), '# Same\n');
-    fs.mkdirSync(path.join(tempDir, '.agents', 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(tempDir, '.agents', 'agents', 'same.md'), '# Same\n');
-    fs.mkdirSync(path.join(tempDir, 'skills', 's'), { recursive: true });
-    fs.mkdirSync(path.join(tempDir, '.agents', 'skills', 's'), { recursive: true });
+    mkdirSync(join(tempDir, 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, 'agents', 'same.md'), '# Same\n');
+    mkdirSync(join(tempDir, '.agents', 'agents'), { recursive: true });
+    writeFileSync(join(tempDir, '.agents', 'agents', 'same.md'), '# Same\n');
+    mkdirSync(join(tempDir, 'skills', 's'), { recursive: true });
+    mkdirSync(join(tempDir, '.agents', 'skills', 's'), { recursive: true });
     expect((await diffCommand({} satisfies DiffArgs)).success).toBe(true);
   });
 });

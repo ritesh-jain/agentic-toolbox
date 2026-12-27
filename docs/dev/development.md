@@ -71,17 +71,20 @@ npx agentic-toolbox sync
 
 ```
 src/
-  cli/      # argument parsing, subcommands (sync/validate/diff/init/doctor), help
-  core/     # sync engine, transform pipeline, config loading
-  types/    # shared TypeScript types and constants
+  types/    # shared TypeScript types and constants (leaf)
   utils/    # fs, logging, errors
+  targets/  # OOP BaseTarget, per-target subclasses, registry, frontmatter Document utilities
+  config/   # config loading, schema validation, discovery
+  sync/     # sync orchestrator, per-target executor, conflict, selection, merger, manifest
+  cli/      # argument parsing, subcommands (sync/validate/diff/init/doctor), help
   index.ts  # entry point (shebang) → dist/esm/index.js
 agents/     # agent templates (copied to dist on build)
 skills/     # skill definitions (copied to dist on build)
 ```
 
-The import hierarchy is one-directional: `types` → `utils` → `core` → `cli`.
-Path aliases (`@types`, `@utils`, `@core`, `@cli`, `@agents`, `@skills`) are configured in `tsconfig.json` (and
+The import hierarchy is one-directional: `types` → `utils` → `targets` → `{ config, sync }` → `cli`
+(`config` and `sync` are independent peers).
+Path aliases (`@types`, `@utils`, `@targets`, `@config`, `@sync`, `@cli`, `@agents`, `@skills`) are configured in `tsconfig.json` (and
 mirrored in `vitest.config.ts`) and resolved at build time by Vite.
 
 ## Sync after changes

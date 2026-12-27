@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import { runCli } from './run-cli';
 import type { CommandResult } from '@types';
@@ -11,12 +11,12 @@ let tempDir: string;
 
 beforeEach(() => {
   originalCwd = process.cwd();
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'run-cli-test-'));
+  tempDir = mkdtempSync(join(tmpdir(), 'run-cli-test-'));
 });
 
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 
 describe('runCli', () => {

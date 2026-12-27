@@ -210,8 +210,9 @@ npm run lint          # ESLint (typescript-eslint, TS7.1 tsgo backend)
 npm run format        # Prettier --write
 ```
 
-Imports are **barrel-only** (`@types`/`@utils`/`@core`/`@cli`/`@agents`/`@skills`)
-and **extensionless**; cross-layer via barrels, relative within a layer.
+Imports are **barrel-only** (`@types`/`@utils`/`@targets`/`@config`/`@sync`/`@cli`/`@agents`/`@skills`)
+and **extensionless**, with explicit named bindings (namespace and star exports banned);
+cross-layer via barrel aliases, `./` within a directory.
 
 Users run:
 

@@ -1,3 +1,2 @@
-// Help barrel
-export * from './templates/templates';
-export * from './print-help/print-help';
+export { printHelp } from './print-help';
+export { generateGlobalHelp, generateCommandHelp } from './templates';

@@ -1,7 +1,7 @@
 // Path resolution utilities
-import * as path from 'path';
+import { basename, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import * as fs from 'fs';
+import { readFileSync } from 'fs';
 
 // Dual ESM/CJS base directory:
 // - CommonJS: the `__dirname` global exists (used here).
@@ -12,7 +12,7 @@ const baseDir: string =
     ? typeof __dirname === 'string'
       ? __dirname
       : ''
-    : path.dirname(fileURLToPath(import.meta.url));
+    : dirname(fileURLToPath(import.meta.url));
 
 export const DEFAULT_CONFIG_NAME = 'agentic-toolbox.json';
 
@@ -31,12 +31,12 @@ export function getPackageVersion(): string {
     const parts: string[] = [];
     for (let i = 0; i < depth; i++) parts.push('..');
     parts.push('package.json');
-    possiblePaths.push(path.join(baseDir, ...parts));
+    possiblePaths.push(join(baseDir, ...parts));
   }
 
   for (const packageJsonPath of possiblePaths) {
     try {
-      const content = fs.readFileSync(packageJsonPath, 'utf8');
+      const content = readFileSync(packageJsonPath, 'utf8');
       const pkg = JSON.parse(content) as { version?: string };
       if (pkg.version) {
         cachedVersion = pkg.version;
@@ -60,28 +60,28 @@ export function getToolkitDir(): string {
   // the toolkit dir (holding agents/ and skills/) is dist, one level up.
   // Dist root: baseDir is dist itself, so the toolkit dir is baseDir.
   // Source runs (tsx): __dirname = src/utils/fs -> up 2 = src (dev only).
-  const base = path.basename(baseDir);
+  const base = basename(baseDir);
   if (base === 'esm' || base === 'cjs') {
-    return path.join(baseDir, '..');
+    return join(baseDir, '..');
   }
   if (base === 'dist') {
     return baseDir;
   }
-  return path.join(baseDir, '..', '..');
+  return join(baseDir, '..', '..');
 }
 
 export function getToolkitAgentsDir(): string {
-  return path.join(getToolkitDir(), 'agents');
+  return join(getToolkitDir(), 'agents');
 }
 
 export function getToolkitSkillsDir(): string {
-  return path.join(getToolkitDir(), 'skills');
+  return join(getToolkitDir(), 'skills');
 }
 
 export function resolveTargetDir(targetDir: string): string {
-  return path.join(getParentProjectRoot(), targetDir);
+  return join(getParentProjectRoot(), targetDir);
 }
 
 export function getConfigPath(customPath?: string): string {
-  return customPath || path.join(getParentProjectRoot(), DEFAULT_CONFIG_NAME);
+  return customPath || join(getParentProjectRoot(), DEFAULT_CONFIG_NAME);
 }

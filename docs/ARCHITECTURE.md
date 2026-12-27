@@ -12,15 +12,17 @@
 ```
 src/
 ├── index.ts                      # CLI entry (shebang → runCli → process.exit)
-├── types/                        # Single source of truth (config, targets, sync, transform, errors, cli, constants)
+├── types/                        # Pure type contracts (config, Target union, sync, cli, constants)
 ├── utils/                        # Infrastructure (fs, logging, errors)
 │   ├── fs/                       # operations*, atomic*, paths, sanitization
 │   ├── logging/                  # console, levels
 │   └── errors/                   # classes, codes, messages
-├── core/                         # Domain logic
-│   ├── config/                   # loader, schema, discovery
-│   ├── sync/                     # sync-orchestrator, sync-target, selection, targets/ (OOP); merger*, manifest* (scaffolding)
-│   └── transform/                # parser, stripper, reassembler, pipeline, transform-agent
+├── targets/                      # First-class target domain
+│   ├── base-target/              # BaseTarget (OOP transform + layout/discovery hooks) + frontmatter.ts
+│   ├── opencode/, claude/, agents/  # per-target subclasses (metadata, whitelist, markers)
+│   └── index.ts                  # registry: getTarget, getTargetConfig, TARGET_OPTIONS, validateTarget(s)
+├── config/                       # loader, schema, discovery (marker-driven via @targets)
+├── sync/                         # orchestrator, sync-target, conflict, selection, merger, manifest
 └── cli/
     ├── run-cli.ts                # arg parse, help, route
     ├── args/                     # parser/, flags/, strategies/, subcommands/
@@ -28,26 +30,25 @@ src/
     └── help/                     # templates, print-help
 ```
 
-`*` = scaffolding (present, not yet wired; the engine uses raw `fs`).
-
 ### Dependency Hierarchy (strictly one-directional)
 
 ```
-types ──► utils ──► core ──► cli
+types ──► utils ──► targets ──► { config, sync } ──► cli
 ```
 
-- **types/** — leaf; no outward imports.
+- **types/** — leaf; pure types/constants, no outward imports.
 - **utils/** — may import `types/`.
-- **core/** — may import `types/`, `utils/`.
-- **cli/** — may import `types/`, `utils/`, `core/`.
+- **targets/** — may import `types/`, `utils/`; owns all platform-specific metadata,
+  field whitelist, frontmatter transform, destination layout (`agentsDir`/`skillsDir`),
+  and discovery markers.
+- **config/** and **sync/** — independent peers; may import `types/`, `utils/`, `targets/`,
+  never each other.
+- **cli/** — may import all lower domains.
 
-### Path Resolution
-
-| Concept             | Resolution                                                |
-| ------------------- | --------------------------------------------------------- |
-| Parent project root | `process.cwd()`                                           |
-| Toolkit dir         | module-relative (`dist` for esm/cjs builds; `src` in dev) |
-| Config file         | `agentic-toolbox.json` in parent root                     |
+Aliases map 1:1 to directories: `@types`, `@utils`, `@targets`, `@config`, `@sync`, `@cli`
+(plus `@agents`/`@skills` for tier-0 inventories). Every `@` import resolves to a directory
+`index.ts` barrel; explicit named exports only; no `../`, `export * from`, or `import * as`
+(enforced by inline ESLint rules).
 
 ---
 
@@ -56,7 +57,8 @@ types ──► utils ──► core ──► cli
 1. **Zero symlinks** — only read/write/purge/copy (`fs.rmSync`/`fs.cpSync`).
 2. **Path safety** — parent root = `process.cwd()`; toolkit dir resolved from module location; never hardcode.
 3. **Encapsulation** — deps stay in the toolkit's `package.json`.
-4. **Superset master files** — one master file per agent/skill; per-target field stripping (OpenCode strips 12 Claude-only fields; Claude strips 10 OpenCode-only; `agents` none).
+4. **Superset master files** — one master file per agent/skill; per-target field whitelists
+   (`OpenCodeTarget` 14 fields, `ClaudeTarget` 16 fields, `AgentsTarget` empty = passthrough).
 5. **Project-level merge** — package templates first, then project `./agents`/`./skills` override.
 
 ---
@@ -65,7 +67,7 @@ types ──► utils ──► core ──► cli
 
 ```
 Load Config → for each target (.opencode/.claude/.agents):
-  1. backup (if sync.backup or conflict=backup → <dir>/.bak-<ts>) → 2. cleanup (unless conflict=warn) → 3. mkdir
+  1. backup (if sync.backup or conflict=backup → <dir>/backups/<ts>) → 2. cleanup (unless conflict=warn) → 3. mkdir
   4. sync agents (transform targets: transform+write; else copy) → 5. sync skills (copy)
   6. SyncResult (per-target; failures captured, loop continues)
 ```
@@ -76,47 +78,63 @@ Selection: `config.agents`/`config.skills` (empty = sync none). Conflict policy 
 
 ## 🛠️ Module Responsibilities
 
-| Module                                          | Responsibility                                                  |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| `cli/run-cli.ts`                                | CLI orchestration / routing                                     |
-| `cli/args/*`                                    | arg parsing (parser/flags/strategies/subcommands)               |
-| `cli/commands/{sync,init,validate,diff,doctor}` | command handlers                                                |
-| `core/config/*`                                 | config load / schema validation / discovery                     |
-| `core/sync/*`                                   | sync orchestrator + per-target executor, OOP targets, selection |
-| `core/transform/*`                              | frontmatter parse/strip/reassemble/pipeline                     |
-| `utils/*`                                       | fs, logging, errors                                             |
+| Module                                          | Responsibility                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `cli/run-cli.ts`                                | CLI orchestration / routing                                                    |
+| `cli/args/*`                                    | arg parsing (parser/flags/strategies/subcommands)                              |
+| `cli/commands/{sync,init,validate,diff,doctor}` | command handlers                                                               |
+| `config/*`                                      | config load / schema validation / marker-driven discovery                      |
+| `sync/*`                                        | sync orchestrator + per-target executor, conflict, selection, merger, manifest |
+| `targets/*`                                     | OOP target classes, registry, frontmatter Document transform, layout/discovery |
+| `utils/*`                                       | fs, logging, errors                                                            |
 
 ## 🔧 Key Algorithms
 
-- **Transform**: parse frontmatter (`yaml`) → strip per-target fields → reassemble. `preserveComments` uses `parseDocument`/`doc.toString()`.
+- **Transform**: single `yaml` Document path in `BaseTarget.transform` — parse → whitelist
+  filter (`doc.delete`) → optional `stripComments(doc)` via `visit` when `preserveComments`
+  is false → reassemble with delimiter invariant. Shared by `sync` and `diff`, so preview
+  always equals what is written.
 - **Merge**: package first, project overrides (agents & skills), with conflict warnings.
-- **Auto-discovery**: `opencode.json`→opencode; `claude.json`/`.clauderc`→claude; else `agents`.
+- **Auto-discovery**: driven by each target's `discoveryMarkers` (`opencode.json` → opencode;
+  `claude.json`/`.clauderc` → claude; else `agents`).
 
 ## 🔒 Security & Safety
 
-No symlinks; path sanitization (null-byte + traversal); destructive ops limited to target dirs under project root; no network; no secrets in config.
+No symlinks; path sanitization (null-byte + traversal); destructive ops limited to target
+dirs under project root; no network; no secrets in config.
 
 ## 📈 Extensibility
 
-New target → `TARGET_DEFINITIONS` (`types/targets.ts`) + `Target` union (`types/config.ts`). Custom transformers/validators → planned plugin API. See the "Adding a New Target Platform" recipe below.
+New target → add one subclass directory under `src/targets/` + extend `TARGET_NAMES` in
+`src/types/config.ts` + register in `INSTANCES` in `src/targets/index.ts`
+(`satisfies Record<Target, BaseTarget>` makes omissions a compile error). Custom
+transformers/validators → planned plugin API. See the recipe below.
 
 ## ➕ Adding a New Target Platform
 
-1. **Extend the `Target` union** — `src/types/config.ts` (hand-maintained).
-2. **Add a `TARGET_DEFINITIONS` entry** — `src/types/targets.ts` (`name/value/description/directory/stripFields/transformAgents/transformSkills`). Options/helpers auto-derive.
-3. **Re-exports** — barrels already re-export; no change.
-4. **Update the target-list test** — `src/core/sync/sync.test.ts`.
+1. **Extend `TARGET_NAMES`** — `src/types/config.ts` (the `Target` union derives from this const tuple).
+2. **Create `src/targets/<name>/`** — subclass `BaseTarget` declaring `name`, `directory`,
+   `description`, `includeFields` (whitelist), optional `agentsDir`/`skillsDir` and
+   `discoveryMarkers`, plus an explicit `index.ts` barrel and co-located `index.md`.
+3. **Register in `INSTANCES`** — `src/targets/index.ts`.
+4. **Update tests** that enumerate targets (`src/targets/targets.test.ts`,
+   `src/config/discovery/discovery.test.ts`).
 5. **Update docs** that enumerate targets (README, this file, AGENTS).
-6. **Verify** — `npm run build` (the `Record<Target, TargetDefinition>` fails to compile if incomplete) + `npm test`.
+6. **Verify** — `npm run build` + `npm run typecheck` + `npm test`.
 
 ## 🧪 Testing Strategy
 
-Vitest; `npm test` = `vitest run`; `test:coverage` (v8, global 80% thresholds + per-file floor 60%). CI runs typecheck + tests. Unit (transform/logging/config/sync/CLI) + e2e (init/sync in a temp cwd) + integration (temp-dir sync). Type-only modules and barrel `index.ts` files are excluded from coverage.
+Vitest; `npm test` = `vitest run`; `test:coverage` (v8, global 80% thresholds +
+per-file floor 60%). CI runs typecheck + tests. Unit (targets/config/sync/CLI) +
+e2e (init/sync in a temp cwd) + integration (temp-dir sync). Type-only modules and
+barrel `index.ts` files are excluded from coverage.
 
 ## 🚀 Deployment & Distribution
 
-- Build: `npm run build` → `dist/` (esm + cjs). Consume: `npm install agentic-toolbox@0.6.0`. Run: `npx agentic-toolbox`.
-- npm registry; GitHub `ritesh-jain/agentic-toolbox`; binary via `package.json:bin` → `dist/esm/index.js`.
+- Build: `npm run build` → `dist/` (esm + cjs). Consume: `npm install agentic-toolbox`.
+- Run: `npx agentic-toolbox`.
+- npm registry; GitHub `ritesh-jain/agentic-toolbox`; binary via `package.json:bin`
+  → `dist/esm/index.js`.
 
 ---
 

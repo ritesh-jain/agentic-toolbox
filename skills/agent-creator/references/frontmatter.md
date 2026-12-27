@@ -580,3 +580,69 @@ textVerbosity: low
 | `permission`      | No       | Tool permissions       |
 | `reasoningEffort` | No       | Provider parameter     |
 | `textVerbosity`   | No       | Provider parameter     |
+
+---
+
+## VoltAgent Frontmatter Pattern
+
+The following conventions are observed across the VoltAgent agent library (`VoltAgent/awesome-claude-code-subagents`) and should be followed when creating new agents:
+
+### Description Pattern
+
+Every agent description **must** start with the exact phrase:
+
+```
+Use this agent when...
+```
+
+Written in third person, 1-2 sentences, including:
+
+1. What this agent does (core capability)
+2. When to call this agent (trigger conditions)
+3. What NOT to use it for (exclusions)
+4. What it returns (for subagents, omit for primary agents)
+
+Optionally include `<example>` blocks showing typical usage:
+
+```yaml
+description: >
+  Use this agent when you need to make product strategy decisions,
+  prioritize features, or define roadmap plans based on user needs
+  and business goals.
+```
+
+### System Prompt Structure
+
+Follow this order in the system prompt body:
+
+1. **Role/Persona intro** — "You are a senior [role] with expertise in..."
+2. **"When invoked:"** — Numbered steps (1-4) for what happens on invocation
+3. **Checklist** — Emoji-prefixed items (e.g., `- ✅ Zero critical security issues verified`)
+4. **Detailed topic sections** — Headers with sub-bullets for each domain area
+5. **Communication Protocol** — JSON context query for required inputs:
+
+```json
+{
+  "requesting_agent": "agent-name",
+  "request_type": "get_[context]_context",
+  "payload": {
+    "query": "[specific information required before starting]"
+  }
+}
+```
+
+6. **Development Workflow** — 3 phases (Analysis, Implementation, Excellence/Review)
+7. **Progress tracking** — JSON status object with progress metrics
+8. **Delivery notification** — Template string summarizing completed work
+9. **Integration with other agents** — Section listing collaborators
+
+### Example Frontmatter
+
+```yaml
+---
+name: product-manager
+description: 'Use this agent when you need to make product strategy decisions, prioritize features, or define roadmap plans based on user needs and business goals.'
+tools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch
+model: haiku
+---
+```

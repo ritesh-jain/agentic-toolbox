@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { existsSync, mkdtempSync, realpathSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { basename, join } from 'path';
 
 import {
   DEFAULT_CONFIG_NAME,
@@ -15,7 +15,7 @@ import {
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-fs-paths-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'atx-fs-paths-test-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -24,7 +24,7 @@ function cleanupTempDirs(): void {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) {
-      fs.rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
     }
   }
 }
@@ -44,7 +44,7 @@ describe('DEFAULT_CONFIG_NAME', () => {
 
 describe('getParentProjectRoot', () => {
   it('returns process.cwd()', () => {
-    const dir = fs.realpathSync(makeTempDir());
+    const dir = realpathSync(makeTempDir());
     process.chdir(dir);
 
     expect(getParentProjectRoot()).toBe(process.cwd());
@@ -59,7 +59,7 @@ describe('getToolkitDir', () => {
     expect(typeof toolkitDir).toBe('string');
     expect(toolkitDir.length).toBeGreaterThan(0);
 
-    const base = path.basename(toolkitDir);
+    const base = basename(toolkitDir);
     expect(base === 'src' || base === 'dist').toBe(true);
   });
 
@@ -67,7 +67,7 @@ describe('getToolkitDir', () => {
     const toolkitDir = getToolkitDir();
     // __dirname is <root>/src/utils/fs (or dist/...), so up two levels lands
     // on src/dist, whose child is the utils directory.
-    expect(fs.existsSync(path.join(toolkitDir, 'utils'))).toBe(true);
+    expect(existsSync(join(toolkitDir, 'utils'))).toBe(true);
   });
 });
 
@@ -89,14 +89,14 @@ describe('getConfigPath', () => {
   it('defaults to <root>/agentic-toolbox.json when no path is given', () => {
     const result = getConfigPath();
 
-    expect(result).toBe(path.join(process.cwd(), DEFAULT_CONFIG_NAME));
-    expect(result).toBe(path.join(getParentProjectRoot(), 'agentic-toolbox.json'));
+    expect(result).toBe(join(process.cwd(), DEFAULT_CONFIG_NAME));
+    expect(result).toBe(join(getParentProjectRoot(), 'agentic-toolbox.json'));
   });
 
   it('uses process.cwd() as the base for the default path', () => {
     const dir = process.cwd();
 
-    expect(getConfigPath()).toBe(path.join(dir, 'agentic-toolbox.json'));
+    expect(getConfigPath()).toBe(join(dir, 'agentic-toolbox.json'));
   });
 });
 
@@ -114,13 +114,13 @@ describe('resolveTargetDir', () => {
   it('joins the target dir onto the project root', () => {
     const result = resolveTargetDir('.opencode');
 
-    expect(result).toBe(path.join(process.cwd(), '.opencode'));
-    expect(result).toBe(path.join(getParentProjectRoot(), '.opencode'));
+    expect(result).toBe(join(process.cwd(), '.opencode'));
+    expect(result).toBe(join(getParentProjectRoot(), '.opencode'));
   });
 
   it('resolves nested target directories relative to the root', () => {
-    const result = resolveTargetDir(path.join('config', 'agents'));
+    const result = resolveTargetDir(join('config', 'agents'));
 
-    expect(result).toBe(path.join(process.cwd(), 'config', 'agents'));
+    expect(result).toBe(join(process.cwd(), 'config', 'agents'));
   });
 });

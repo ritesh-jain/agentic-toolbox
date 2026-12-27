@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { syncCommand } from './sync';
 import { DEFAULT_CONFIG_NAME } from '@utils';
 import type { SyncArgs } from '@types';
@@ -11,16 +11,16 @@ let tempDir: string;
 
 beforeEach(() => {
   originalCwd = process.cwd();
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-sync-'));
+  tempDir = mkdtempSync(join(tmpdir(), 'atx-sync-'));
   process.chdir(tempDir);
 });
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 
 function writeConfig(contents: string): void {
-  fs.writeFileSync(path.join(tempDir, DEFAULT_CONFIG_NAME), contents, 'utf8');
+  writeFileSync(join(tempDir, DEFAULT_CONFIG_NAME), contents, 'utf8');
 }
 const defaultConfig = (): void => writeConfig(JSON.stringify({ targets: ['agents'] }, null, 2));
 
@@ -29,15 +29,15 @@ describe('syncCommand', () => {
     defaultConfig();
     const r = await syncCommand({} satisfies SyncArgs);
     expect(r.success).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, '.agents', 'agents'))).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, '.agents', 'skills'))).toBe(true);
+    expect(existsSync(join(tempDir, '.agents', 'agents'))).toBe(true);
+    expect(existsSync(join(tempDir, '.agents', 'skills'))).toBe(true);
   });
 
   it('dry run writes nothing', async () => {
     defaultConfig();
     const r = await syncCommand({ dryRun: true } satisfies SyncArgs);
     expect(r.success).toBe(true);
-    expect(fs.existsSync(path.join(tempDir, '.agents'))).toBe(false);
+    expect(existsSync(join(tempDir, '.agents'))).toBe(false);
   });
 
   it('honors quiet and verbose', async () => {
