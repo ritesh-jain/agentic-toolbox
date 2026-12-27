@@ -15,7 +15,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.9.0] - 2026-11-29
+## [0.10.0] - 2026-12-27
+
+### Added
+
+- **Six-domain flat layout** — `src/` reorganized into `types → utils → targets → { config, sync } → cli`; `@core` umbrella alias removed in favor of 1:1 aliases `@targets`, `@config`, `@sync`
+- **Target encapsulation** — `src/targets/` is now a first-class tier owning target identity, directory, field whitelist, frontmatter transform, destination layout (`agentsDir`/`skillsDir`), and discovery markers (`discoveryMarkers`)
+- **Single Document transform path** — `BaseTarget.transform` parses to a `yaml` Document, whitelist-filters via `doc.delete()`, optionally strips comments (`stripComments()`), and reassembles with the delimiter invariant; shared by `sync` and `diff` so preview always equals write
+- **Working `preserveComments`** — `false` (default) surgically strips comment/blank-line metadata without canonicalizing scalar styles; `true` keeps comments and formatting intact (was silently ignored via `void preserveComments`)
+- **Target registry from instances** — `INSTANCES satisfies Record<Target, BaseTarget>` makes omissions a compile error; derives `getTarget`, `getTargetConfig`, `getTargetNames`, `TARGET_CONFIGS`, `TARGET_OPTIONS`, `validateTarget(s)`, `isValidTarget`
+- **Target-driven auto-discovery** — `discoveryConfig` loops `getTargetNames()` and checks each target's `discoveryMarkers` (`opencode.json`, `claude.json`, `.clauderc`)
+- **Namespace import ban** — `local/no-namespace-imports` ESLint rule; all imports use explicit named bindings (`import { existsSync } from 'fs'`)
+- **Coverage thresholds locked** — global thresholds raised to lines 90 / functions 92 / branches 83 / statements 90 (current baseline)
+
+### Changed
+
+- **`diff` → OOP transform** — `diff` command calls `getTarget(name).transform(content, { preserveComments })`, same as `sync`; preview ≡ write by construction
+- **Pre-commit hook** — runs `lint` → `format` → `test:coverage` (dropped `check:cycles` and `format:check`)
+- **Migration Notes** — layering is now `types → utils → targets → { config, sync } → cli`; `@core` alias removed
+
+### Removed
+
+- **`src/core/` and `@core` alias** — `config` and `sync` promoted to peer domains under `src/`
+- **`src/core/transform/`** — functional transform pipeline (`pipeline`, `stripper`, `reassembler`, `transform-agent`), plain-map parser helpers (`parseFrontmatter`, `stringifyFrontmatter`), and `defaultTransformPipeline` deleted; Document utilities absorbed into `src/targets/base-target/frontmatter.ts`
+- **`src/types/transform.ts`** — dual field-policy types (`StripFields`, `TransformOptions`, `TransformPipeline`) deleted; `Target` now derived from `TARGET_NAMES` const tuple
+- **`src/targets/config/` shim** — non-barrel re-exports over `@types` deleted; `getTargetConfig` lives in `src/targets/index.ts`
+- **Scripts** — `prepublishOnly`, `test:watch`, `bench`, `check:cycles` removed
+- **DevDependency** — `tsc-alias` removed (unused; Vite resolves path aliases natively)
 
 ### Added
 
