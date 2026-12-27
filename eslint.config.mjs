@@ -186,8 +186,8 @@ export default defineConfig([
       },
     },
     settings: {
-      // Resolve tsconfig path aliases (@core/*, @utils/*, …) so import-x
-      // rules (zones, no-cycle) see through alias specifiers, not just
+      // Resolve tsconfig path aliases (@targets/*, @config/*, @sync/*, @transform/*, @utils/*, …)
+      // so import-x rules (zones, no-cycle) see through alias specifiers, not just
       // relative ones.
       'import-x/resolver': {
         typescript: { project: './tsconfig.json' },
@@ -211,7 +211,7 @@ export default defineConfig([
       'local/barrel-only-alias-imports': 'error',
       'local/no-namespace-imports': 'error',
       'local/no-star-exports': 'error',
-      // Layering (ADR-0001): types → utils → core → cli, with the repo-root
+      // Layering (ADR-0001): types → utils → targets → { config, sync } → cli
       // agents/skills inventories as tier-0 leaves (importable by cli only,
       // importing nothing from src). Per import-x semantics, `target` is the
       // importing files' zone and `from` the forbidden import origins;
@@ -233,19 +233,49 @@ export default defineConfig([
           zones: [
             {
               target: './src/types',
-              from: ['./src/utils', './src/core', './src/cli', './agents', './skills'],
+              from: [
+                './src/utils',
+                './src/targets',
+                './src/config',
+                './src/sync',
+                './src/transform',
+                './src/cli',
+                './agents',
+                './skills',
+              ],
               message: 'types is a leaf layer: it may only import from types (and packages).',
             },
             {
               target: './src/utils',
-              from: ['./src/core', './src/cli', './agents', './skills'],
-              message: 'utils may only import from types (layering: types → utils → core → cli).',
+              from: [
+                './src/targets',
+                './src/config',
+                './src/sync',
+                './src/transform',
+                './src/cli',
+                './agents',
+                './skills',
+              ],
+              message:
+                'utils may only import from types (layering: types → utils → targets → config/sync → cli).',
             },
             {
-              target: './src/core',
-              from: ['./src/cli', './agents', './skills'],
+              target: './src/targets',
+              from: ['./src/config', './src/sync', './src/cli', './agents', './skills'],
               message:
-                'core may only import from types and utils (layering: types → utils → core → cli).',
+                'targets may import from types and utils; transform is temporarily allowed until absorbed into base-target (commit T13).',
+            },
+            {
+              target: './src/config',
+              from: ['./src/sync', './src/cli', './agents', './skills'],
+              message:
+                'config may only import from types, utils and targets (config and sync are independent peers).',
+            },
+            {
+              target: './src/sync',
+              from: ['./src/config', './src/cli', './agents', './skills'],
+              message:
+                'sync may only import from types, utils and targets (config and sync are independent peers).',
             },
             {
               target: './agents',

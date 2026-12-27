@@ -19,8 +19,20 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('./src/types/$1', import.meta.url)),
       },
       {
-        find: /^@core\/(.*)$/,
-        replacement: fileURLToPath(new URL('./src/core/$1', import.meta.url)),
+        find: /^@targets\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/targets/$1', import.meta.url)),
+      },
+      {
+        find: /^@config\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/config/$1', import.meta.url)),
+      },
+      {
+        find: /^@sync\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/sync/$1', import.meta.url)),
+      },
+      {
+        find: /^@transform\/(.*)$/,
+        replacement: fileURLToPath(new URL('./src/transform/$1', import.meta.url)),
       },
       {
         find: /^@utils\/(.*)$/,
@@ -43,8 +55,20 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('./src/types/index.ts', import.meta.url)),
       },
       {
-        find: '@core',
-        replacement: fileURLToPath(new URL('./src/core/index.ts', import.meta.url)),
+        find: '@targets',
+        replacement: fileURLToPath(new URL('./src/targets/index.ts', import.meta.url)),
+      },
+      {
+        find: '@config',
+        replacement: fileURLToPath(new URL('./src/config/index.ts', import.meta.url)),
+      },
+      {
+        find: '@sync',
+        replacement: fileURLToPath(new URL('./src/sync/index.ts', import.meta.url)),
+      },
+      {
+        find: '@transform',
+        replacement: fileURLToPath(new URL('./src/transform/index.ts', import.meta.url)),
       },
       {
         find: '@utils',

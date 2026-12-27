@@ -1,6 +1,8 @@
 // Doctor command — read-only pre-flight report of target directories vs tool-managed files
 import { CliArgs, CommandResult, validateTargets, FILE_EXTENSION, Target } from '@types';
-import { loadConfig, getTargetConfig, loadManifest } from '@core';
+import { loadConfig } from '@config';
+import { getTargetConfig } from '@targets';
+import { loadManifest } from '@sync';
 import {
   logger,
   getPackageVersion,

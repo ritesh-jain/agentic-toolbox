@@ -1,5 +1,7 @@
 import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@types';
-import { loadConfig, getTargetConfig, transformAgentContent } from '@core';
+import { loadConfig } from '@config';
+import { getTargetConfig } from '@targets';
+import { transformAgentContent } from '@transform';
 import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
