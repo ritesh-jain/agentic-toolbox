@@ -68,16 +68,15 @@ This document is the master index of Agentic Toolbox documentation — what exis
 
 ## Module Reference
 
-| File                      | Location                                   | Purpose (Technical)                                                                                   | Developer's Perspective                            | Status    |
-| ------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------- |
-| **types.md**              | `src/types/types.md`                       | `src/types` — single source of truth (config, targets, sync, transform, cli, errors, constants).      | Start here to understand the data model.           | completed |
-| **utils.md**              | `src/utils/utils.md`                       | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors.                             | Infrastructure helpers.                            | completed |
-| **core-config.md**        | `src/core/config/core-config.md`           | `src/core/config` — loader, schema validation, auto-discovery.                                        | How config is loaded/validated.                    | completed |
-| **core-transform.md**     | `src/core/transform/core-transform.md`     | `src/core/transform` — parser/stripper/reassembler/pipeline/transform-agent.                          | The frontmatter transform pipeline.                | completed |
-| **core-sync.md**          | `src/core/sync/core-sync.md`               | `src/core/sync` — orchestrator, per-target executor, OOP targets, selection; conflict/backup/dry-run. | The sync engine internals.                         | completed |
-| **cli.md**                | `src/cli/cli.md`                           | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help.                           | CLI wiring.                                        | completed |
-| **sync-engine.md**        | `src/core/sync/sync-engine.md`             | Detailed sync engine spec: data flow, steps, manifest, merge precedence.                              | The reference spec, co-located with the engine.    | completed |
-| **transform-pipeline.md** | `src/core/transform/transform-pipeline.md` | Transform pipeline spec: standard vs preserveComments paths.                                          | The reference spec, co-located with the transform. | completed |
+| File               | Location                  | Purpose (Technical)                                                                                | Developer's Perspective                         | Status    |
+| ------------------ | ------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------- |
+| **types.md**       | `src/types/types.md`      | `src/types` — pure type contracts (config, Target union, sync, cli, errors, constants).            | Start here to understand the data model.        | completed |
+| **utils.md**       | `src/utils/utils.md`      | `src/utils` — fs (operations/atomic/paths/sanitization), logging, errors.                          | Infrastructure helpers.                         | completed |
+| **targets**        | `src/targets/index.md`    | `src/targets` — OOP `BaseTarget`, per-target subclasses, registry, frontmatter Document transform. | Target metadata, whitelists, layout, discovery. | completed |
+| **config.md**      | `src/config/config.md`    | `src/config` — loader, schema validation, marker-driven auto-discovery.                            | How config is loaded/validated.                 | completed |
+| **core-sync.md**   | `src/sync/core-sync.md`   | `src/sync` — orchestrator, per-target executor, selection; conflict/backup/dry-run.                | The sync engine internals.                      | completed |
+| **cli.md**         | `src/cli/cli.md`          | `src/cli` — run-cli, args, commands (sync/init/validate/diff/doctor), help.                        | CLI wiring.                                     | completed |
+| **sync-engine.md** | `src/sync/sync-engine.md` | Detailed sync engine spec: data flow, steps, manifest, merge precedence.                           | The reference spec, co-located with the engine. | completed |
 
 > Module docs are **co-located with the code** (e.g. `src/cli/cli.md`), not in a separate `docs/` folder.
 
@@ -88,8 +87,8 @@ This document is the master index of Agentic Toolbox documentation — what exis
 | Task                          | Start Here                                          |
 | ----------------------------- | --------------------------------------------------- |
 | New AI session                | `AGENTS.md` → `docs/index.md`                       |
-| Sync engine work              | `docs/ARCHITECTURE.md` → `src/core/sync/`           |
-| Transform logic               | `docs/ARCHITECTURE.md` → `src/core/transform/`      |
+| Sync engine work              | `docs/ARCHITECTURE.md` → `src/sync/`                |
+| Target / transform logic      | `docs/ARCHITECTURE.md` → `src/targets/base-target/` |
 | Why a decision was made       | `docs/adr/`                                         |
 | Dev setup / testing / release | `docs/dev/`                                         |
 | New agent/skill               | `agents/Agent.md.sample` / `skills/SKILL.md.sample` |

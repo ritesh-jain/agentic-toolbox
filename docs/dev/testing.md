@@ -24,16 +24,17 @@ Tests are colocated with source as `src/**/*.test.ts` (one per logic file), e.g.
 
 ```
 src/cli/args/parser/parser.test.ts
-src/core/config/schema/schema.test.ts
-src/core/sync/sync-target/sync-target.test.ts
-src/core/sync/sync-orchestrator/sync.test.ts
-src/core/transform/parser/parser.test.ts
+src/config/schema/schema.test.ts
+src/targets/base-target/base-target.test.ts
+src/targets/base-target/frontmatter.test.ts
+src/sync/sync-target/sync-target.test.ts
+src/sync/sync-orchestrator/sync.test.ts
 src/utils/logging/console.test.ts
 src/cli/commands/init/init.e2e.test.ts
 ```
 
-The barrel aliases (`@types`/`@utils`/`@core`/`@cli`) are configured in
-`vitest.config.ts`; tests import via barrels (cross-layer) or relative paths.
+The barrel aliases (`@types`/`@utils`/`@targets`/`@config`/`@sync`/`@cli`) are configured in
+`vitest.config.ts`; tests import via directory barrels or `./` relative paths.
 
 > **Note:** tests are **typechecked** (included in `tsconfig.json`) but excluded
 > from `.d.ts` emit (`unplugin-dts` `exclude`) and never bundled into `dist/`. They
@@ -42,7 +43,7 @@ The barrel aliases (`@types`/`@utils`/`@core`/`@cli`) are configured in
 ## Adding a test
 
 1. Create a file next to the code under test, named `<name>.test.ts`
-   (e.g. `src/core/sync/engine.test.ts`).
+   (e.g. `src/sync/sync-target/sync-target.test.ts`).
 2. Import from `vitest` and write your cases:
 
    ```ts
