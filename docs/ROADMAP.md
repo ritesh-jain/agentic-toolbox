@@ -39,8 +39,8 @@ GitHub Copilot is a single-directory change.
 - [x] **M2** Decide wire/keep/delete for the four scaffolding modules (`sync/merger`, `sync/manifest`,
       `utils/fs/atomic`, `utils/fs/operations`) — **KEEP all four** (all are wired and actively used)
 - [x] **T7** Lateral depth-ban + execute M2 scaffolding decision — **0 `../../` imports; no leftovers to delete (all kept)**
-- [ ] **T8** Final verification: full gate + census (0 laterals/deep relatives/violations) +
-      temp-project `sync`/`diff`/`doctor` smoke
+- [x] **T8** Final verification: full gate + census (0 laterals/deep relatives/violations) +
+      temp-project `sync`/`diff`/`doctor` smoke — all green
 
 **Should (DX):**
 
