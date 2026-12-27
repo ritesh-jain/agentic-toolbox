@@ -1,19 +1,16 @@
 // Auto-discovery logic
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync } from 'fs';
+import { join } from 'path';
 import { Config, Target } from '@types';
 
 export function discoverConfig(projectRoot: string): Config {
   // Check for OpenCode config
-  if (fs.existsSync(path.join(projectRoot, 'opencode.json'))) {
+  if (existsSync(join(projectRoot, 'opencode.json'))) {
     return { targets: ['opencode'] };
   }
 
   // Check for Claude config
-  if (
-    fs.existsSync(path.join(projectRoot, 'claude.json')) ||
-    fs.existsSync(path.join(projectRoot, '.clauderc'))
-  ) {
+  if (existsSync(join(projectRoot, 'claude.json')) || existsSync(join(projectRoot, '.clauderc'))) {
     return { targets: ['claude'] };
   }
 

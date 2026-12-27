@@ -1,8 +1,8 @@
 import { DiffArgs, CommandResult, validateTargets, FILE_EXTENSION } from '@types';
 import { loadConfig, getTargetConfig, transformAgentContent } from '@core';
 import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
 
 export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
   if (args.verbose) {
@@ -19,30 +19,28 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
 
     for (const targetName of targets) {
       const targetConfig = getTargetConfig(targetName);
-      const targetDir = path.join(getParentProjectRoot(), targetConfig.directory);
+      const targetDir = join(getParentProjectRoot(), targetConfig.directory);
       const toolkitDir = getToolkitDir();
 
       logger.info(`\n--- Diff for ${targetConfig.directory} ---`);
 
       // Check agents
-      const toolkitAgentsDir = path.join(toolkitDir, 'agents');
-      const projectAgentsDir = path.join(getParentProjectRoot(), config.paths?.agents || 'agents');
+      const toolkitAgentsDir = join(toolkitDir, 'agents');
+      const projectAgentsDir = join(getParentProjectRoot(), config.paths?.agents || 'agents');
 
-      if (fs.existsSync(toolkitAgentsDir)) {
-        const agentFiles = fs
-          .readdirSync(toolkitAgentsDir)
-          .filter((f) => f.endsWith(FILE_EXTENSION));
+      if (existsSync(toolkitAgentsDir)) {
+        const agentFiles = readdirSync(toolkitAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
-          const toolkitPath = path.join(toolkitAgentsDir, file);
-          const targetPath = path.join(targetDir, 'agents', file);
+          const toolkitPath = join(toolkitAgentsDir, file);
+          const targetPath = join(targetDir, 'agents', file);
 
-          const toolkitContent = fs.readFileSync(toolkitPath, 'utf8');
+          const toolkitContent = readFileSync(toolkitPath, 'utf8');
           const transformedContent = targetConfig.transformAgents
             ? transformAgentContent(toolkitContent, targetName)
             : toolkitContent;
 
-          if (fs.existsSync(targetPath)) {
-            const currentContent = fs.readFileSync(targetPath, 'utf8');
+          if (existsSync(targetPath)) {
+            const currentContent = readFileSync(targetPath, 'utf8');
             if (currentContent !== transformedContent) {
               hasChanges = true;
               logger.warn(`  M agents/${file} (modified)`);
@@ -60,21 +58,19 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
       }
 
       // Check project agents (override)
-      if (fs.existsSync(projectAgentsDir)) {
-        const agentFiles = fs
-          .readdirSync(projectAgentsDir)
-          .filter((f) => f.endsWith(FILE_EXTENSION));
+      if (existsSync(projectAgentsDir)) {
+        const agentFiles = readdirSync(projectAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
         for (const file of agentFiles) {
-          const projectPath = path.join(projectAgentsDir, file);
-          const targetPath = path.join(targetDir, 'agents', file);
+          const projectPath = join(projectAgentsDir, file);
+          const targetPath = join(targetDir, 'agents', file);
 
-          const projectContent = fs.readFileSync(projectPath, 'utf8');
+          const projectContent = readFileSync(projectPath, 'utf8');
           const transformedContent = targetConfig.transformAgents
             ? transformAgentContent(projectContent, targetName)
             : projectContent;
 
-          if (fs.existsSync(targetPath)) {
-            const currentContent = fs.readFileSync(targetPath, 'utf8');
+          if (existsSync(targetPath)) {
+            const currentContent = readFileSync(targetPath, 'utf8');
             if (currentContent !== transformedContent) {
               hasChanges = true;
               logger.warn(`  M agents/${file} (project override)`);
@@ -90,16 +86,16 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
       }
 
       // Check skills
-      const toolkitSkillsDir = path.join(toolkitDir, 'skills');
-      const projectSkillsDir = path.join(getParentProjectRoot(), config.paths?.skills || 'skills');
+      const toolkitSkillsDir = join(toolkitDir, 'skills');
+      const projectSkillsDir = join(getParentProjectRoot(), config.paths?.skills || 'skills');
 
-      if (fs.existsSync(toolkitSkillsDir)) {
-        const skillDirs = fs
-          .readdirSync(toolkitSkillsDir)
-          .filter((f) => fs.statSync(path.join(toolkitSkillsDir, f)).isDirectory());
+      if (existsSync(toolkitSkillsDir)) {
+        const skillDirs = readdirSync(toolkitSkillsDir).filter((f) =>
+          statSync(join(toolkitSkillsDir, f)).isDirectory(),
+        );
         for (const skillDir of skillDirs) {
-          const targetSkillDir = path.join(targetDir, 'skills', skillDir);
-          if (!fs.existsSync(targetSkillDir)) {
+          const targetSkillDir = join(targetDir, 'skills', skillDir);
+          if (!existsSync(targetSkillDir)) {
             hasChanges = true;
             logger.success(`  + skills/${skillDir}/ (new)`);
           } else {
@@ -108,14 +104,14 @@ export async function diffCommand(args: DiffArgs): Promise<CommandResult> {
         }
       }
 
-      if (fs.existsSync(projectSkillsDir)) {
-        const skillDirs = fs
-          .readdirSync(projectSkillsDir)
-          .filter((f) => fs.statSync(path.join(projectSkillsDir, f)).isDirectory());
+      if (existsSync(projectSkillsDir)) {
+        const skillDirs = readdirSync(projectSkillsDir).filter((f) =>
+          statSync(join(projectSkillsDir, f)).isDirectory(),
+        );
         for (const skillDir of skillDirs) {
-          const targetSkillDir = path.join(targetDir, 'skills', skillDir);
+          const targetSkillDir = join(targetDir, 'skills', skillDir);
           // For skills, we can't easily diff directories, just report
-          if (!fs.existsSync(targetSkillDir)) {
+          if (!existsSync(targetSkillDir)) {
             hasChanges = true;
             logger.success(`  + skills/${skillDir}/ (project override, new)`);
           } else {

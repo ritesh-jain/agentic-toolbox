@@ -1,8 +1,8 @@
 import { ValidateArgs, CommandResult, FILE_EXTENSION } from '@types';
 import { loadConfig } from '@core';
 import { logger, getPackageVersion, getParentProjectRoot, getToolkitDir } from '@utils';
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
 
 export async function validateCommand(args: ValidateArgs): Promise<CommandResult> {
   if (args.verbose) {
@@ -18,9 +18,9 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
 
     // Validate toolkit agents
     const toolkitDir = getToolkitDir();
-    const toolkitAgentsDir = path.join(toolkitDir, 'agents');
-    if (fs.existsSync(toolkitAgentsDir)) {
-      const agentFiles = fs.readdirSync(toolkitAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
+    const toolkitAgentsDir = join(toolkitDir, 'agents');
+    if (existsSync(toolkitAgentsDir)) {
+      const agentFiles = readdirSync(toolkitAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
       logger.info(`Toolkit agents: ${agentFiles.length} file(s)`);
       for (const file of agentFiles) {
         logger.debug(`  ${file}`);
@@ -28,11 +28,11 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     }
 
     // Validate toolkit skills
-    const toolkitSkillsDir = path.join(toolkitDir, 'skills');
-    if (fs.existsSync(toolkitSkillsDir)) {
-      const skillDirs = fs.readdirSync(toolkitSkillsDir).filter((f) => {
-        const fullPath = path.join(toolkitSkillsDir, f);
-        return fs.statSync(fullPath).isDirectory();
+    const toolkitSkillsDir = join(toolkitDir, 'skills');
+    if (existsSync(toolkitSkillsDir)) {
+      const skillDirs = readdirSync(toolkitSkillsDir).filter((f) => {
+        const fullPath = join(toolkitSkillsDir, f);
+        return statSync(fullPath).isDirectory();
       });
       logger.info(`Toolkit skills: ${skillDirs.length} directory(ies)`);
       for (const dir of skillDirs) {
@@ -41,18 +41,18 @@ export async function validateCommand(args: ValidateArgs): Promise<CommandResult
     }
 
     // Validate project agents
-    const projectAgentsDir = path.join(getParentProjectRoot(), config.paths?.agents || 'agents');
-    if (fs.existsSync(projectAgentsDir)) {
-      const agentFiles = fs.readdirSync(projectAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
+    const projectAgentsDir = join(getParentProjectRoot(), config.paths?.agents || 'agents');
+    if (existsSync(projectAgentsDir)) {
+      const agentFiles = readdirSync(projectAgentsDir).filter((f) => f.endsWith(FILE_EXTENSION));
       logger.info(`Project agents: ${agentFiles.length} file(s)`);
     }
 
     // Validate project skills
-    const projectSkillsDir = path.join(getParentProjectRoot(), config.paths?.skills || 'skills');
-    if (fs.existsSync(projectSkillsDir)) {
-      const skillDirs = fs.readdirSync(projectSkillsDir).filter((f) => {
-        const fullPath = path.join(projectSkillsDir, f);
-        return fs.statSync(fullPath).isDirectory();
+    const projectSkillsDir = join(getParentProjectRoot(), config.paths?.skills || 'skills');
+    if (existsSync(projectSkillsDir)) {
+      const skillDirs = readdirSync(projectSkillsDir).filter((f) => {
+        const fullPath = join(projectSkillsDir, f);
+        return statSync(fullPath).isDirectory();
       });
       logger.info(`Project skills: ${skillDirs.length} directory(ies)`);
     }

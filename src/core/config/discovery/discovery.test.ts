@@ -1,42 +1,42 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import { discoverConfig, getDiscoveredTargets } from './discovery';
 
 let projectRoot: string;
 
 beforeEach(() => {
-  projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-discovery-'));
+  projectRoot = mkdtempSync(join(tmpdir(), 'atx-discovery-'));
 });
 
 afterEach(() => {
-  fs.rmSync(projectRoot, { recursive: true, force: true });
+  rmSync(projectRoot, { recursive: true, force: true });
 });
 
 describe('discoverConfig (discovery.ts)', () => {
   it('detects opencode.json', () => {
-    fs.writeFileSync(path.join(projectRoot, 'opencode.json'), '{}');
+    writeFileSync(join(projectRoot, 'opencode.json'), '{}');
 
     expect(discoverConfig(projectRoot)).toEqual({ targets: ['opencode'] });
   });
 
   it('detects claude.json', () => {
-    fs.writeFileSync(path.join(projectRoot, 'claude.json'), '{}');
+    writeFileSync(join(projectRoot, 'claude.json'), '{}');
 
     expect(discoverConfig(projectRoot)).toEqual({ targets: ['claude'] });
   });
 
   it('detects .clauderc', () => {
-    fs.writeFileSync(path.join(projectRoot, '.clauderc'), '{}');
+    writeFileSync(join(projectRoot, '.clauderc'), '{}');
 
     expect(discoverConfig(projectRoot)).toEqual({ targets: ['claude'] });
   });
 
   it('prefers opencode.json when both opencode and claude configs exist', () => {
-    fs.writeFileSync(path.join(projectRoot, 'opencode.json'), '{}');
-    fs.writeFileSync(path.join(projectRoot, 'claude.json'), '{}');
+    writeFileSync(join(projectRoot, 'opencode.json'), '{}');
+    writeFileSync(join(projectRoot, 'claude.json'), '{}');
 
     expect(discoverConfig(projectRoot)).toEqual({ targets: ['opencode'] });
   });
@@ -48,7 +48,7 @@ describe('discoverConfig (discovery.ts)', () => {
 
 describe('getDiscoveredTargets (discovery.ts)', () => {
   it('returns the discovered targets for an opencode project', () => {
-    fs.writeFileSync(path.join(projectRoot, 'opencode.json'), '{}');
+    writeFileSync(join(projectRoot, 'opencode.json'), '{}');
 
     expect(getDiscoveredTargets(projectRoot)).toEqual(['opencode']);
   });

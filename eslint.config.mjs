@@ -101,6 +101,34 @@ const barrelOnlyAliasImportsRule = {
   },
 };
 
+// Inline rule: ban namespace imports (`import * as x from '...'`) so every
+// import lists the exact named bindings it uses.
+const noNamespaceImportsRule = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'disallow namespace imports; use explicit named imports',
+    },
+    schema: [],
+    messages: {
+      namespaceImport:
+        'Namespace imports are banned; import only the named bindings you use from "{{source}}".',
+    },
+  },
+  create(context) {
+    return {
+      ImportNamespaceSpecifier(node) {
+        const declaration = node.parent;
+        context.report({
+          node,
+          messageId: 'namespaceImport',
+          data: { source: declaration?.source?.value ?? '' },
+        });
+      },
+    };
+  },
+};
+
 // Inline rule: ban `export * from ...` so every barrel is a finite named whitelist.
 const noStarExportsRule = {
   meta: {
@@ -152,6 +180,7 @@ export default defineConfig([
         rules: {
           'no-relative-parent-imports': noRelativeParentImportRule,
           'barrel-only-alias-imports': barrelOnlyAliasImportsRule,
+          'no-namespace-imports': noNamespaceImportsRule,
           'no-star-exports': noStarExportsRule,
         },
       },
@@ -180,6 +209,7 @@ export default defineConfig([
       // Inline rules: all '@' imports must resolve to a directory index.ts
       // barrel; export * from is banned so barrels are explicit whitelists.
       'local/barrel-only-alias-imports': 'error',
+      'local/no-namespace-imports': 'error',
       'local/no-star-exports': 'error',
       // Layering (ADR-0001): types → utils → core → cli, with the repo-root
       // agents/skills inventories as tier-0 leaves (importable by cli only,

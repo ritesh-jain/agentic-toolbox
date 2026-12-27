@@ -1,5 +1,5 @@
 // Config loader
-import * as fs from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { Config, LoadedConfig, Target, validateTargets } from '@types';
 import { sanitizeConfigPath, getParentProjectRoot, ConfigError, ConfigErrorCode } from '@utils';
 import { discoverConfig } from '@core/config/discovery';
@@ -11,9 +11,9 @@ export function loadConfig(customConfigPath?: string): LoadedConfig {
 
   let config: Config;
 
-  if (fs.existsSync(configPath)) {
+  if (existsSync(configPath)) {
     try {
-      const fileContent = fs.readFileSync(configPath, 'utf8');
+      const fileContent = readFileSync(configPath, 'utf8');
       const parsedConfig = JSON.parse(fileContent) as Config;
       config = parsedConfig;
     } catch (error) {

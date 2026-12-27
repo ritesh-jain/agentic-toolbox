@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import * as path from 'path';
+import { join, resolve } from 'path';
 
 import { sanitizePath, sanitizeConfigPath } from './sanitization';
 import { ValidationError } from '@utils/errors';
 
-const ROOT = path.resolve('/project');
+const ROOT = resolve('/project');
 
 describe('sanitizePath', () => {
   it('returns the resolved absolute path for a valid relative path', () => {
     const result = sanitizePath('agents/foo.md', ROOT);
-    expect(result).toBe(path.resolve(ROOT, 'agents/foo.md'));
+    expect(result).toBe(resolve(ROOT, 'agents/foo.md'));
   });
 
   it('accepts a path that resolves to the root itself', () => {
@@ -37,12 +37,12 @@ describe('sanitizePath', () => {
 describe('sanitizeConfigPath', () => {
   it('defaults to <root>/agentic-toolbox.json when no path is given', () => {
     const result = sanitizeConfigPath(undefined, ROOT);
-    expect(result).toBe(path.join(ROOT, 'agentic-toolbox.json'));
+    expect(result).toBe(join(ROOT, 'agentic-toolbox.json'));
   });
 
   it('returns the resolved path for a valid .json file', () => {
     const result = sanitizeConfigPath('config/custom.json', ROOT);
-    expect(result).toBe(path.resolve(ROOT, 'config/custom.json'));
+    expect(result).toBe(resolve(ROOT, 'config/custom.json'));
     expect(result.endsWith('.json')).toBe(true);
   });
 

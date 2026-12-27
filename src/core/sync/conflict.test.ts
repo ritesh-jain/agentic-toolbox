@@ -2,9 +2,9 @@
 // Covers every branch: warn+exists (skip + warn), warn+missing (write),
 // overwrite (always write) and backup (always write).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import { decideConflict } from './index';
 import { logger } from '@utils';
@@ -12,18 +12,18 @@ import { logger } from '@utils';
 let tempDir: string;
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-conflict-'));
+  tempDir = mkdtempSync(join(tmpdir(), 'atx-conflict-'));
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 
 describe('decideConflict (conflict.ts)', () => {
   it('warn + existing destination skips and logs a warning', () => {
-    const dest = path.join(tempDir, 'agent.md');
-    fs.writeFileSync(dest, 'existing', 'utf8');
+    const dest = join(tempDir, 'agent.md');
+    writeFileSync(dest, 'existing', 'utf8');
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 
     const decision = decideConflict('warn', dest, "agent 'agent.md'");
@@ -35,7 +35,7 @@ describe('decideConflict (conflict.ts)', () => {
   });
 
   it('warn + missing destination writes without warning', () => {
-    const dest = path.join(tempDir, 'missing.md');
+    const dest = join(tempDir, 'missing.md');
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 
     const decision = decideConflict('warn', dest, "agent 'missing.md'");
@@ -45,8 +45,8 @@ describe('decideConflict (conflict.ts)', () => {
   });
 
   it('overwrite always writes even when the destination exists', () => {
-    const dest = path.join(tempDir, 'agent.md');
-    fs.writeFileSync(dest, 'existing', 'utf8');
+    const dest = join(tempDir, 'agent.md');
+    writeFileSync(dest, 'existing', 'utf8');
     const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 
     const decision = decideConflict('overwrite', dest, "agent 'agent.md'");
@@ -56,8 +56,8 @@ describe('decideConflict (conflict.ts)', () => {
   });
 
   it('backup always writes even when the destination exists', () => {
-    const dest = path.join(tempDir, 'agent.md');
-    fs.writeFileSync(dest, 'existing', 'utf8');
+    const dest = join(tempDir, 'agent.md');
+    writeFileSync(dest, 'existing', 'utf8');
 
     const decision = decideConflict('backup', dest, "agent 'agent.md'");
 

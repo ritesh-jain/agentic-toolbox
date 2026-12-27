@@ -8,8 +8,8 @@ import {
   getToolkitDir,
   sanitizePath,
 } from '@utils';
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
 
 /**
  * Read-only diagnostic that compares what a target directory currently contains
@@ -37,7 +37,7 @@ export async function doctorCommand(args: CliArgs): Promise<CommandResult> {
 
     for (const targetName of targets) {
       const targetConfig = getTargetConfig(targetName);
-      const targetDir = path.join(projectRoot, targetConfig.directory);
+      const targetDir = join(projectRoot, targetConfig.directory);
 
       logger.info(`\n--- Doctor for ${targetConfig.directory} ---`);
 
@@ -46,29 +46,19 @@ export async function doctorCommand(args: CliArgs): Promise<CommandResult> {
       if (manifest) {
         const count = Object.keys(manifest.files).length;
         logger.info(
-          `last sync: ${count} file(s) recorded in ${path.join(manifestDir, `${targetName}.json`)}`,
+          `last sync: ${count} file(s) recorded in ${join(manifestDir, `${targetName}.json`)}`,
         );
       } else {
         logger.info('last sync: no manifest recorded yet');
       }
 
-      if (!fs.existsSync(targetDir)) {
+      if (!existsSync(targetDir)) {
         logger.info(`${targetConfig.directory}: not present (nothing to back up)`);
         continue;
       }
 
-      reportManagedDir(
-        'agents',
-        path.join(targetDir, 'agents'),
-        managedAgents,
-        targetConfig.directory,
-      );
-      reportManagedDir(
-        'skills',
-        path.join(targetDir, 'skills'),
-        managedSkills,
-        targetConfig.directory,
-      );
+      reportManagedDir('agents', join(targetDir, 'agents'), managedAgents, targetConfig.directory);
+      reportManagedDir('skills', join(targetDir, 'skills'), managedSkills, targetConfig.directory);
     }
 
     logger.success('\nDoctor complete - no changes made');
@@ -90,16 +80,16 @@ function reportManagedDir(
   managedNames: Set<string>,
   targetDirLabel: string,
 ): void {
-  if (!fs.existsSync(managedDir)) {
+  if (!existsSync(managedDir)) {
     logger.info(`${targetDirLabel}/${label}: not present`);
     return;
   }
 
-  const entries = fs.readdirSync(managedDir).filter((entry) => {
+  const entries = readdirSync(managedDir).filter((entry) => {
     if (label === 'agents') {
       return entry.endsWith(FILE_EXTENSION);
     }
-    return fs.statSync(path.join(managedDir, entry)).isDirectory();
+    return statSync(join(managedDir, entry)).isDirectory();
   });
 
   const managedPresent = entries.filter((entry) => managedNames.has(entry));
@@ -127,15 +117,12 @@ function collectManagedAgents(
   projectAgentsPath?: string,
 ): Set<string> {
   const names = new Set<string>();
-  const dirs = [
-    path.join(toolkitDir, 'agents'),
-    path.join(projectRoot, projectAgentsPath || 'agents'),
-  ];
+  const dirs = [join(toolkitDir, 'agents'), join(projectRoot, projectAgentsPath || 'agents')];
   for (const dir of dirs) {
-    if (!fs.existsSync(dir)) {
+    if (!existsSync(dir)) {
       continue;
     }
-    for (const file of fs.readdirSync(dir)) {
+    for (const file of readdirSync(dir)) {
       if (file.endsWith(FILE_EXTENSION)) {
         names.add(file);
       }
@@ -151,16 +138,13 @@ function collectManagedSkills(
   projectSkillsPath?: string,
 ): Set<string> {
   const names = new Set<string>();
-  const dirs = [
-    path.join(toolkitDir, 'skills'),
-    path.join(projectRoot, projectSkillsPath || 'skills'),
-  ];
+  const dirs = [join(toolkitDir, 'skills'), join(projectRoot, projectSkillsPath || 'skills')];
   for (const dir of dirs) {
-    if (!fs.existsSync(dir)) {
+    if (!existsSync(dir)) {
       continue;
     }
-    for (const entry of fs.readdirSync(dir)) {
-      if (fs.statSync(path.join(dir, entry)).isDirectory()) {
+    for (const entry of readdirSync(dir)) {
+      if (statSync(join(dir, entry)).isDirectory()) {
         names.add(entry);
       }
     }

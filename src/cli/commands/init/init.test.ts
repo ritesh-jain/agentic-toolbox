@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { initCommand } from './init';
 import { DEFAULT_CONFIG_NAME } from '@utils';
 import type { InitArgs } from '@types';
@@ -25,22 +25,22 @@ let originalCwd: string;
 let tempDir: string;
 beforeEach(() => {
   originalCwd = process.cwd();
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-init-'));
+  tempDir = mkdtempSync(join(tmpdir(), 'atx-init-'));
   process.chdir(tempDir);
 });
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 
-const configPath = (): string => path.join(tempDir, DEFAULT_CONFIG_NAME);
-const writeConfig = (c: string): void => fs.writeFileSync(configPath(), c, 'utf8');
+const configPath = (): string => join(tempDir, DEFAULT_CONFIG_NAME);
+const writeConfig = (c: string): void => writeFileSync(configPath(), c, 'utf8');
 
 describe('initCommand', () => {
   it('writes a config with provided targets (prompts skipped)', async () => {
     const r = await initCommand({ targets: ['opencode', 'claude'] } satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as {
+    const w = JSON.parse(readFileSync(configPath(), 'utf8')) as {
       targets: string[];
       agents: string[];
       skills: string[];
@@ -53,7 +53,7 @@ describe('initCommand', () => {
   it('defaults to [agents] for an empty targets array', async () => {
     const r = await initCommand({ targets: [] } satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as { targets: string[] };
+    const w = JSON.parse(readFileSync(configPath(), 'utf8')) as { targets: string[] };
     expect(w.targets).toEqual(['agents']);
   });
 
@@ -68,7 +68,7 @@ describe('initCommand', () => {
     writeConfig(JSON.stringify({ targets: ['agents'] }));
     const r = await initCommand({ targets: ['claude'], force: true } satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as { targets: string[] };
+    const w = JSON.parse(readFileSync(configPath(), 'utf8')) as { targets: string[] };
     expect(w.targets).toEqual(['claude']);
   });
 
@@ -88,7 +88,7 @@ describe('initCommand', () => {
     promptState.mode = 'targets';
     const r = await initCommand({} satisfies InitArgs);
     expect(r.success).toBe(true);
-    const w = JSON.parse(fs.readFileSync(configPath(), 'utf8')) as {
+    const w = JSON.parse(readFileSync(configPath(), 'utf8')) as {
       targets: string[];
       agents: string[];
       skills: string[];

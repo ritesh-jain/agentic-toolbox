@@ -4,9 +4,17 @@
 //   - custom config.paths (paths.agents) branch
 // Every write happens under a fresh fs.mkdtempSync() cwd; the repo is untouched.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import type { LoadedConfig } from '@types';
 import { syncToTarget } from '@core/sync';
 import { getToolkitDir } from '@utils';
@@ -29,19 +37,19 @@ describe('sync engine internals extra (temp cwd)', () => {
 
   beforeEach(() => {
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-engine-internal-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-engine-internal-'));
     process.chdir(tempDir);
   });
 
   afterEach(() => {
     // Restore cwd first so rmSync never runs against a deleted working directory.
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    rmSync(tempDir, { recursive: true, force: true });
   });
 
   it("transforms project agents for the 'opencode' target (strips Claude-only fields)", async () => {
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
+    const projectAgentsDir = join(process.cwd(), 'agents');
+    mkdirSync(projectAgentsDir, { recursive: true });
     const agentSource = [
       '---',
       'name: project-agent',
@@ -51,7 +59,7 @@ describe('sync engine internals extra (temp cwd)', () => {
       'Project agent body',
       '',
     ].join('\n');
-    fs.writeFileSync(path.join(projectAgentsDir, 'project-agent.md'), agentSource, 'utf8');
+    writeFileSync(join(projectAgentsDir, 'project-agent.md'), agentSource, 'utf8');
 
     const result = await syncToTarget('opencode', {
       config: makeTransformConfig(),
@@ -61,10 +69,10 @@ describe('sync engine internals extra (temp cwd)', () => {
 
     expect(result.success).toBe(true);
 
-    const syncedPath = path.join(process.cwd(), '.opencode', 'agents', 'project-agent.md');
-    expect(fs.existsSync(syncedPath)).toBe(true);
+    const syncedPath = join(process.cwd(), '.opencode', 'agents', 'project-agent.md');
+    expect(existsSync(syncedPath)).toBe(true);
 
-    const syncedContent = fs.readFileSync(syncedPath, 'utf8');
+    const syncedContent = readFileSync(syncedPath, 'utf8');
     // Claude-only `tools` field is stripped by the transform.
     expect(syncedContent).not.toContain('tools:');
     expect(syncedContent).toContain('name: project-agent');
@@ -74,13 +82,13 @@ describe('sync engine internals extra (temp cwd)', () => {
   it('succeeds and warns when a project agent overrides a toolkit agent', async () => {
     // Find a real toolkit agent name if the toolkit ships any; otherwise the
     // project copy path is still exercised (no conflict warning).
-    const toolkitAgentsDir = path.join(getToolkitDir(), 'agents');
-    const toolkitAgentFile = fs.existsSync(toolkitAgentsDir)
-      ? fs.readdirSync(toolkitAgentsDir).find((f) => f.endsWith('.md'))
+    const toolkitAgentsDir = join(getToolkitDir(), 'agents');
+    const toolkitAgentFile = existsSync(toolkitAgentsDir)
+      ? readdirSync(toolkitAgentsDir).find((f) => f.endsWith('.md'))
       : undefined;
 
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
+    const projectAgentsDir = join(process.cwd(), 'agents');
+    mkdirSync(projectAgentsDir, { recursive: true });
 
     const fileName = toolkitAgentFile ?? 'conflict-agent.md';
     const agentBody = [
@@ -91,7 +99,7 @@ describe('sync engine internals extra (temp cwd)', () => {
       'body',
       '',
     ].join('\n');
-    fs.writeFileSync(path.join(projectAgentsDir, fileName), agentBody, 'utf8');
+    writeFileSync(join(projectAgentsDir, fileName), agentBody, 'utf8');
 
     const result = await syncToTarget('opencode', {
       config: makeTransformConfig(),
@@ -100,14 +108,14 @@ describe('sync engine internals extra (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
+    expect(existsSync(join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
   });
 
   it('respects a custom paths.agents directory', async () => {
-    const customAgentsDir = path.join(process.cwd(), 'custom');
-    fs.mkdirSync(customAgentsDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(customAgentsDir, 'custom-agent.md'),
+    const customAgentsDir = join(process.cwd(), 'custom');
+    mkdirSync(customAgentsDir, { recursive: true });
+    writeFileSync(
+      join(customAgentsDir, 'custom-agent.md'),
       ['---', 'name: custom-agent', 'description: from custom dir', '---', 'body', ''].join('\n'),
       'utf8',
     );
@@ -119,8 +127,6 @@ describe('sync engine internals extra (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))).toBe(
-      true,
-    );
+    expect(existsSync(join(process.cwd(), '.opencode', 'agents', 'custom-agent.md'))).toBe(true);
   });
 });

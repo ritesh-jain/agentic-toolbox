@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import {
   getManifestPath,
@@ -18,22 +18,22 @@ import type { SyncManifest } from '@types';
 let targetDir: string;
 
 beforeEach(() => {
-  targetDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-manifest-'));
+  targetDir = mkdtempSync(join(tmpdir(), 'atx-manifest-'));
 });
 
 afterEach(() => {
-  fs.rmSync(targetDir, { recursive: true, force: true });
+  rmSync(targetDir, { recursive: true, force: true });
 });
 
 function writeFile(name: string, content: string): string {
-  const filePath = path.join(targetDir, name);
-  fs.writeFileSync(filePath, content);
+  const filePath = join(targetDir, name);
+  writeFileSync(filePath, content);
   return filePath;
 }
 
 describe('manifest (manifest.ts)', () => {
   it('getManifestPath joins the manifest filename', () => {
-    expect(getManifestPath(targetDir, 'agents')).toBe(path.join(targetDir, 'agents.json'));
+    expect(getManifestPath(targetDir, 'agents')).toBe(join(targetDir, 'agents.json'));
   });
 
   it('createManifest returns version 1 with empty files', () => {
@@ -63,7 +63,7 @@ describe('manifest (manifest.ts)', () => {
   });
 
   it('loadManifest returns null when manifest content is corrupt', () => {
-    fs.writeFileSync(getManifestPath(targetDir, 'agents'), '{ not json');
+    writeFileSync(getManifestPath(targetDir, 'agents'), '{ not json');
 
     expect(loadManifest(targetDir, 'agents')).toBeNull();
   });
@@ -139,7 +139,7 @@ describe('manifest (manifest.ts)', () => {
     const manifest = createManifest();
     manifest.files['gone.md'] = createFileEntry(filePath, targetDir, 'agents');
 
-    fs.rmSync(filePath);
+    rmSync(filePath);
     const updated = updateManifestForSync(manifest, targetDir, 'agents', ['gone.md']);
 
     expect(updated.files['gone.md']).toBeUndefined();

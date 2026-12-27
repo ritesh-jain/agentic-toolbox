@@ -5,24 +5,24 @@
 // the project root clean and prevents one target's sync from clobbering another's
 // record. The manifest is written after each successful sync and read by
 // `doctor` to report what the last sync managed.
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { join, relative } from 'path';
 import { createHash } from 'crypto';
 import type { SyncManifest, FileManifestEntry, Target } from '@types';
 
 /** Compute the manifest file path for a target inside the manifest directory. */
 export function getManifestPath(manifestDir: string, target: Target): string {
-  return path.join(manifestDir, `${target}.json`);
+  return join(manifestDir, `${target}.json`);
 }
 
 /** Load a target's manifest, or `null` if it does not exist / is unreadable. */
 export function loadManifest(manifestDir: string, target: Target): SyncManifest | null {
   const manifestPath = getManifestPath(manifestDir, target);
-  if (!fs.existsSync(manifestPath)) {
+  if (!existsSync(manifestPath)) {
     return null;
   }
   try {
-    return JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as SyncManifest;
+    return JSON.parse(readFileSync(manifestPath, 'utf8')) as SyncManifest;
   } catch {
     return null;
   }
@@ -30,8 +30,8 @@ export function loadManifest(manifestDir: string, target: Target): SyncManifest 
 
 /** Persist a target's manifest (creating the manifest directory if needed). */
 export function saveManifest(manifestDir: string, target: Target, manifest: SyncManifest): void {
-  fs.mkdirSync(manifestDir, { recursive: true });
-  fs.writeFileSync(getManifestPath(manifestDir, target), JSON.stringify(manifest, null, 2));
+  mkdirSync(manifestDir, { recursive: true });
+  writeFileSync(getManifestPath(manifestDir, target), JSON.stringify(manifest, null, 2));
 }
 
 /** A fresh, empty manifest. */
@@ -41,7 +41,7 @@ export function createManifest(): SyncManifest {
 
 /** Short (16-char) content hash for change detection. */
 export function computeFileHash(filePath: string): string {
-  return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').substring(0, 16);
+  return createHash('sha256').update(readFileSync(filePath)).digest('hex').substring(0, 16);
 }
 
 /** Build a manifest entry describing a file on disk. */
@@ -50,7 +50,7 @@ export function createFileEntry(
   targetDir: string,
   target: Target,
 ): FileManifestEntry {
-  const stats = fs.statSync(filePath);
+  const stats = statSync(filePath);
   return {
     hash: computeFileHash(filePath),
     size: stats.size,
@@ -66,7 +66,7 @@ export function hasFileChanged(
   targetDir: string,
   target: Target,
 ): boolean {
-  const entry = manifest.files[path.relative(targetDir, filePath)];
+  const entry = manifest.files[relative(targetDir, filePath)];
   if (!entry) {
     return true;
   }
@@ -86,10 +86,10 @@ export function updateManifestForSync(
 ): SyncManifest {
   const files = { ...manifest.files };
   for (const file of syncedFiles) {
-    const filePath = path.join(targetDir, file);
+    const filePath = join(targetDir, file);
     // Only regular files are hashed into the manifest; directories (e.g. skill
     // dirs recorded as `skills/<name>/`) are skipped rather than read as files.
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    if (existsSync(filePath) && statSync(filePath).isFile()) {
       files[file] = createFileEntry(filePath, targetDir, target);
     } else {
       delete files[file];

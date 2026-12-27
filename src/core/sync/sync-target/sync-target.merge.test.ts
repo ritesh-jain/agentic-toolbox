@@ -13,9 +13,9 @@
 //   - error path: an unwritable target shape makes the impl return success:false
 // Every write happens under a fresh fs.mkdtempSync() cwd; the repo is untouched.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import type { LoadedConfig } from '@types';
 import { syncToTarget } from '@core/sync';
 import { getToolkitDir } from '@utils';
@@ -34,18 +34,18 @@ function makeConfig(overrides?: Partial<LoadedConfig>): LoadedConfig {
 
 /** Write a minimal, valid agent file into `dir` and return its path. */
 function writeAgent(dir: string, name: string, body = 'body'): string {
-  fs.mkdirSync(dir, { recursive: true });
-  const filePath = path.join(dir, `${name}.md`);
+  mkdirSync(dir, { recursive: true });
+  const filePath = join(dir, `${name}.md`);
   const content = ['---', `name: ${name}`, 'description: test agent', '---', body, ''].join('\n');
-  fs.writeFileSync(filePath, content, 'utf8');
+  writeFileSync(filePath, content, 'utf8');
   return filePath;
 }
 
 /** Write a minimal skill directory (with a SKILL.md) under `dir`. */
 function writeSkill(dir: string, name: string): string {
-  const skillDir = path.join(dir, name);
-  fs.mkdirSync(skillDir, { recursive: true });
-  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), `# ${name}\n`, 'utf8');
+  const skillDir = join(dir, name);
+  mkdirSync(skillDir, { recursive: true });
+  writeFileSync(join(skillDir, 'SKILL.md'), `# ${name}\n`, 'utf8');
   return skillDir;
 }
 
@@ -55,22 +55,22 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
 
   beforeEach(() => {
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-engine-internal-branch3-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-engine-internal-branch3-'));
     process.chdir(tempDir);
   });
 
   afterEach(() => {
     // Restore cwd first so rmSync never runs against a deleted working directory.
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    rmSync(tempDir, { recursive: true, force: true });
   });
 
   it('creates a timestamped backup when sync.backup is true and the target exists', async () => {
-    const targetDir = path.join(process.cwd(), '.opencode');
-    fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'agents', 'stale3.md'), 'old', 'utf8');
+    const targetDir = join(process.cwd(), '.opencode');
+    mkdirSync(join(targetDir, 'agents'), { recursive: true });
+    writeFileSync(join(targetDir, 'agents', 'stale3.md'), 'old', 'utf8');
 
-    writeAgent(path.join(process.cwd(), 'agents'), 'bk3-agent');
+    writeAgent(join(process.cwd(), 'agents'), 'bk3-agent');
 
     const config = makeConfig({
       agents: ['bk3-agent'],
@@ -80,21 +80,21 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     const result = await syncToTarget('opencode', { config, dryRun: false, verbose: false });
     expect(result.success).toBe(true);
 
-    const backupsDir = path.join(targetDir, 'backups');
-    const backupDir = fs.existsSync(backupsDir)
-      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+    const backupsDir = join(targetDir, 'backups');
+    const backupDir = existsSync(backupsDir)
+      ? readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
       : undefined;
     expect(backupDir).toBeDefined();
-    expect(fs.existsSync(path.join(backupsDir, backupDir as string))).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'bk3-agent.md'))).toBe(true);
+    expect(existsSync(join(backupsDir, backupDir as string))).toBe(true);
+    expect(existsSync(join(targetDir, 'agents', 'bk3-agent.md'))).toBe(true);
   });
 
   it('does not create a backup when sync.backup is false (stale target is cleaned)', async () => {
-    const targetDir = path.join(process.cwd(), '.opencode');
-    fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'agents', 'stale3.md'), 'old', 'utf8');
+    const targetDir = join(process.cwd(), '.opencode');
+    mkdirSync(join(targetDir, 'agents'), { recursive: true });
+    writeFileSync(join(targetDir, 'agents', 'stale3.md'), 'old', 'utf8');
 
-    writeAgent(path.join(process.cwd(), 'agents'), 'nobk3-agent');
+    writeAgent(join(process.cwd(), 'agents'), 'nobk3-agent');
 
     const config = makeConfig({
       agents: ['nobk3-agent'],
@@ -105,28 +105,28 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
 
     // No timestamped backup directory should exist inside the target.
-    const backupsDir = path.join(targetDir, 'backups');
-    const backupDir = fs.existsSync(backupsDir)
-      ? fs.readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
+    const backupsDir = join(targetDir, 'backups');
+    const backupDir = existsSync(backupsDir)
+      ? readdirSync(backupsDir).find((entry) => /^\d{8}-\d{6}$/.test(entry))
       : undefined;
     expect(backupDir).toBeUndefined();
 
     // overwrite mode runs cleanup, wiping the stale file and writing the selected one.
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'stale3.md'))).toBe(false);
-    expect(fs.existsSync(path.join(targetDir, 'agents', 'nobk3-agent.md'))).toBe(true);
+    expect(existsSync(join(targetDir, 'agents', 'stale3.md'))).toBe(false);
+    expect(existsSync(join(targetDir, 'agents', 'nobk3-agent.md'))).toBe(true);
   });
 
   it('succeeds on the project-agent override path (conflict warning branch)', async () => {
     // Reuse a real toolkit agent name when present to exercise the warn branch;
     // otherwise the project copy path is still exercised and must succeed.
-    const toolkitAgentsDir = path.join(getToolkitDir(), 'agents');
-    const toolkitAgentFile = fs.existsSync(toolkitAgentsDir)
-      ? fs.readdirSync(toolkitAgentsDir).find((f) => f.endsWith('.md'))
+    const toolkitAgentsDir = join(getToolkitDir(), 'agents');
+    const toolkitAgentFile = existsSync(toolkitAgentsDir)
+      ? readdirSync(toolkitAgentsDir).find((f) => f.endsWith('.md'))
       : undefined;
 
     const fileName = toolkitAgentFile ?? 'conflict3-agent.md';
     const agentName = fileName.replace(/\.md$/, '');
-    writeAgent(path.join(process.cwd(), 'agents'), agentName);
+    writeAgent(join(process.cwd(), 'agents'), agentName);
 
     const result = await syncToTarget('opencode', {
       config: makeConfig({ agents: [agentName] }),
@@ -136,11 +136,11 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toContain(`agents/${fileName}`);
-    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
+    expect(existsSync(join(process.cwd(), '.opencode', 'agents', fileName))).toBe(true);
   });
 
   it('honors a custom config.paths.agents directory', async () => {
-    writeAgent(path.join(process.cwd(), 'custom3'), 'custom3-agent');
+    writeAgent(join(process.cwd(), 'custom3'), 'custom3-agent');
 
     const result = await syncToTarget('opencode', {
       config: makeConfig({
@@ -152,13 +152,11 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'custom3-agent.md'))).toBe(
-      true,
-    );
+    expect(existsSync(join(process.cwd(), '.opencode', 'agents', 'custom3-agent.md'))).toBe(true);
   });
 
   it('syncs nothing for an empty selection (agents:[] skills:[])', async () => {
-    writeAgent(path.join(process.cwd(), 'agents'), 'ignored3-agent');
+    writeAgent(join(process.cwd(), 'agents'), 'ignored3-agent');
 
     const result = await syncToTarget('opencode', {
       config: makeConfig({ agents: [], skills: [] }),
@@ -168,13 +166,11 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual([]);
-    expect(
-      fs.existsSync(path.join(process.cwd(), '.opencode', 'agents', 'ignored3-agent.md')),
-    ).toBe(false);
+    expect(existsSync(join(process.cwd(), '.opencode', 'agents', 'ignored3-agent.md'))).toBe(false);
   });
 
   it("non-transform 'agents' target copies only the selected subset", async () => {
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
+    const projectAgentsDir = join(process.cwd(), 'agents');
     writeAgent(projectAgentsDir, 'keep3-agent');
     writeAgent(projectAgentsDir, 'drop3-agent');
 
@@ -191,15 +187,15 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual(['agents/keep3-agent.md']);
 
-    const outDir = path.join(process.cwd(), '.agents', 'agents');
-    expect(fs.existsSync(path.join(outDir, 'keep3-agent.md'))).toBe(true);
-    expect(fs.existsSync(path.join(outDir, 'drop3-agent.md'))).toBe(false);
+    const outDir = join(process.cwd(), '.agents', 'agents');
+    expect(existsSync(join(outDir, 'keep3-agent.md'))).toBe(true);
+    expect(existsSync(join(outDir, 'drop3-agent.md'))).toBe(false);
   });
 
   it('dryRun lists would-be-synced files but writes/deletes nothing', async () => {
-    writeAgent(path.join(process.cwd(), 'agents'), 'dry3-agent');
+    writeAgent(join(process.cwd(), 'agents'), 'dry3-agent');
 
-    const targetDir = path.join(process.cwd(), '.opencode');
+    const targetDir = join(process.cwd(), '.opencode');
 
     const result = await syncToTarget('opencode', {
       config: makeConfig({ agents: ['dry3-agent'] }),
@@ -211,11 +207,11 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.message).toMatch(/Dry run complete/);
     expect(result.filesSynced).toContain('agents/dry3-agent.md');
     // No target directory, no manifest, nothing written.
-    expect(fs.existsSync(targetDir)).toBe(false);
+    expect(existsSync(targetDir)).toBe(false);
   });
 
   it('copies only the selected skill dirs (skillWanted true/false branches)', async () => {
-    const projectSkillsDir = path.join(process.cwd(), 'skills');
+    const projectSkillsDir = join(process.cwd(), 'skills');
     writeSkill(projectSkillsDir, 'alpha3-skill');
     writeSkill(projectSkillsDir, 'beta3-skill');
 
@@ -231,19 +227,19 @@ describe('sync engine internals branch coverage round 3 (temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.filesSynced).toEqual(['skills/alpha3-skill/']);
 
-    const outSkillsDir = path.join(process.cwd(), '.opencode', 'skills');
-    expect(fs.existsSync(path.join(outSkillsDir, 'alpha3-skill', 'SKILL.md'))).toBe(true);
-    expect(fs.existsSync(path.join(outSkillsDir, 'beta3-skill'))).toBe(false);
+    const outSkillsDir = join(process.cwd(), '.opencode', 'skills');
+    expect(existsSync(join(outSkillsDir, 'alpha3-skill', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(outSkillsDir, 'beta3-skill'))).toBe(false);
   });
 
   it('returns success:false when the target cannot be created (error path)', async () => {
     // Make the target path a regular file. With conflict=warn the destructive
     // cleanup is skipped, so createTargetDirectories() hits an ENOTDIR/EXISTS
     // condition and the impl resolves to a failed SyncResult rather than throwing.
-    const targetDir = path.join(process.cwd(), '.opencode');
-    fs.writeFileSync(targetDir, 'not a directory', 'utf8');
+    const targetDir = join(process.cwd(), '.opencode');
+    writeFileSync(targetDir, 'not a directory', 'utf8');
 
-    writeAgent(path.join(process.cwd(), 'agents'), 'err3-agent');
+    writeAgent(join(process.cwd(), 'agents'), 'err3-agent');
 
     const result = await syncToTarget('opencode', {
       config: makeConfig({

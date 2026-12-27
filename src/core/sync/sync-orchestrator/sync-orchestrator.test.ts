@@ -5,9 +5,9 @@
 //   - manifest: getManifestPath + hasFileChanged on a modified file
 // Every write happens under a fresh fs.mkdtempSync() cwd; the repo is never touched.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import type { LoadedConfig } from '@types';
 import {
   syncToTarget,
@@ -35,14 +35,14 @@ describe('sync engine extra (temp cwd)', () => {
 
   beforeEach(() => {
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-extra-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-extra-'));
     process.chdir(tempDir);
   });
 
   afterEach(() => {
     // Restore cwd first so rmSync never runs against a deleted working directory.
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    rmSync(tempDir, { recursive: true, force: true });
   });
 
   it('syncToTarget syncs a single target and returns one SyncResult', async () => {
@@ -55,16 +55,16 @@ describe('sync engine extra (temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.target).toBe('agents');
 
-    const targetDir = path.join(process.cwd(), '.agents');
-    expect(fs.existsSync(path.join(targetDir, 'agents'))).toBe(true);
-    expect(fs.existsSync(path.join(targetDir, 'skills'))).toBe(true);
+    const targetDir = join(process.cwd(), '.agents');
+    expect(existsSync(join(targetDir, 'agents'))).toBe(true);
+    expect(existsSync(join(targetDir, 'skills'))).toBe(true);
   });
 
   it('creates a timestamped backup directory when backup is enabled', async () => {
     // The target must already exist for the backup branch to run.
-    const targetDir = path.join(process.cwd(), '.agents');
-    fs.mkdirSync(path.join(targetDir, 'agents'), { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'agents', 'pre-existing.txt'), 'old', 'utf8');
+    const targetDir = join(process.cwd(), '.agents');
+    mkdirSync(join(targetDir, 'agents'), { recursive: true });
+    writeFileSync(join(targetDir, 'agents', 'pre-existing.txt'), 'old', 'utf8');
 
     const result = await syncToTarget('agents', {
       config: makeConfig({ sync: { backup: true } }),
@@ -74,23 +74,23 @@ describe('sync engine extra (temp cwd)', () => {
 
     expect(result.success).toBe(true);
 
-    const backupsDir = path.join(targetDir, 'backups');
-    const backupDir = fs.existsSync(backupsDir)
-      ? fs.readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
+    const backupsDir = join(targetDir, 'backups');
+    const backupDir = existsSync(backupsDir)
+      ? readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
       : undefined;
     expect(backupDir).toBeDefined();
     // The backup preserves the pre-existing file (under agents/).
-    expect(
-      fs.existsSync(path.join(backupsDir, backupDir as string, 'agents', 'pre-existing.txt')),
-    ).toBe(true);
+    expect(existsSync(join(backupsDir, backupDir as string, 'agents', 'pre-existing.txt'))).toBe(
+      true,
+    );
   });
 
   it('succeeds when a project agent would override a toolkit agent', async () => {
     // Toolkit agents dir is absent under vitest, so this exercises the project
     // copy path; we only assert the sync still succeeds.
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
-    fs.writeFileSync(path.join(projectAgentsDir, 'override-agent.md'), '# Override\n', 'utf8');
+    const projectAgentsDir = join(process.cwd(), 'agents');
+    mkdirSync(projectAgentsDir, { recursive: true });
+    writeFileSync(join(projectAgentsDir, 'override-agent.md'), '# Override\n', 'utf8');
 
     const result = await syncToTarget('agents', {
       config: makeConfig(),
@@ -99,14 +99,14 @@ describe('sync engine extra (temp cwd)', () => {
     });
 
     expect(result.success).toBe(true);
-    const synced = path.join(process.cwd(), '.agents', 'agents', 'override-agent.md');
-    expect(fs.existsSync(synced)).toBe(true);
+    const synced = join(process.cwd(), '.agents', 'agents', 'override-agent.md');
+    expect(existsSync(synced)).toBe(true);
   });
 
   it('reports success on a dry run and writes nothing to disk', async () => {
-    const projectAgentsDir = path.join(process.cwd(), 'agents');
-    fs.mkdirSync(projectAgentsDir, { recursive: true });
-    fs.writeFileSync(path.join(projectAgentsDir, 'dry-agent.md'), '# Dry\n', 'utf8');
+    const projectAgentsDir = join(process.cwd(), 'agents');
+    mkdirSync(projectAgentsDir, { recursive: true });
+    writeFileSync(join(projectAgentsDir, 'dry-agent.md'), '# Dry\n', 'utf8');
 
     const result = await syncToTarget('agents', {
       config: makeConfig(),
@@ -117,7 +117,7 @@ describe('sync engine extra (temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.filesSynced?.length ?? 0).toBeGreaterThan(0);
     // No target directory should be created by a dry run.
-    expect(fs.existsSync(path.join(process.cwd(), '.agents'))).toBe(false);
+    expect(existsSync(join(process.cwd(), '.agents'))).toBe(false);
   });
 });
 
@@ -127,36 +127,36 @@ describe('manifest extra helpers', () => {
 
   beforeEach(() => {
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-manifest-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-manifest-'));
     process.chdir(tempDir);
   });
 
   afterEach(() => {
     process.chdir(originalCwd);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    rmSync(tempDir, { recursive: true, force: true });
   });
 
   it('builds the manifest path from the manifest directory and target', () => {
-    const manifestDir = path.join(process.cwd(), '.agentic-toolbox');
+    const manifestDir = join(process.cwd(), '.agentic-toolbox');
     const manifestPath = getManifestPath(manifestDir, 'agents');
 
-    expect(manifestPath).toBe(path.join(manifestDir, 'agents.json'));
+    expect(manifestPath).toBe(join(manifestDir, 'agents.json'));
   });
 
   it('reports a file as changed when its content differs from the recorded hash', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-hash-'));
+    const dir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-hash-'));
     try {
-      const filePath = path.join(dir, 'agent.md');
-      fs.writeFileSync(filePath, 'original', 'utf8');
+      const filePath = join(dir, 'agent.md');
+      writeFileSync(filePath, 'original', 'utf8');
 
       const manifest = updateManifestForSync(createManifest(), dir, 'agents', ['agent.md']);
       expect(hasFileChanged(manifest, filePath, dir, 'agents')).toBe(false);
 
       // Mutate content so the recomputed hash no longer matches.
-      fs.writeFileSync(filePath, 'changed', 'utf8');
+      writeFileSync(filePath, 'changed', 'utf8');
       expect(hasFileChanged(manifest, filePath, dir, 'agents')).toBe(true);
     } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

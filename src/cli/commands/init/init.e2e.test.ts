@@ -10,9 +10,9 @@
 // prompt was shown or skipped. Each test runs in a fresh temp cwd that contains
 // no pre-existing config (unless the test is explicitly exercising `--force`).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 // Hoisted spies so the `vi.mock` factory (which is hoisted above imports) can
 // reference them. `checkbox` covers the targets/agents/skills multi-selects and
@@ -67,19 +67,19 @@ beforeEach(() => {
   installDefaultPrompts();
 
   originalCwd = process.cwd();
-  tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'atx-init-e2e-')));
+  tempDir = realpathSync(mkdtempSync(join(tmpdir(), 'atx-init-e2e-')));
   process.chdir(tempDir);
 });
 
 afterEach(() => {
   process.chdir(originalCwd);
-  fs.rmSync(tempDir, { recursive: true, force: true });
+  rmSync(tempDir, { recursive: true, force: true });
 });
 
-const configPath = (): string => path.join(tempDir, DEFAULT_CONFIG_NAME);
+const configPath = (): string => join(tempDir, DEFAULT_CONFIG_NAME);
 
 const readConfig = (): WrittenConfig =>
-  JSON.parse(fs.readFileSync(configPath(), 'utf8')) as WrittenConfig;
+  JSON.parse(readFileSync(configPath(), 'utf8')) as WrittenConfig;
 
 /** Messages passed to each checkbox call, in order. */
 const checkboxMessages = (): string[] => checkboxMock.mock.calls.map((call) => call[0].message);
@@ -173,7 +173,7 @@ describe('initCommand (E2E)', () => {
 
   it('5. --force overwrites an existing config (no existence error, no prompts)', async () => {
     // Pre-existing config with sentinel content.
-    fs.writeFileSync(configPath(), JSON.stringify({ targets: ['claude'] }), 'utf8');
+    writeFileSync(configPath(), JSON.stringify({ targets: ['claude'] }), 'utf8');
 
     const result = await initCommand({
       force: true,
@@ -194,7 +194,7 @@ describe('initCommand (E2E)', () => {
 
   it('5b. existing config WITHOUT --force → error, no prompts, file untouched', async () => {
     const sentinel = JSON.stringify({ targets: ['claude'] });
-    fs.writeFileSync(configPath(), sentinel, 'utf8');
+    writeFileSync(configPath(), sentinel, 'utf8');
 
     const result = await initCommand({ targets: ['opencode'] } satisfies CliArgs);
 
@@ -203,7 +203,7 @@ describe('initCommand (E2E)', () => {
     expect(checkboxMock).not.toHaveBeenCalled();
     expect(selectMock).not.toHaveBeenCalled();
     // File unchanged.
-    expect(fs.readFileSync(configPath(), 'utf8')).toBe(sentinel);
+    expect(readFileSync(configPath(), 'utf8')).toBe(sentinel);
   });
 
   it('6. prompt cancel (checkbox throws ExitPromptError) → success:false, exit 0, no config', async () => {
@@ -221,19 +221,19 @@ describe('initCommand (E2E)', () => {
     expect(checkboxMock).toHaveBeenCalledTimes(1);
     expect(selectMock).not.toHaveBeenCalled();
     // No config written.
-    expect(fs.existsSync(configPath())).toBe(false);
+    expect(existsSync(configPath())).toBe(false);
   });
 
   it('7. writes valid JSON to <cwd>/agentic-toolbox.json', async () => {
     const result = await initCommand({ targets: ['opencode'] } satisfies CliArgs);
     expect(result.success).toBe(true);
 
-    const target = path.join(process.cwd(), DEFAULT_CONFIG_NAME);
+    const target = join(process.cwd(), DEFAULT_CONFIG_NAME);
     expect(target).toBe(configPath());
-    expect(fs.existsSync(target)).toBe(true);
+    expect(existsSync(target)).toBe(true);
 
     // Valid JSON (parse does not throw) and has the expected top-level keys.
-    const raw = fs.readFileSync(target, 'utf8');
+    const raw = readFileSync(target, 'utf8');
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     expect(parsed).toHaveProperty('targets');
     expect(parsed).toHaveProperty('agents');

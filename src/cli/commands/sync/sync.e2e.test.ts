@@ -11,9 +11,17 @@
 //   logs a warning). The warn test below therefore asserts that the stale content
 //   survives unchanged rather than being replaced from the project source.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { Writable } from 'stream';
 import { syncCommand } from './sync';
 import { logger } from '@utils';
@@ -47,27 +55,27 @@ function createCapture(): Capture {
 
 /** Write `agentic-toolbox.json` into the current working directory. */
 function writeConfig(config: Config): void {
-  fs.writeFileSync(path.join(process.cwd(), CONFIG_NAME), JSON.stringify(config, null, 2), 'utf8');
+  writeFileSync(join(process.cwd(), CONFIG_NAME), JSON.stringify(config, null, 2), 'utf8');
 }
 
 /** Write a raw (possibly invalid) config file into the current working directory. */
 function writeRawConfig(raw: string): void {
-  fs.writeFileSync(path.join(process.cwd(), CONFIG_NAME), raw, 'utf8');
+  writeFileSync(join(process.cwd(), CONFIG_NAME), raw, 'utf8');
 }
 
 /** Create a project agent file at <cwd>/agents/<name>.md and return its path. */
 function writeProjectAgent(name: string, content: string): string {
-  const dir = path.join(process.cwd(), 'agents');
-  fs.mkdirSync(dir, { recursive: true });
-  const filePath = path.join(dir, `${name}.md`);
-  fs.writeFileSync(filePath, content, 'utf8');
+  const dir = join(process.cwd(), 'agents');
+  mkdirSync(dir, { recursive: true });
+  const filePath = join(dir, `${name}.md`);
+  writeFileSync(filePath, content, 'utf8');
   return filePath;
 }
 
 /** Absolute path to a target's top-level directory (e.g. <cwd>/.agents). */
 function targetDir(target: 'agents' | 'opencode' | 'claude'): string {
   const dir = target === 'agents' ? '.agents' : target === 'opencode' ? '.opencode' : '.claude';
-  return path.join(process.cwd(), dir);
+  return join(process.cwd(), dir);
 }
 
 describe('sync command (E2E, temp cwd)', () => {
@@ -81,7 +89,7 @@ describe('sync command (E2E, temp cwd)', () => {
     // Remember the real logger streams so we can restore them after capturing.
     originalOut = logger.getStream();
     originalErr = logger.getErrorStream();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-sync-e2e-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-sync-e2e-'));
     process.chdir(tempDir);
   });
 
@@ -92,7 +100,7 @@ describe('sync command (E2E, temp cwd)', () => {
     logger.setLevel('info');
     logger.setStream(originalOut);
     logger.setErrorStream(originalErr);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    rmSync(tempDir, { recursive: true, force: true });
   });
 
   it('1. basic: syncs a selected project agent to .agents/agents/a.md with content', async () => {
@@ -104,10 +112,10 @@ describe('sync command (E2E, temp cwd)', () => {
     expect(result.success).toBe(true);
     expect(result.exitCode).toBe(0);
 
-    const outFile = path.join(targetDir('agents'), 'agents', 'a.md');
-    expect(fs.existsSync(outFile)).toBe(true);
+    const outFile = join(targetDir('agents'), 'agents', 'a.md');
+    expect(existsSync(outFile)).toBe(true);
     // `agents` target is passthrough (no transform) -> byte-for-byte copy.
-    expect(fs.readFileSync(outFile, 'utf8')).toBe(AGENT_A);
+    expect(readFileSync(outFile, 'utf8')).toBe(AGENT_A);
   });
 
   it('2. selection filtering: empty agents selection syncs nothing', async () => {
@@ -127,7 +135,7 @@ describe('sync command (E2E, temp cwd)', () => {
     // No per-file "synced" debug lines -> filesSynced was empty.
     expect(capture.text()).not.toContain('agents/a.md');
     // No target file was produced.
-    expect(fs.existsSync(path.join(targetDir('agents'), 'agents', 'a.md'))).toBe(false);
+    expect(existsSync(join(targetDir('agents'), 'agents', 'a.md'))).toBe(false);
   });
 
   it('3. --targets override: routes sync to the requested target (.opencode)', async () => {
@@ -141,12 +149,12 @@ describe('sync command (E2E, temp cwd)', () => {
     expect(result.exitCode).toBe(0);
 
     // Written to .opencode, NOT .agents.
-    const outFile = path.join(targetDir('opencode'), 'agents', 'a.md');
-    expect(fs.existsSync(outFile)).toBe(true);
-    expect(fs.existsSync(targetDir('agents'))).toBe(false);
+    const outFile = join(targetDir('opencode'), 'agents', 'a.md');
+    expect(existsSync(outFile)).toBe(true);
+    expect(existsSync(targetDir('agents'))).toBe(false);
 
     // opencode is a transform target; name/description survive, body preserved.
-    const synced = fs.readFileSync(outFile, 'utf8');
+    const synced = readFileSync(outFile, 'utf8');
     expect(synced).toContain('name: a');
     expect(synced).toContain('Body of agent A');
   });
@@ -154,9 +162,9 @@ describe('sync command (E2E, temp cwd)', () => {
   describe('4. conflict modes (pre-existing target file)', () => {
     /** Pre-create <cwd>/.agents/agents/a.md with stale content. */
     function preCreateStaleTarget(): void {
-      const dir = path.join(targetDir('agents'), 'agents');
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'a.md'), 'STALE CONTENT', 'utf8');
+      const dir = join(targetDir('agents'), 'agents');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'a.md'), 'STALE CONTENT', 'utf8');
     }
 
     it("4a. conflict 'warn' (default): existing file preserved, warn logged, not overwritten", async () => {
@@ -173,10 +181,10 @@ describe('sync command (E2E, temp cwd)', () => {
       const result = await syncCommand({}); // no conflict flag -> default 'warn'
 
       expect(result.success).toBe(true);
-      const outFile = path.join(targetDir('agents'), 'agents', 'a.md');
-      expect(fs.existsSync(outFile)).toBe(true);
+      const outFile = join(targetDir('agents'), 'agents', 'a.md');
+      expect(existsSync(outFile)).toBe(true);
       // Existing content is preserved (not replaced by the project source).
-      expect(fs.readFileSync(outFile, 'utf8')).toBe('STALE CONTENT');
+      expect(readFileSync(outFile, 'utf8')).toBe('STALE CONTENT');
       // A conflict warning was emitted.
       expect(capture.text()).toMatch(/already exists/i);
     });
@@ -189,8 +197,8 @@ describe('sync command (E2E, temp cwd)', () => {
       const result = await syncCommand({ conflict: 'overwrite' });
 
       expect(result.success).toBe(true);
-      const outFile = path.join(targetDir('agents'), 'agents', 'a.md');
-      expect(fs.readFileSync(outFile, 'utf8')).toBe(AGENT_A);
+      const outFile = join(targetDir('agents'), 'agents', 'a.md');
+      expect(readFileSync(outFile, 'utf8')).toBe(AGENT_A);
     });
 
     it("4c. conflict 'backup': file replaced and a whole-target backups/<ts> is created", async () => {
@@ -203,19 +211,19 @@ describe('sync command (E2E, temp cwd)', () => {
       expect(result.success).toBe(true);
 
       // Live file replaced with the project source.
-      const outFile = path.join(targetDir('agents'), 'agents', 'a.md');
-      expect(fs.readFileSync(outFile, 'utf8')).toBe(AGENT_A);
+      const outFile = join(targetDir('agents'), 'agents', 'a.md');
+      expect(readFileSync(outFile, 'utf8')).toBe(AGENT_A);
 
       // A timestamped backup directory exists under backups/ inside the target...
-      const backupsDir = path.join(targetDir('agents'), 'backups');
-      const bakDir = fs.existsSync(backupsDir)
-        ? fs.readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
+      const backupsDir = join(targetDir('agents'), 'backups');
+      const bakDir = existsSync(backupsDir)
+        ? readdirSync(backupsDir).find((e) => /^\d{8}-\d{6}$/.test(e))
         : undefined;
       expect(bakDir).toBeDefined();
-      const bakPath = path.join(backupsDir, bakDir as string);
-      expect(fs.existsSync(bakPath)).toBe(true);
+      const bakPath = join(backupsDir, bakDir as string);
+      expect(existsSync(bakPath)).toBe(true);
       // ...and it captured the pre-sync (stale) content.
-      expect(fs.readFileSync(path.join(bakPath, 'agents', 'a.md'), 'utf8')).toBe('STALE CONTENT');
+      expect(readFileSync(join(bakPath, 'agents', 'a.md'), 'utf8')).toBe('STALE CONTENT');
     });
   });
 
@@ -233,7 +241,7 @@ describe('sync command (E2E, temp cwd)', () => {
     expect(result.exitCode).toBe(0);
 
     // No target directory/files were written.
-    expect(fs.existsSync(targetDir('agents'))).toBe(false);
+    expect(existsSync(targetDir('agents'))).toBe(false);
     // The planned file is reported (populated filesSynced).
     expect(capture.text()).toContain('agents/a.md');
   });
@@ -258,7 +266,7 @@ describe('sync command (E2E, temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.exitCode).toBe(0);
-    expect(fs.existsSync(path.join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
+    expect(existsSync(join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
   });
 
   it('7b. --quiet flag: sync still succeeds', async () => {
@@ -269,7 +277,7 @@ describe('sync command (E2E, temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.exitCode).toBe(0);
-    expect(fs.existsSync(path.join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
+    expect(existsSync(join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
   });
 
   it('7c. --verbose flag: sync still succeeds', async () => {
@@ -284,7 +292,7 @@ describe('sync command (E2E, temp cwd)', () => {
 
     expect(result.success).toBe(true);
     expect(result.exitCode).toBe(0);
-    expect(fs.existsSync(path.join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
+    expect(existsSync(join(targetDir('agents'), 'agents', 'a.md'))).toBe(true);
     // Verbose surfaces the synced file via debug logging.
     expect(capture.text()).toContain('agents/a.md');
   });

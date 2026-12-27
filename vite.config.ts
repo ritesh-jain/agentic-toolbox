@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { resolve } from 'node:path';
-import * as fs from 'node:fs';
+import { chmodSync, cpSync, statSync } from 'node:fs';
 import dts from 'unplugin-dts/vite';
 
 // Copy agents/ and skills/ content (.md + skill dirs) into dist/ ONCE,
@@ -9,7 +9,7 @@ import dts from 'unplugin-dts/vite';
 // Kept as an inline plugin so it lives in config (no separate copy script).
 function copyAssets(): Plugin {
   const copy = (src: string, dest: string): void => {
-    fs.cpSync(src, dest, {
+    cpSync(src, dest, {
       recursive: true,
       filter: (source) => !source.endsWith('.ts') && !source.endsWith('.DS_Store'),
     });
@@ -34,8 +34,8 @@ function chmodBin(): Plugin {
     name: 'agentic-toolbox:chmod-bin',
     closeBundle() {
       const binPath = resolve(import.meta.dirname, binRel);
-      fs.chmodSync(binPath, 0o755);
-      const mode = fs.statSync(binPath).mode;
+      chmodSync(binPath, 0o755);
+      const mode = statSync(binPath).mode;
       if ((mode & 0o111) === 0) {
         throw new Error(`Failed to mark ${binRel} executable (mode ${mode.toString(8)})`);
       }

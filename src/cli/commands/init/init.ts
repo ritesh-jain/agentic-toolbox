@@ -2,8 +2,8 @@
 import { CliArgs, CommandResult, Target, ConflictMode, TARGET_OPTIONS } from '@types';
 import { createDefaultConfig } from '@core';
 import { logger, getPackageVersion, getParentProjectRoot, DEFAULT_CONFIG_NAME } from '@utils';
-import * as fs from 'fs';
-import * as path from 'path';
+import { existsSync, writeFileSync } from 'fs';
+import { join, relative } from 'path';
 import { AGENT_OPTIONS } from '@agents';
 import { SKILL_OPTIONS } from '@skills';
 
@@ -61,9 +61,9 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
   try {
     logger.info(`Agentic Toolbox v${getPackageVersion()} - Initializing config`);
 
-    const configPath = path.join(getParentProjectRoot(), DEFAULT_CONFIG_NAME);
+    const configPath = join(getParentProjectRoot(), DEFAULT_CONFIG_NAME);
 
-    if (fs.existsSync(configPath) && !args.force) {
+    if (existsSync(configPath) && !args.force) {
       logger.error(`Config file already exists at ${configPath}`);
       logger.info('Use --force to overwrite');
       return { success: false, exitCode: 1 };
@@ -98,9 +98,9 @@ export async function initCommand(args: CliArgs): Promise<CommandResult> {
     config.sync = { ...config.sync, conflict };
     const configContent = JSON.stringify(config, null, 2);
 
-    fs.writeFileSync(configPath, configContent, 'utf8');
+    writeFileSync(configPath, configContent, 'utf8');
 
-    const relativePath = path.relative(process.cwd(), configPath);
+    const relativePath = relative(process.cwd(), configPath);
     const displayPath = relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
 
     logger.success(`Created ${DEFAULT_CONFIG_NAME}`);

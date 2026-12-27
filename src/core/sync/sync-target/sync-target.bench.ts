@@ -14,9 +14,9 @@
 //
 // Run with: `npm run bench`
 import { describe, it, type BenchRegistration } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import type { LoadedConfig, Target } from '@types';
 import { syncToTarget } from '@core/sync';
 
@@ -56,19 +56,19 @@ function skillSource(name: string): string {
 
 /** Materialize `agentCount` agents + `skillCount` skills under a temp cwd. */
 function writeWorkload(root: string, agentCount: number, skillCount: number): void {
-  const agentsDir = path.join(root, 'agents');
-  fs.mkdirSync(agentsDir, { recursive: true });
+  const agentsDir = join(root, 'agents');
+  mkdirSync(agentsDir, { recursive: true });
   for (let i = 1; i <= agentCount; i++) {
     const name = `agent-${i}`;
-    fs.writeFileSync(path.join(agentsDir, `${name}.md`), agentSource(name), 'utf8');
+    writeFileSync(join(agentsDir, `${name}.md`), agentSource(name), 'utf8');
   }
 
-  const skillsDir = path.join(root, 'skills');
+  const skillsDir = join(root, 'skills');
   for (let i = 1; i <= skillCount; i++) {
     const name = `skill-${i}`;
-    const dir = path.join(skillsDir, name);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'SKILL.md'), skillSource(name), 'utf8');
+    const dir = join(skillsDir, name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'SKILL.md'), skillSource(name), 'utf8');
   }
 }
 
@@ -104,14 +104,14 @@ describe('sync engine performance (temp cwd)', () => {
         {
           beforeEach: () => {
             originalCwd = process.cwd();
-            tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-bench-'));
+            tempDir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-bench-'));
             process.chdir(tempDir);
             writeWorkload(tempDir, agentCount, skillCount);
           },
           afterEach: () => {
             // Restore cwd first so rmSync never runs against a deleted directory.
             process.chdir(originalCwd);
-            fs.rmSync(tempDir, { recursive: true, force: true });
+            rmSync(tempDir, { recursive: true, force: true });
           },
         },
         async () => {

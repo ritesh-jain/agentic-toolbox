@@ -1,5 +1,5 @@
 // Path sanitization utilities
-import * as path from 'path';
+import { isAbsolute, join, relative as path_relative, resolve } from 'path';
 import { getParentProjectRoot, DEFAULT_CONFIG_NAME } from './paths';
 import { ValidationError, ValidationErrorCode } from '@utils/errors';
 
@@ -26,12 +26,12 @@ export function sanitizePath(filePath: string, rootDir: string = getParentProjec
   }
 
   // Resolve absolute path against rootDir
-  const normalizedRoot = path.resolve(rootDir);
-  const resolved = path.resolve(normalizedRoot, filePath);
+  const normalizedRoot = resolve(rootDir);
+  const resolved = resolve(normalizedRoot, filePath);
 
   // Check for path traversal outside rootDir
-  const relative = path.relative(normalizedRoot, resolved);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+  const relative = path_relative(normalizedRoot, resolved);
+  if (relative.startsWith('..') || isAbsolute(relative)) {
     throw new ValidationError({
       code: ValidationErrorCode.VALIDATION_FAILED,
       message: `Path traversal detected: "${filePath}" resolves outside project root "${normalizedRoot}"`,
@@ -51,7 +51,7 @@ export function sanitizeConfigPath(
   rootDir: string = getParentProjectRoot(),
 ): string {
   if (!customPath) {
-    return path.join(rootDir, DEFAULT_CONFIG_NAME);
+    return join(rootDir, DEFAULT_CONFIG_NAME);
   }
 
   const sanitized = sanitizePath(customPath, rootDir);

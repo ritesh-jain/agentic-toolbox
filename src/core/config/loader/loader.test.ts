@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
 import { loadConfig } from './loader';
 import { ConfigError, ConfigErrorCode } from '@utils';
@@ -10,7 +10,7 @@ const tempDirs: string[] = [];
 const originalCwd = process.cwd();
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atx-loader-'));
+  const dir = mkdtempSync(join(tmpdir(), 'atx-loader-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -24,15 +24,15 @@ afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) {
-      fs.rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
     }
   }
 });
 
 describe('loadConfig (loader.ts)', () => {
   it('loads a valid config file and returns its targets plus resolvedTargets', () => {
-    fs.writeFileSync(
-      path.join(process.cwd(), 'agentic-toolbox.json'),
+    writeFileSync(
+      join(process.cwd(), 'agentic-toolbox.json'),
       JSON.stringify({ targets: ['opencode', 'claude'] }),
     );
 
@@ -43,7 +43,7 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('defaults resolvedTargets to ["agents"] when targets is omitted', () => {
-    fs.writeFileSync(path.join(process.cwd(), 'agentic-toolbox.json'), JSON.stringify({}));
+    writeFileSync(join(process.cwd(), 'agentic-toolbox.json'), JSON.stringify({}));
 
     const loaded = loadConfig();
 
@@ -51,10 +51,7 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('loads an explicit custom config path', () => {
-    fs.writeFileSync(
-      path.join(process.cwd(), 'custom.json'),
-      JSON.stringify({ targets: ['claude'] }),
-    );
+    writeFileSync(join(process.cwd(), 'custom.json'), JSON.stringify({ targets: ['claude'] }));
 
     const loaded = loadConfig('custom.json');
 
@@ -63,7 +60,7 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('falls back to discovery when no config file exists (missing -> discovery)', () => {
-    fs.writeFileSync(path.join(process.cwd(), 'opencode.json'), '{}');
+    writeFileSync(join(process.cwd(), 'opencode.json'), '{}');
 
     const loaded = loadConfig();
 
@@ -72,7 +69,7 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('throws a ConfigError with CONFIG_INVALID_JSON on invalid JSON', () => {
-    fs.writeFileSync(path.join(process.cwd(), 'agentic-toolbox.json'), '{ not json ');
+    writeFileSync(join(process.cwd(), 'agentic-toolbox.json'), '{ not json ');
 
     expect(() => loadConfig()).toThrow(ConfigError);
 
@@ -85,8 +82,8 @@ describe('loadConfig (loader.ts)', () => {
   });
 
   it('throws a ConfigError with CONFIG_VALIDATION_FAILED for an unknown target', () => {
-    fs.writeFileSync(
-      path.join(process.cwd(), 'agentic-toolbox.json'),
+    writeFileSync(
+      join(process.cwd(), 'agentic-toolbox.json'),
       JSON.stringify({ targets: ['not-a-target'] }),
     );
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import {
   getTargetConfig,
   createManifest,
@@ -18,7 +18,7 @@ import type { ConflictMode, Target } from '@types';
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-toolbox-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentic-toolbox-test-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -49,16 +49,16 @@ function makeContext(opts: {
 
 /** Write a skill directory (with a SKILL.md) under `dir`. */
 function writeSkillDir(dir: string, name: string, content = name): void {
-  const skillDir = path.join(dir, name);
-  fs.mkdirSync(skillDir, { recursive: true });
-  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), content, 'utf8');
+  const skillDir = join(dir, name);
+  mkdirSync(skillDir, { recursive: true });
+  writeFileSync(join(skillDir, 'SKILL.md'), content, 'utf8');
 }
 
 afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     if (dir) {
-      fs.rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
     }
   }
 });
@@ -116,14 +116,14 @@ describe('mergeAgents', () => {
     const projectDir = makeTempDir();
 
     // Toolkit provides a shared file and a toolkit-only file.
-    const toolkitAgentsDir = path.join(toolkitDir, 'agents');
-    fs.mkdirSync(toolkitAgentsDir, { recursive: true });
-    fs.writeFileSync(path.join(toolkitAgentsDir, 'overlap.md'), 'toolkit-overlap');
-    fs.writeFileSync(path.join(toolkitAgentsDir, 'toolkit-only.md'), 'toolkit-only');
+    const toolkitAgentsDir = join(toolkitDir, 'agents');
+    mkdirSync(toolkitAgentsDir, { recursive: true });
+    writeFileSync(join(toolkitAgentsDir, 'overlap.md'), 'toolkit-overlap');
+    writeFileSync(join(toolkitAgentsDir, 'toolkit-only.md'), 'toolkit-only');
 
     // Project provides an overlapping file (different content) and a project-only file.
-    fs.writeFileSync(path.join(projectDir, 'overlap.md'), 'project-overlap');
-    fs.writeFileSync(path.join(projectDir, 'project-only.md'), 'project-only');
+    writeFileSync(join(projectDir, 'overlap.md'), 'project-overlap');
+    writeFileSync(join(projectDir, 'project-only.md'), 'project-only');
 
     const result = mergeAgents(
       makeContext({
@@ -142,23 +142,19 @@ describe('mergeAgents', () => {
     expect(result.skipped).toEqual([]);
 
     // Project content wins for the overlapping file.
-    const destOverlap = path.join(targetDir, 'agents', 'overlap.md');
-    expect(fs.readFileSync(destOverlap, 'utf8')).toBe('project-overlap');
+    const destOverlap = join(targetDir, 'agents', 'overlap.md');
+    expect(readFileSync(destOverlap, 'utf8')).toBe('project-overlap');
 
     // Unique files are copied from their respective sources.
-    expect(fs.readFileSync(path.join(targetDir, 'agents', 'toolkit-only.md'), 'utf8')).toBe(
-      'toolkit-only',
-    );
-    expect(fs.readFileSync(path.join(targetDir, 'agents', 'project-only.md'), 'utf8')).toBe(
-      'project-only',
-    );
+    expect(readFileSync(join(targetDir, 'agents', 'toolkit-only.md'), 'utf8')).toBe('toolkit-only');
+    expect(readFileSync(join(targetDir, 'agents', 'project-only.md'), 'utf8')).toBe('project-only');
   });
 
   it('returns an empty result when neither source exists', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     // A path that does not exist, so the early-return guard is exercised.
-    const projectDir = path.join(makeTempDir(), 'missing');
+    const projectDir = join(makeTempDir(), 'missing');
 
     const result = mergeAgents(makeContext({ targetDir, toolkitDir, projectDir }));
 
@@ -172,7 +168,7 @@ describe('mergeSkills', () => {
     const toolkitDir = makeTempDir();
     const projectDir = makeTempDir();
 
-    const toolkitSkillsDir = path.join(toolkitDir, 'skills');
+    const toolkitSkillsDir = join(toolkitDir, 'skills');
     // A toolkit-only skill (added) and a shared skill (overwritten by the project).
     writeSkillDir(toolkitSkillsDir, 'toolkit-skill', 'toolkit-skill');
     writeSkillDir(toolkitSkillsDir, 'shared', 'toolkit version');
@@ -193,20 +189,18 @@ describe('mergeSkills', () => {
     expect(result.added).toContain('toolkit-skill');
     expect(result.overwritten).toContain('shared');
 
-    const destSkillsDir = path.join(targetDir, 'skills');
-    expect(fs.readFileSync(path.join(destSkillsDir, 'toolkit-skill', 'SKILL.md'), 'utf8')).toBe(
+    const destSkillsDir = join(targetDir, 'skills');
+    expect(readFileSync(join(destSkillsDir, 'toolkit-skill', 'SKILL.md'), 'utf8')).toBe(
       'toolkit-skill',
     );
-    expect(fs.readFileSync(path.join(destSkillsDir, 'shared', 'SKILL.md'), 'utf8')).toBe(
-      'project version',
-    );
+    expect(readFileSync(join(destSkillsDir, 'shared', 'SKILL.md'), 'utf8')).toBe('project version');
   });
 
   it('returns an empty result when neither source exists', () => {
     const targetDir = makeTempDir();
     const toolkitDir = makeTempDir();
     // A path that does not exist, so the early-return guard is exercised.
-    const projectDir = path.join(makeTempDir(), 'missing');
+    const projectDir = join(makeTempDir(), 'missing');
 
     const result = mergeSkills(makeContext({ targetDir, toolkitDir, projectDir }));
 
@@ -224,8 +218,8 @@ describe('manifest helpers', () => {
 
   it('computes a deterministic 16-character hex hash', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'file.md');
-    fs.writeFileSync(filePath, 'content');
+    const filePath = join(dir, 'file.md');
+    writeFileSync(filePath, 'content');
 
     const hash = computeFileHash(filePath);
 
@@ -236,9 +230,9 @@ describe('manifest helpers', () => {
 
   it('creates a file entry with hash, size, mtime and target', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
+    const filePath = join(dir, 'agent.md');
     const content = 'agent body';
-    fs.writeFileSync(filePath, content);
+    writeFileSync(filePath, content);
 
     const entry = createFileEntry(filePath, dir, 'agents');
 
@@ -250,8 +244,8 @@ describe('manifest helpers', () => {
 
   it('reports a new file as changed', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
-    fs.writeFileSync(filePath, 'body');
+    const filePath = join(dir, 'agent.md');
+    writeFileSync(filePath, 'body');
 
     const manifest = createManifest();
 
@@ -260,8 +254,8 @@ describe('manifest helpers', () => {
 
   it('reports an unchanged file as not changed after it is recorded', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
-    fs.writeFileSync(filePath, 'body');
+    const filePath = join(dir, 'agent.md');
+    writeFileSync(filePath, 'body');
 
     const manifest = updateManifestForSync(createManifest(), dir, 'agents', ['agent.md']);
 
@@ -270,8 +264,8 @@ describe('manifest helpers', () => {
 
   it('adds and removes entries via updateManifestForSync', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
-    fs.writeFileSync(filePath, 'body');
+    const filePath = join(dir, 'agent.md');
+    writeFileSync(filePath, 'body');
 
     // Add: existing file is recorded.
     const withEntry = updateManifestForSync(createManifest(), dir, 'agents', ['agent.md']);
@@ -279,15 +273,15 @@ describe('manifest helpers', () => {
     expect(withEntry.files['agent.md'].target).toBe('agents');
 
     // Remove: the file no longer exists on disk, so its entry is dropped.
-    fs.rmSync(filePath);
+    rmSync(filePath);
     const withoutEntry = updateManifestForSync(withEntry, dir, 'agents', ['agent.md']);
     expect(withoutEntry.files['agent.md']).toBeUndefined();
   });
 
   it('does not mutate the original manifest when updating', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
-    fs.writeFileSync(filePath, 'body');
+    const filePath = join(dir, 'agent.md');
+    writeFileSync(filePath, 'body');
 
     const original = createManifest();
     updateManifestForSync(original, dir, 'agents', ['agent.md']);
@@ -297,8 +291,8 @@ describe('manifest helpers', () => {
 
   it('uses the provided target when recording entries', () => {
     const dir = makeTempDir();
-    const filePath = path.join(dir, 'agent.md');
-    fs.writeFileSync(filePath, 'body');
+    const filePath = join(dir, 'agent.md');
+    writeFileSync(filePath, 'body');
 
     const manifest = updateManifestForSync(createManifest(), dir, 'claude', ['agent.md']);
 
